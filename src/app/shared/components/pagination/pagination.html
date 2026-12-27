@@ -1,0 +1,55 @@
+@if (total() > 0) {
+  <nav
+    class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+    aria-label="Pagination"
+  >
+    <p class="small text-secondary tabular mb-0">
+      Showing {{ from() }} to {{ to() }} of {{ total() }}
+    </p>
+    @if (pageCount() > 1) {
+      <ul class="pagination tabular mb-0">
+        <li class="page-item" [class.disabled]="page() === 1">
+          <button
+            type="button"
+            class="page-link rounded"
+            aria-label="Previous page"
+            [attr.aria-disabled]="page() === 1"
+            (click)="goTo(page() - 1)"
+          >
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+        </li>
+        @for (slot of slots(); track $index) {
+          @if ('page' in slot) {
+            <li class="page-item" [class.active]="slot.page === page()">
+              <button
+                type="button"
+                class="page-link rounded"
+                [attr.aria-label]="'Page ' + slot.page"
+                [attr.aria-current]="slot.page === page() ? 'page' : null"
+                (click)="goTo(slot.page)"
+              >
+                {{ slot.page }}
+              </button>
+            </li>
+          } @else {
+            <li class="page-item disabled" aria-hidden="true">
+              <span class="page-link px-1">…</span>
+            </li>
+          }
+        }
+        <li class="page-item" [class.disabled]="page() === pageCount()">
+          <button
+            type="button"
+            class="page-link rounded"
+            aria-label="Next page"
+            [attr.aria-disabled]="page() === pageCount()"
+            (click)="goTo(page() + 1)"
+          >
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    }
+  </nav>
+}

@@ -1,0 +1,73 @@
+<app-page-header heading="Your cart">
+  @if (cart.count() > 0) {
+    <button type="button" class="btn btn-link link-danger p-0" (click)="clear()">Empty cart</button>
+  }
+</app-page-header>
+
+@if (cart.count() > 0) {
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-8">
+      <ul class="list-unstyled border-top mb-0">
+        @for (line of cart.lines(); track line.product.id) {
+          <li class="border-bottom">
+            <app-product-line [product]="line.product">
+              <app-quantity-stepper
+                [value]="line.quantity"
+                [max]="line.product.stock"
+                [attr.aria-label]="'Quantity of ' + line.product.title"
+                (valueChange)="cart.setQuantity(line.product.id, $event)"
+              />
+              <span class="line-total fw-semibold text-end tabular">{{
+                line.product.price * line.quantity | currency
+              }}</span>
+              <button
+                type="button"
+                class="btn btn-icon text-secondary"
+                [attr.aria-label]="'Remove ' + line.product.title"
+                (click)="actions.removeFromCart(line.product)"
+              >
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+              </button>
+            </app-product-line>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="col-lg-4">
+      <section class="summary card bg-light border-0 p-4" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="h4 mb-4">Summary</h2>
+        <dl class="tabular mb-4">
+          <div class="d-flex justify-content-between mb-2">
+            <dt class="fw-normal">
+              Subtotal ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }})
+            </dt>
+            <dd class="mb-0">{{ cart.subtotal() | currency }}</dd>
+          </div>
+          @if (cart.savings() >= 0.01) {
+            <div class="d-flex justify-content-between text-success">
+              <dt class="fw-normal">Discounts</dt>
+              <dd class="mb-0">−{{ cart.savings() | currency }}</dd>
+            </div>
+          }
+          <div class="d-flex justify-content-between border-top fs-5 fw-semibold mt-3 pt-3">
+            <dt>Total</dt>
+            <dd class="mb-0">{{ cart.total() | currency }}</dd>
+          </div>
+        </dl>
+        <p class="small text-secondary mb-3">
+          This is a demo store, so there is no checkout and nothing can be bought.
+        </p>
+        <a class="btn btn-primary" routerLink="/shop/products">Keep shopping</a>
+      </section>
+    </div>
+  </div>
+} @else {
+  <app-empty-state
+    icon="bi-bag"
+    title="Your cart is empty"
+    message="Products you add will show up here."
+  >
+    <a class="btn btn-primary" routerLink="/shop/products">Browse products</a>
+  </app-empty-state>
+}

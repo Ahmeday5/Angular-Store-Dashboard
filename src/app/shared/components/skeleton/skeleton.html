@@ -1,0 +1,24 @@
+<span class="visually-hidden">Loading</span>
+@if (variant() === 'products') {
+  <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4" aria-hidden="true">
+    @for (item of items(); track item) {
+      <div class="col">
+        <div class="bone ratio ratio-1x1 rounded-4 mb-3"></div>
+        <div class="bone line w-75 mb-2"></div>
+        <div class="bone line w-50"></div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="vstack gap-3" aria-hidden="true">
+    @for (item of items(); track item) {
+      <div class="d-flex align-items-center gap-3">
+        <div class="bone avatar rounded-3 flex-shrink-0"></div>
+        <div class="flex-grow-1">
+          <div class="bone line w-50 mb-2"></div>
+          <div class="bone line w-25"></div>
+        </div>
+      </div>
+    }
+  </div>
+}

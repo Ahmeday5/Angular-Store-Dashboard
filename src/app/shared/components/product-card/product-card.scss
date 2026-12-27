@@ -1,0 +1,25 @@
+.media img {
+  transition: transform 400ms var(--app-ease);
+}
+
+.card:hover .media img {
+  transform: scale(1.04);
+}
+
+// Two lines at most, so cards in a row stay aligned.
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+}
+
+// Keeps the buttons clickable above the card's stretched link.
+.raised {
+  z-index: 2;
+}
+
+.card-body .raised {
+  position: relative;
+}

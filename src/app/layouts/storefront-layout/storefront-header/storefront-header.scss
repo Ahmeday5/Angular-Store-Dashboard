@@ -1,0 +1,51 @@
+:host {
+  height: var(--app-header-height);
+}
+
+.nav-item {
+  color: var(--bs-gray-700);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--app-duration) var(--app-ease),
+    color var(--app-duration) var(--app-ease);
+
+  &:hover {
+    background: var(--app-surface-sunken);
+    color: var(--bs-body-color);
+  }
+
+  &.active {
+    border-color: transparent;
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary);
+  }
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  right: -0.125rem;
+  font-size: 0.6875rem;
+  animation: count-pop 320ms var(--app-ease);
+}
+
+.mobile-menu {
+  top: 100%;
+  left: 0;
+}
+
+@media (min-width: 768px) {
+  .search {
+    flex: 0 1 20rem;
+  }
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}

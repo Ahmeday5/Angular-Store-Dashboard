@@ -1,0 +1,13 @@
+// Tokens Bootstrap has no variable for. Use --bs-* for everything else.
+:root {
+  --app-accent: #{$warning};
+  --app-brand-deep: #0a2f27;
+  --app-surface-sunken: #{$gray-100};
+  --app-focus: #{rgba($primary, 0.55)};
+  --app-chart: #{$primary};
+  --app-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --app-duration: 180ms;
+  --app-header-height: 4.25rem;
+  --app-sidebar-width: 16.5rem;
+  --app-sidebar-width-collapsed: 5rem;
+}

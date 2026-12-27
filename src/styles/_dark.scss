@@ -1,0 +1,49 @@
+// Dark values for the pieces Bootstrap or the shared styles set to fixed light colors.
+[data-bs-theme='dark'] {
+  --app-surface-sunken: #0e1613;
+  --app-chart: #4fb695;
+  --app-focus: #4fb695;
+  --bs-gray-100: #26332e;
+  --bs-gray-200: #1e2a25;
+
+  .text-secondary {
+    color: var(--bs-secondary-color) !important;
+  }
+
+  .text-primary {
+    color: var(--app-chart) !important;
+  }
+
+  .card {
+    --bs-card-border-color: var(--bs-border-color);
+  }
+
+  .form-control,
+  .form-select {
+    border-color: #41524b;
+
+    &::placeholder {
+      color: var(--bs-secondary-color);
+    }
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--app-focus);
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: #41524b;
+  }
+
+  .pagination {
+    --bs-pagination-color: var(--bs-body-color);
+    --bs-pagination-disabled-color: #5f6f68;
+  }
+
+  // Product photos are shot for light backgrounds, so their tiles stay light.
+  .product-media {
+    background: #e6ebe8;
+  }
+}

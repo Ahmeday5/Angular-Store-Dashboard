@@ -1,0 +1,172 @@
+<!-- Query parameters are kept, so the table reopens with the same filters and page. -->
+<a
+  class="d-inline-block fw-semibold mb-3"
+  routerLink="/admin/products"
+  queryParamsHandling="preserve"
+>
+  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to products
+</a>
+
+@let state = product.state();
+@switch (state.status) {
+  @case ('loading') {
+    <div class="card card-body p-4"><app-skeleton [count]="6" /></div>
+  }
+  @case ('error') {
+    <div class="card">
+      @if (state.notFound) {
+        <app-empty-state
+          icon="bi-box-seam"
+          title="Product not found"
+          message="No product in the catalogue has this ID."
+        />
+      } @else {
+        <app-error-state [message]="state.message" (retry)="product.reload()" />
+      }
+    </div>
+  }
+  @case ('ready') {
+    @let item = state.data;
+    <app-page-header [heading]="item.title" [summary]="item.sku">
+      <a class="btn btn-outline-secondary" [routerLink]="['/shop/product', item.id]">
+        <i class="bi bi-shop me-2" aria-hidden="true"></i>View in storefront
+      </a>
+    </app-page-header>
+
+    <div class="row g-3">
+      <div class="col-lg-5 col-xxl-4">
+        <div class="card card-body p-4">
+          <app-product-gallery [images]="item.images" [title]="item.title" />
+        </div>
+      </div>
+
+      <div class="col-lg-7 col-xxl-8 vstack gap-3">
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="visually-hidden">Price and stock</h2>
+          <dl class="row row-cols-2 row-cols-xxl-4 g-4 mb-0">
+            <div class="col">
+              <dt class="small fw-normal text-secondary mb-1">Price</dt>
+              <dd class="fs-5 mb-0">
+                <app-price [amount]="item.price" [discountPercentage]="item.discountPercentage" />
+              </dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-secondary mb-1">Discount</dt>
+              <dd class="fs-5 fw-semibold tabular mb-0">{{ item.discountPercentage }}%</dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-secondary mb-1">Stock</dt>
+              <dd class="d-flex flex-wrap align-items-center gap-2 mb-0">
+                <span class="fs-5 fw-semibold tabular">{{ item.stock | number }}</span>
+                <app-stock-badge [stock]="item.stock" />
+              </dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-secondary mb-1">Rating</dt>
+              <dd class="mb-0"><app-rating [value]="item.rating" /></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card card-body p-4" aria-labelledby="details-title">
+          <h2 id="details-title" class="h5">Details</h2>
+          <p class="mb-4">{{ item.description }}</p>
+          <dl class="row row-cols-1 row-cols-md-2 g-3 mb-0">
+            <div class="col">
+              <dt class="small fw-normal text-secondary">Category</dt>
+              <dd class="mb-0">
+                <a routerLink="/admin/products" [queryParams]="{ category: item.category }">{{
+                  item.category | categoryName
+                }}</a>
+              </dd>
+            </div>
+            @for (
+              field of [
+                { label: 'Brand', value: item.brand ?? 'Not listed' },
+                { label: 'Product ID', value: item.id },
+                { label: 'Availability', value: item.availabilityStatus },
+                { label: 'Minimum order', value: item.minimumOrderQuantity },
+                { label: 'Weight', value: item.weight },
+                {
+                  label: 'Width × height × depth',
+                  value:
+                    item.dimensions.width +
+                    ' × ' +
+                    item.dimensions.height +
+                    ' × ' +
+                    item.dimensions.depth,
+                },
+                { label: 'Shipping', value: item.shippingInformation },
+                { label: 'Warranty', value: item.warrantyInformation },
+                { label: 'Returns', value: item.returnPolicy },
+                { label: 'Created', value: item.meta.createdAt | date: 'medium' },
+                { label: 'Last updated', value: item.meta.updatedAt | date: 'medium' },
+              ];
+              track field.label
+            ) {
+              <div class="col">
+                <dt class="small fw-normal text-secondary">{{ field.label }}</dt>
+                <dd class="tabular mb-0">{{ field.value }}</dd>
+              </div>
+            }
+            <div class="col">
+              <dt class="small fw-normal text-secondary">Tags</dt>
+              <dd class="d-flex flex-wrap gap-1 mt-1 mb-0">
+                @for (tag of item.tags; track tag) {
+                  <span class="badge border bg-body-tertiary text-body">{{ tag }}</span>
+                }
+              </dd>
+            </div>
+            <div class="col">
+              <dt class="small fw-normal text-secondary">Barcode and QR code</dt>
+              <dd class="d-flex align-items-center gap-3 mt-1 mb-0">
+                <span class="tabular">{{ item.meta.barcode }}</span>
+                <img
+                  class="bg-white rounded p-1"
+                  [src]="item.meta.qrCode"
+                  alt="Product QR code"
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                />
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    <section class="card overflow-hidden mt-3" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="h5 p-4 pb-3 mb-0">Reviews ({{ item.reviews.length }})</h2>
+      @if (item.reviews.length > 0) {
+        <div class="table-responsive border-top" tabindex="0" role="region" aria-label="Reviews">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col" class="ps-4">Reviewer</th>
+                <th scope="col">Rating</th>
+                <th scope="col">Comment</th>
+                <th scope="col" class="pe-4">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (review of item.reviews; track $index) {
+                <tr>
+                  <td class="ps-4">
+                    {{ review.reviewerName }}
+                    <div class="small text-secondary">{{ review.reviewerEmail }}</div>
+                  </td>
+                  <td class="text-nowrap"><app-rating [value]="review.rating" /></td>
+                  <td>{{ review.comment }}</td>
+                  <td class="text-nowrap pe-4">{{ review.date | date: 'mediumDate' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-secondary px-4 pb-4 mb-0">No reviews yet.</p>
+      }
+    </section>
+  }
+}

@@ -1,0 +1,24 @@
+<dialog
+  #dialog
+  class="bg-body text-body border-0 rounded-4 shadow-lg p-4"
+  aria-labelledby="confirm-title"
+  aria-describedby="confirm-message"
+  (cancel)="onCancel($event)"
+>
+  @if (confirm.request(); as request) {
+    <h2 id="confirm-title" class="h4">{{ request.title }}</h2>
+    <p id="confirm-message" class="text-secondary mb-4">{{ request.message }}</p>
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-light" (click)="confirm.settle(false)">Cancel</button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-danger]="request.destructive"
+        [class.btn-primary]="!request.destructive"
+        (click)="confirm.settle(true)"
+      >
+        {{ request.confirmLabel }}
+      </button>
+    </div>
+  }
+</dialog>

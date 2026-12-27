@@ -1,0 +1,100 @@
+@let filters = query();
+<app-page-header
+  [heading]="filters.category ? (filters.category | categoryName) : 'All products'"
+/>
+
+<div class="row g-2 mb-4" role="search" aria-label="Filter products">
+  <div class="col-12 col-lg">
+    <div class="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="form-control"
+        placeholder="Search by name or description"
+        aria-label="Search products"
+        [value]="filters.search ?? ''"
+        (input)="searchTerms.next(search.value)"
+      />
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <select
+      #categorySelect
+      class="form-select"
+      aria-label="Category"
+      (change)="updateFilters({ category: categorySelect.value || null })"
+    >
+      <option value="" [selected]="!filters.category">All categories</option>
+      @for (option of categories(); track option.slug) {
+        <option [value]="option.slug" [selected]="option.slug === filters.category">
+          {{ option.slug | categoryName }}
+        </option>
+      }
+    </select>
+  </div>
+  <div class="col-6 col-lg-3">
+    <select
+      #sortSelect
+      class="form-select"
+      aria-label="Sort by"
+      (change)="updateFilters({ sort: sortSelect.value || null })"
+    >
+      <option value="" [selected]="!filters.sort">Featured</option>
+      @for (option of sortOptions; track option.value) {
+        <option [value]="option.value" [selected]="option.value === filters.sort">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+</div>
+
+@let state = results.state();
+@switch (state.status) {
+  @case ('loading') {
+    <app-skeleton variant="products" [count]="pageSize" />
+  }
+  @case ('error') {
+    <app-error-state [message]="state.message" (retry)="results.reload()" />
+  }
+  @case ('ready') {
+    @if (state.data.products.length > 0) {
+      <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+        <h2 class="h6 fw-normal text-secondary tabular mb-0" role="status">
+          {{ state.data.total }} {{ state.data.total === 1 ? 'product' : 'products' }}
+          @if (filters.search) {
+            matching “{{ filters.search }}”
+          }
+        </h2>
+        @if (hasFilters()) {
+          <button type="button" class="btn btn-link p-0" (click)="clearFilters()">
+            Clear filters
+          </button>
+        }
+      </div>
+      <app-product-grid
+        class="refreshable mb-5"
+        [class.refreshing]="state.refreshing"
+        [attr.aria-busy]="state.refreshing"
+        [products]="state.data.products"
+      />
+      <app-pagination
+        [page]="filters.page"
+        [pageSize]="pageSize"
+        [total]="state.data.total"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <app-empty-state
+        icon="bi-search"
+        title="No products found"
+        message="Try a shorter search or a different category."
+      >
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">
+          Show all products
+        </button>
+      </app-empty-state>
+    }
+  }
+}

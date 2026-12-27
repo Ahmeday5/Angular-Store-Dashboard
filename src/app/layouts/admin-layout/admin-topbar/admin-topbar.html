@@ -1,0 +1,66 @@
+<div class="d-flex align-items-center gap-1 h-100 px-2 px-md-4">
+  <button
+    #menuButton
+    type="button"
+    class="btn btn-icon d-lg-none"
+    aria-label="Open menu"
+    aria-controls="admin-sidebar"
+    (click)="openMenu.emit(menuButton)"
+  >
+    <i class="bi bi-list fs-4" aria-hidden="true"></i>
+  </button>
+  @let collapsed = preferences.sidebarCollapsed();
+  <button
+    type="button"
+    class="btn btn-icon d-none d-lg-inline-grid me-2"
+    aria-controls="admin-sidebar"
+    [attr.aria-expanded]="!collapsed"
+    [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+    (click)="preferences.toggleSidebar()"
+  >
+    <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+  </button>
+
+  <app-admin-breadcrumbs class="me-auto overflow-hidden" />
+
+  @let dark = preferences.theme() === 'dark';
+  <button
+    type="button"
+    class="btn btn-icon"
+    [attr.aria-label]="dark ? 'Use light theme' : 'Use dark theme'"
+    (click)="preferences.toggleTheme()"
+  >
+    <i class="bi" [class.bi-sun]="dark" [class.bi-moon]="!dark" aria-hidden="true"></i>
+  </button>
+
+  <app-admin-notifications />
+
+  <button
+    type="button"
+    class="btn btn-icon"
+    popovertarget="admin-profile"
+    aria-label="Profile menu"
+  >
+    <span class="avatar rounded-circle text-bg-primary small fw-semibold" aria-hidden="true"
+      >DA</span
+    >
+  </button>
+  <div #profile id="admin-profile" popover class="topbar-menu dropdown-menu shadow-lg">
+    <div class="px-3 py-2">
+      <p class="fw-semibold mb-0">Demo admin</p>
+      <p class="small text-secondary mb-0">Read-only access, no sign-in needed</p>
+    </div>
+    <hr class="dropdown-divider" />
+    <a class="dropdown-item py-2" routerLink="/shop" (click)="profile.hidePopover()">
+      <i class="bi bi-shop me-2" aria-hidden="true"></i>Back to storefront
+    </a>
+    <a
+      class="dropdown-item py-2"
+      href="https://dummyjson.com/docs/products"
+      target="_blank"
+      rel="noopener"
+    >
+      <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Data source documentation
+    </a>
+  </div>
+</div>

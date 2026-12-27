@@ -1,0 +1,95 @@
+// Shared patterns used by both the storefront and the dashboard.
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+// Bootstrap drops the outline and only gives colored variants a ring, which leaves plain and
+// icon buttons with no visible focus.
+.btn:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+// Square icon-only button with a comfortable touch target.
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.125rem;
+}
+
+.card-interactive {
+  transition:
+    box-shadow var(--app-duration) var(--app-ease),
+    transform var(--app-duration) var(--app-ease);
+
+  &:hover,
+  &:focus-within {
+    box-shadow: var(--bs-box-shadow);
+    transform: translateY(-2px);
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+// Search field with a leading icon.
+.search {
+  position: relative;
+
+  .bi {
+    position: absolute;
+    top: 50%;
+    left: 0.875rem;
+    color: var(--bs-secondary-color);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .form-control {
+    padding-left: 2.5rem;
+  }
+}
+
+// Results that stay on screen while newer ones load. The delay hides fast responses.
+.refreshable {
+  transition: opacity 160ms ease-out;
+}
+
+.refreshing {
+  opacity: 0.45;
+  pointer-events: none;
+  transition-delay: 120ms;
+}
+
+// Neutral backdrop for product photos.
+.product-media {
+  background: var(--app-surface-sunken);
+
+  img {
+    object-fit: contain;
+    padding: 8%;
+    mix-blend-mode: multiply;
+  }
+}
+
+// Admin pages are denser than the storefront, so their titles are smaller.
+.admin-main h1 {
+  font-size: 1.75rem;
+}
+
+// Topbar menus use the native popover: it handles focus, Escape, and outside clicks.
+.topbar-menu {
+  position: fixed;
+  inset: calc(var(--app-header-height) + 0.25rem) 1rem auto auto;
+  width: min(22rem, calc(100vw - 2rem));
+
+  &:popover-open {
+    display: block;
+    animation: page-in 160ms var(--app-ease);
+  }
+}

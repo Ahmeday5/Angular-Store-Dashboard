@@ -1,0 +1,69 @@
+<button
+  type="button"
+  class="btn btn-icon position-relative"
+  popovertarget="admin-notifications"
+  [attr.aria-label]="'Stock alerts, ' + alerts().length"
+>
+  <i class="bi bi-bell" aria-hidden="true"></i>
+  @if (alerts().length > 0) {
+    <span
+      class="count badge rounded-pill text-bg-warning position-absolute tabular"
+      aria-hidden="true"
+      >{{ alerts().length }}</span
+    >
+  }
+</button>
+
+<div #menu id="admin-notifications" popover class="topbar-menu dropdown-menu shadow-lg p-0">
+  <div class="p-3 border-bottom">
+    <h2 class="h6 mb-1">Stock alerts</h2>
+    <p class="small text-secondary mb-0">
+      @switch (products.state().status) {
+        @case ('loading') {
+          Checking stock…
+        }
+        @case ('error') {
+          Stock could not be checked.
+          <button type="button" class="btn btn-link btn-sm p-0" (click)="products.reload()">
+            Try again
+          </button>
+        }
+        @default {
+          {{ alerts().length }} products have 10 or fewer units left
+        }
+      }
+    </p>
+  </div>
+  <ul class="list-unstyled mb-0">
+    @for (product of listed(); track product.id) {
+      <li>
+        <a
+          class="dropdown-item d-flex align-items-center gap-3 px-3 py-2"
+          [routerLink]="['/admin/products', product.id]"
+          (click)="menu.hidePopover()"
+        >
+          <span class="thumb product-media ratio ratio-1x1 rounded overflow-hidden flex-shrink-0">
+            <img appImageFallback [src]="product.thumbnail" alt="" />
+          </span>
+          <span class="text-truncate">
+            <span class="d-block text-truncate">{{ product.title }}</span>
+            <span class="small text-secondary">{{
+              product.stock === 0 ? 'Out of stock' : product.stock + ' left'
+            }}</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+  @if (alerts().length > 0) {
+    <div class="border-top p-2">
+      <a
+        class="btn btn-sm w-100 text-primary"
+        routerLink="/admin/products"
+        [queryParams]="{ sort: 'stock-asc' }"
+        (click)="menu.hidePopover()"
+        >See lowest stock first</a
+      >
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+dialog {
+  width: min(26rem, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0 0 0 auto;
+
+  &[open] {
+    animation: panel-in 240ms var(--app-ease);
+  }
+
+  &::backdrop {
+    background: rgb(10 47 39 / 0.5);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}

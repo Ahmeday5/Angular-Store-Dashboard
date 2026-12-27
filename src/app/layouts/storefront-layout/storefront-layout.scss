@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  z-index: 1030;
+}
+
+.demo-bar {
+  --app-focus: #fff;
+  background: var(--app-brand-deep);
+}
+
+main:focus {
+  outline: none;
+}
+
+.footer {
+  --app-focus: #fff;
+  --bs-border-color: rgb(255 255 255 / 0.16);
+  background: var(--app-brand-deep);
+  color: rgb(255 255 255 / 0.75);
+
+  nav a {
+    color: inherit;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+.bone {
+  background: linear-gradient(
+      100deg,
+      var(--bs-gray-200) 35%,
+      var(--bs-gray-100) 50%,
+      var(--bs-gray-200) 65%
+    )
+    0 0 / 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.line {
+  height: 0.875rem;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}

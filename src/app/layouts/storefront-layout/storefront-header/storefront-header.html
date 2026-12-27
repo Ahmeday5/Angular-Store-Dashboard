@@ -1,0 +1,102 @@
+<div class="container d-flex align-items-center gap-1 gap-lg-2 h-100">
+  <app-brand link="/shop" class="me-auto me-md-3" (click)="menuOpen.set(false)" />
+
+  <nav class="d-none d-md-flex gap-1" aria-label="Main">
+    @for (item of browseLinks; track item.path) {
+      <a
+        class="nav-item rounded px-2 px-lg-3 py-2"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  <form
+    class="search d-none d-md-block ms-auto me-lg-2"
+    role="search"
+    (submit)="search($event, desktopSearch)"
+  >
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      #desktopSearch
+      type="search"
+      class="form-control bg-light border-0"
+      placeholder="Search products"
+      aria-label="Search products"
+    />
+  </form>
+
+  @for (item of savedLinks; track item.path) {
+    <a
+      class="btn btn-icon nav-item position-relative"
+      (click)="menuOpen.set(false)"
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [attr.aria-label]="
+        item.label + ', ' + item.count() + (item.count() === 1 ? ' item' : ' items')
+      "
+    >
+      <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+      <!-- Tracking the number re-creates the badge, which replays its animation. -->
+      @for (count of [item.count()]; track count) {
+        @if (count > 0) {
+          <span class="count badge rounded-pill text-bg-warning tabular" aria-hidden="true">{{
+            count > 99 ? '99+' : count
+          }}</span>
+        }
+      }
+    </a>
+  }
+
+  <button
+    #menuButton
+    type="button"
+    class="btn btn-icon d-md-none"
+    aria-controls="mobile-menu"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <i
+      class="bi fs-4"
+      [class.bi-list]="!menuOpen()"
+      [class.bi-x-lg]="menuOpen()"
+      aria-hidden="true"
+    ></i>
+  </button>
+</div>
+
+<div
+  id="mobile-menu"
+  class="mobile-menu d-md-none bg-white border-bottom shadow position-absolute w-100 p-3"
+  [hidden]="!menuOpen()"
+>
+  <form class="search mb-3" role="search" (submit)="search($event, mobileSearch)">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      #mobileSearch
+      type="search"
+      class="form-control bg-light border-0"
+      placeholder="Search products"
+      aria-label="Search products"
+    />
+  </form>
+  <nav aria-label="Mobile">
+    @for (item of browseLinks; track item.path) {
+      <a
+        class="nav-item d-flex align-items-center gap-3 rounded p-3"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        (click)="menuOpen.set(false)"
+      >
+        <i class="bi {{ item.icon }}" aria-hidden="true"></i>{{ item.label }}
+      </a>
+    }
+  </nav>
+</div>

@@ -1,0 +1,49 @@
+<app-home-hero [products]="heroProducts()" />
+
+@let state = products.state();
+@switch (state.status) {
+  @case ('loading') {
+    <app-skeleton class="mt-6" variant="products" [count]="8" />
+  }
+  @case ('error') {
+    <app-error-state [message]="state.message" (retry)="products.reload()" />
+  }
+  @case ('ready') {
+    <section class="mt-6" aria-labelledby="categories-title">
+      <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <h2 id="categories-title" class="mb-0">Popular categories</h2>
+        <a class="fw-semibold flex-shrink-0" routerLink="/shop/categories">See all</a>
+      </div>
+      <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+        @for (category of categories(); track category.slug) {
+          <div class="col"><app-category-tile [category]="category" /></div>
+        }
+      </div>
+    </section>
+
+    <section class="mt-6" aria-labelledby="featured-title">
+      <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <div>
+          <h2 id="featured-title" class="mb-1">Featured products</h2>
+          <p class="text-secondary mb-0">The best-rated pick from eight categories</p>
+        </div>
+        <a
+          class="fw-semibold flex-shrink-0"
+          routerLink="/shop/products"
+          [queryParams]="{ sort: 'rating-desc' }"
+          >See all</a
+        >
+      </div>
+      <app-product-grid [products]="featured()" />
+    </section>
+
+    <app-home-promos class="mt-6" [deal]="bestDeal()" [fragrance]="topFragrance()" />
+
+    @let suggested = suggestions();
+    <section class="mt-6" aria-labelledby="suggested-title">
+      <h2 id="suggested-title" class="mb-1">{{ suggested.title }}</h2>
+      <p class="text-secondary mb-4">{{ suggested.summary }}</p>
+      <app-product-grid [products]="suggested.products" />
+    </section>
+  }
+}
