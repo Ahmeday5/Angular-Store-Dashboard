@@ -1,5 +1,7 @@
 # Halden
 
+**[Live demo](https://halden.ahmedayf43.workers.dev)**
+
 An e-commerce storefront and an admin dashboard in one Angular project, built as a portfolio demo. Both apps run on live product data from [DummyJSON](https://dummyjson.com), with no backend to set up.
 
 ![Halden storefront homepage](docs/storefront.png)
@@ -117,7 +119,7 @@ The build is a static site, so any static host works. Settings for three are inc
 
 On any other host, send unknown paths to `index.html`; otherwise refreshing a nested page returns a 404. If the site lives in a subfolder, build with `npm run build -- --base-href /your-folder/`.
 
-After deploying, change `og:image` in `src/index.html` to a full URL so link previews show the image.
+If you deploy to another domain, update the `og:image` URL in `src/index.html`.
 
 ## Demo limitations
 
