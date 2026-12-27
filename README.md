@@ -47,7 +47,7 @@ npm install
 npm start
 ```
 
-Open <http://localhost:4200>.
+Open http://localhost:4200 in your browser.
 
 For a production build, run:
 
