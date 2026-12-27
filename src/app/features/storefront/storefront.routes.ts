@@ -10,11 +10,16 @@ const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'Shop',
+        data: {
+          description:
+            'Furniture, fashion, tech and groceries in one demo store. See top-rated products and current deals.',
+        },
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
         path: 'products',
         title: 'Products',
+        data: { description: 'Search, filter and sort every product in the Halden demo store.' },
         loadComponent: () => import('./products/products').then((m) => m.Products),
       },
       {
@@ -25,6 +30,7 @@ const routes: Routes = [
       {
         path: 'categories',
         title: 'Categories',
+        data: { description: 'Browse the Halden demo store by category.' },
         loadComponent: () => import('./categories/categories').then((m) => m.Categories),
       },
       {

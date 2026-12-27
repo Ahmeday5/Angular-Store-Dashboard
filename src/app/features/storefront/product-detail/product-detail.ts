@@ -2,15 +2,14 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   inject,
   input,
   linkedSignal,
   numberAttribute,
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { PageMetadata } from '../../../core/services/page-metadata.service';
 import { ProductsService } from '../../../core/services/products.service';
 import { WishlistStore } from '../../../core/state/wishlist.store';
 import { loadable } from '../../../core/utils/loadable';
@@ -58,16 +57,11 @@ export class ProductDetail {
   /** Starts again at 1 when the shopper opens another product. */
   protected readonly quantity = linkedSignal({ source: this.id, computation: () => 1 });
 
-  private readonly productTitle = computed(() => {
-    const state = this.product.state();
-    return state.status === 'ready' ? state.data.title : null;
-  });
-
   constructor() {
-    const title = inject(Title);
+    const metadata = inject(PageMetadata);
     effect(() => {
-      const productTitle = this.productTitle();
-      if (productTitle) title.setTitle(`${productTitle} | Halden`);
+      const state = this.product.state();
+      if (state.status === 'ready') metadata.set(state.data.title, state.data.description);
     });
   }
 }

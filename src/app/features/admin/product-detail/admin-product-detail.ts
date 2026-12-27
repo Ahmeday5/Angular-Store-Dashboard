@@ -7,8 +7,8 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { PageMetadata } from '../../../core/services/page-metadata.service';
 import { ProductsService } from '../../../core/services/products.service';
 import { loadable } from '../../../core/utils/loadable';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -49,10 +49,10 @@ export class AdminProductDetail {
   protected readonly product = loadable(this.id, (id) => this.catalog.getProduct(id));
 
   constructor() {
-    const title = inject(Title);
+    const metadata = inject(PageMetadata);
     effect(() => {
       const state = this.product.state();
-      if (state.status === 'ready') title.setTitle(`${state.data.title} | Halden`);
+      if (state.status === 'ready') metadata.set(state.data.title, state.data.description);
     });
   }
 }

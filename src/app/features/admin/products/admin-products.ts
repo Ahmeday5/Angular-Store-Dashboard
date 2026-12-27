@@ -1,16 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { Params, Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, filter, map, of, Subject } from 'rxjs';
-import {
-  ProductQuery,
-  ProductSort,
-  SortDirection,
-  SortField,
-} from '../../../core/models/product.model';
-import { ProductsService } from '../../../core/services/products.service';
-import { loadable } from '../../../core/utils/loadable';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SortDirection, SortField } from '../../../core/models/product.model';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { ErrorState } from '../../../shared/components/error-state/error-state';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
