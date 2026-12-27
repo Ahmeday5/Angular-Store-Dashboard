@@ -109,10 +109,11 @@ Data comes from the [DummyJSON products API](https://dummyjson.com/docs/products
 
 ## Deployment
 
-The build is a static site, so any static host works. Settings for two are included:
+The build is a static site, so any static host works. Settings for three are included:
 
 - **Vercel:** `vercel.json`
 - **Netlify:** `netlify.toml`
+- **Cloudflare Workers:** `wrangler.jsonc`
 
 On any other host, send unknown paths to `index.html`; otherwise refreshing a nested page returns a 404. If the site lives in a subfolder, build with `npm run build -- --base-href /your-folder/`.
 

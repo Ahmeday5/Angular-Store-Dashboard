@@ -1,0 +1,10 @@
+{
+  // The name must match the Worker's name in the Cloudflare dashboard.
+  "name": "halden",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/halden/browser",
+    // Send every route to the app, so refreshing a nested page works.
+    "not_found_handling": "single-page-application"
+  }
+}
