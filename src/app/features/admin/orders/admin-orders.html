@@ -1,0 +1,131 @@
+<app-page-header
+  heading="Orders"
+  summary="Orders from the storefront, with their delivery status"
+/>
+
+<p class="alert alert-info">
+  <strong>Demo data, no database.</strong> Orders marked Sample are made up. Orders you place in the
+  storefront appear here too. Orders and status changes are saved only in this browser, using
+  localStorage.
+</p>
+
+<div class="card overflow-hidden">
+  <div class="row g-2 p-3" role="search" aria-label="Filter orders">
+    <div class="col-12 col-md">
+      <div class="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          #search
+          type="search"
+          class="form-control"
+          placeholder="Search by order, name or email"
+          aria-label="Search orders"
+          [value]="q() ?? ''"
+          (input)="updateFilters({ q: search.value || null }, true)"
+        />
+      </div>
+    </div>
+    <div class="col-12 col-md-4 col-xl-3">
+      <select
+        #statusSelect
+        class="form-select"
+        aria-label="Status"
+        (change)="updateFilters({ status: statusSelect.value || null })"
+      >
+        <option value="" [selected]="!activeStatus()">All statuses</option>
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === activeStatus()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </div>
+    @if (hasFilters()) {
+      <div class="col-auto">
+        <button type="button" class="btn btn-link px-2" (click)="clearFilters()">
+          Clear filters
+        </button>
+      </div>
+    }
+  </div>
+
+  @let state = store.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton class="border-top p-3" [count]="pageSize" />
+    }
+    @case ('error') {
+      <app-error-state class="border-top" [message]="state.message" (retry)="store.reload()" />
+    }
+    @case ('ready') {
+      @if (total() > 0) {
+        <div class="table-responsive border-top" tabindex="0" role="region" aria-label="Orders">
+          <table class="table table-hover align-middle text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-end">Total</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of rows(); track order.id) {
+                <tr>
+                  <td>
+                    <a
+                      class="fw-semibold text-reset"
+                      [routerLink]="['/admin/orders', order.id]"
+                      queryParamsHandling="preserve"
+                      >{{ order.id }}</a
+                    >
+                    @if (order.sample) {
+                      <span class="badge border bg-body-tertiary text-body ms-2">Sample</span>
+                    }
+                  </td>
+                  <td>
+                    <bdi>{{ order.customer.name }}</bdi>
+                    <div class="small text-secondary">{{ order.customer.email }}</div>
+                  </td>
+                  <td class="tabular">{{ order.placedAt | date: 'mediumDate' }}</td>
+                  <td><app-order-status-badge [status]="order.status" /></td>
+                  <td class="text-end tabular">{{ order.total | currency }}</td>
+                  <td class="text-end">
+                    <a
+                      class="btn btn-icon"
+                      [attr.aria-label]="'Open ' + order.id"
+                      [routerLink]="['/admin/orders', order.id]"
+                      queryParamsHandling="preserve"
+                    >
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          class="d-block border-top p-3"
+          [page]="currentPage()"
+          [pageSize]="pageSize"
+          [total]="total()"
+          (pageChange)="goToPage($event)"
+        />
+      } @else {
+        <app-empty-state
+          class="border-top"
+          icon="bi-search"
+          title="No orders found"
+          message="Try a shorter search or a different status."
+        >
+          <button type="button" class="btn btn-primary" (click)="clearFilters()">
+            Show all orders
+          </button>
+        </app-empty-state>
+      }
+    }
+  }
+</div>

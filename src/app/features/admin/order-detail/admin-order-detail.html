@@ -1,0 +1,76 @@
+<!-- Query parameters are kept, so the table reopens with the same filters and page. -->
+<a
+  class="d-inline-block fw-semibold mb-3"
+  routerLink="/admin/orders"
+  queryParamsHandling="preserve"
+>
+  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to orders
+</a>
+
+@let state = store.state();
+@switch (state.status) {
+  @case ('loading') {
+    <div class="card card-body p-4"><app-skeleton [count]="6" /></div>
+  }
+  @case ('error') {
+    <div class="card">
+      <app-error-state [message]="state.message" (retry)="store.reload()" />
+    </div>
+  }
+  @case ('ready') {
+    @if (order(); as order) {
+      <app-page-header
+        [heading]="order.id"
+        [summary]="'Placed ' + (order.placedAt | date: 'medium')"
+      >
+        <div class="d-flex flex-wrap gap-2">
+          @if (order.status === 'pending') {
+            <button type="button" class="btn btn-outline-danger" (click)="cancel(order)">
+              Cancel order
+            </button>
+          }
+          @if (nextStep(); as step) {
+            <button type="button" class="btn btn-primary" (click)="setStatus(order, step.status)">
+              {{ step.label }}
+            </button>
+          }
+        </div>
+      </app-page-header>
+
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <section class="card card-body p-4" aria-labelledby="items-title">
+            <h2 id="items-title" class="h5">Items</h2>
+            <app-order-items [order]="order" productPath="/admin/products" />
+          </section>
+        </div>
+        <div class="col-lg-4 vstack gap-3">
+          <section class="card card-body flex-grow-0 p-4" aria-labelledby="status-title">
+            <h2 id="status-title" class="h5 mb-3">Status</h2>
+            <p class="fs-5 mb-3"><app-order-status-badge [status]="order.status" /></p>
+            <p class="small text-secondary mb-0">
+              {{
+                order.sample
+                  ? 'Sample order with a made-up customer.'
+                  : 'Placed in this browser. The storefront shows the same status.'
+              }}
+              Changes are saved in localStorage, not in a database.
+            </p>
+          </section>
+          <section class="card card-body flex-grow-0 p-4" aria-labelledby="customer-title">
+            <h2 id="customer-title" class="h5 mb-3">Customer</h2>
+            <app-customer-details [customer]="order.customer" />
+          </section>
+        </div>
+      </div>
+    } @else {
+      <div class="card">
+        <app-empty-state
+          icon="bi-receipt"
+          title="Order not found"
+          message="Demo orders are saved only in the browser they were placed in."
+        />
+      </div>
+    }
+  }
+}

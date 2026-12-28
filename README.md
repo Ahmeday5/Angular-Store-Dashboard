@@ -16,9 +16,12 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 - Product search, category filter, sorting, and pagination, all kept in the URL
 - Product pages with a gallery, stock-aware quantity, reviews, and related products
 - Cart and wishlist saved in the browser
+- Demo checkout with form validation, an order page, and an order history
 
 **Admin dashboard**
 
+- Sign-in page and route guards, with a one-click demo account
+- Orders: search, status filter, pagination, details, and status changes from pending to delivered
 - Catalogue overview: totals, category and rating distribution, stock health, and newest products
 - Sortable product table with server-side pagination and a quick preview
 - Full product records and category figures
@@ -66,14 +69,21 @@ The static site is written to `dist/halden/browser`.
 | `/shop/product/:id` | Product details            |
 | `/shop/categories`  | All categories             |
 | `/shop/cart`        | Cart                       |
+| `/shop/checkout`    | Checkout                   |
+| `/shop/orders`      | Your orders                |
+| `/shop/orders/:id`  | Order details              |
 | `/shop/wishlist`    | Wishlist                   |
 
 | Admin                 | Page                |
 | --------------------- | ------------------- |
 | `/admin/dashboard`    | Overview            |
+| `/admin/orders`       | Order table         |
+| `/admin/orders/:id`   | Order details       |
 | `/admin/products`     | Product table       |
 | `/admin/products/:id` | Full product record |
 | `/admin/categories`   | Category figures    |
+
+`/login` is the admin sign-in page. Admin pages lead there when there is no session.
 
 Any other address shows a not-found page.
 
@@ -94,12 +104,14 @@ src/
 
 - `ProductsService` is the only place that calls the API. It shares and caches requests that several pages need.
 - `loadable()` turns a request into a signal with loading, error, and ready states. It cancels outdated requests.
-- `CartStore` and `WishlistStore` hold their state in signals and save it to `localStorage`.
+- `CartStore`, `WishlistStore`, and `OrdersStore` hold their state in signals and save it to `localStorage`.
+- `AdminOrdersStore` combines orders placed in the browser with the sample orders.
+- `AuthStore` holds the admin session in `sessionStorage`, and `authGuard` checks it on every admin navigation.
 - `ProductListPage` holds the search, filter, sort, and paging logic used by both product lists.
 
 ## API
 
-Data comes from the [DummyJSON products API](https://dummyjson.com/docs/products). It needs no key.
+Products and the demo sign-in come from [DummyJSON](https://dummyjson.com/docs). It needs no key.
 
 | Request                         | Used for                            |
 | ------------------------------- | ----------------------------------- |
@@ -108,6 +120,8 @@ Data comes from the [DummyJSON products API](https://dummyjson.com/docs/products
 | `GET /products/categories`      | Category list                       |
 | `GET /products/category/{slug}` | Category filter                     |
 | `GET /products/{id}`            | Product details                     |
+| `POST /auth/login`              | Admin sign-in                       |
+| `GET /auth/me`                  | Name and role of the signed-in user |
 
 ## Deployment
 
@@ -119,8 +133,10 @@ If you deploy to another domain, update the `og:image` URL in `src/index.html`.
 
 ## Demo limitations
 
-- There is no checkout or payment.
-- The admin area is read-only and has no sign-in. DummyJSON does not save changes.
-- The cart and wishlist stay in one browser and are not linked to an account.
+- There is no backend or database. The cart, wishlist, orders, and status changes are saved in `localStorage`, so they stay in one browser and disappear when its site data is cleared.
+- Checkout places a test order. Nothing is charged or delivered, and it never asks for card details.
+- Orders marked Sample, and their customers, are made up. DummyJSON provides the products.
+- Sign-in uses a public DummyJSON test account (`emilys` / `emilyspass`). The guard only controls what the app shows; a real product would also check access on the server.
+- Products are read-only, because DummyJSON does not save changes.
 - DummyJSON cannot search inside a category, so that combination is filtered in the browser.
 - Pages depend on DummyJSON being available.

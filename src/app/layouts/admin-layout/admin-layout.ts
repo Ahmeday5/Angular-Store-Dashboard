@@ -38,6 +38,7 @@ export class AdminLayout {
 
   protected readonly links: readonly NavItem[] = [
     { label: 'Overview', path: '/admin/dashboard', icon: 'bi-bar-chart' },
+    { label: 'Orders', path: '/admin/orders', icon: 'bi-receipt' },
     { label: 'Products', path: '/admin/products', icon: 'bi-box-seam' },
     { label: 'Categories', path: '/admin/categories', icon: 'bi-tags' },
   ];

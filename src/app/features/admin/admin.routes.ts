@@ -33,6 +33,24 @@ const routes: Routes = [
         ],
       },
       {
+        path: 'orders',
+        data: { breadcrumb: 'Orders' },
+        children: [
+          {
+            path: '',
+            title: 'Manage orders',
+            loadComponent: () => import('./orders/admin-orders').then((m) => m.AdminOrders),
+          },
+          {
+            path: ':id',
+            title: 'Manage order',
+            data: { breadcrumb: 'Order details' },
+            loadComponent: () =>
+              import('./order-detail/admin-order-detail').then((m) => m.AdminOrderDetail),
+          },
+        ],
+      },
+      {
         path: 'categories',
         title: 'Manage categories',
         data: { breadcrumb: 'Categories' },
