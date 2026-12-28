@@ -35,6 +35,7 @@ export class StorefrontHeader {
     { label: 'Home', path: '/shop', icon: 'bi-house', exact: true },
     { label: 'Products', path: '/shop/products', icon: 'bi-grid' },
     { label: 'Categories', path: '/shop/categories', icon: 'bi-tags' },
+    { label: 'Orders', path: '/shop/orders', icon: 'bi-receipt' },
   ];
 
   protected readonly savedLinks = [

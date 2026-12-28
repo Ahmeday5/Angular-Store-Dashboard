@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { CartStore } from '../../core/state/cart.store';
 import { StorefrontLayout } from '../../layouts/storefront-layout/storefront-layout';
 
 const routes: Routes = [
@@ -37,6 +39,24 @@ const routes: Routes = [
         path: 'cart',
         title: 'Cart',
         loadComponent: () => import('./cart/cart').then((m) => m.Cart),
+      },
+      {
+        path: 'checkout',
+        title: 'Checkout',
+        canActivate: [
+          () => inject(CartStore).count() > 0 || inject(Router).createUrlTree(['/shop/cart']),
+        ],
+        loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout),
+      },
+      {
+        path: 'orders',
+        title: 'Your orders',
+        loadComponent: () => import('./orders/orders').then((m) => m.Orders),
+      },
+      {
+        path: 'orders/:id',
+        title: 'Your order',
+        loadComponent: () => import('./order-detail/order-detail').then((m) => m.OrderDetail),
       },
       {
         path: 'wishlist',

@@ -6,12 +6,21 @@ import { CartStore } from '../../../core/state/cart.store';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { QuantityStepper } from '../../../shared/components/quantity-stepper/quantity-stepper';
+import { CartTotals } from '../components/cart-totals/cart-totals';
 import { ProductLine } from '../components/product-line/product-line';
 import { ShopActions } from '../shop-actions';
 
 @Component({
   selector: 'app-cart',
-  imports: [CurrencyPipe, EmptyState, PageHeader, ProductLine, QuantityStepper, RouterLink],
+  imports: [
+    CartTotals,
+    CurrencyPipe,
+    EmptyState,
+    PageHeader,
+    ProductLine,
+    QuantityStepper,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cart.html',
   styleUrl: './cart.scss',
