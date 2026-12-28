@@ -6,7 +6,9 @@
     </div>
     <div class="d-flex justify-content-between text-success mb-2">
       <dt class="fw-normal">{{ 'cart.discounts' | transloco }}</dt>
-      <dd class="mb-0" dir="ltr">{{ -savings() | money }}</dd>
+      <dd class="mb-0">
+        <bdi dir="ltr">{{ -savings() | money }}</bdi>
+      </dd>
     </div>
   }
   <div class="d-flex justify-content-between fs-5 fw-semibold">
