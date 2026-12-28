@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   linkedSignal,
   output,
   signal,
@@ -42,7 +43,7 @@ import { SidebarStore } from '../sidebar.store';
   styleUrl: './admin-sidebar.scss',
   host: {
     '[class.compact]': 'compact()',
-    '[class.peeking]': 'state.collapsed() && peeking()',
+    '[class.peeking]': 'state.collapsed() && !compact()',
     '(pointerenter)': "peeking.set($event.pointerType === 'mouse')",
     '(pointerleave)': 'peeking.set(false)',
     '(focusin)': 'peekOnKeyboardFocus($event)',
@@ -55,13 +56,17 @@ export class AdminSidebar {
   private readonly catalog = inject(ProductsService);
   protected readonly state = inject(SidebarStore);
 
+  /** Whether it may open over the page while collapsed. */
+  readonly canPeek = input(true);
   /** A link was followed, so a drawer holding the sidebar can close. */
   readonly navigated = output();
 
   protected readonly sections = ADMIN_SECTIONS;
 
   protected readonly peeking = signal(false);
-  protected readonly compact = computed(() => this.state.collapsed() && !this.peeking());
+  protected readonly compact = computed(
+    () => this.state.collapsed() && !(this.peeking() && this.canPeek()),
+  );
 
   private readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
 

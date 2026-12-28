@@ -1,5 +1,5 @@
 :host {
-  --sidebar-width: var(--app-sidebar-width);
+  --sidebar-width: var(--sidebar-open-width);
   display: block;
   min-height: 100dvh;
   background: var(--app-surface-sunken);
@@ -20,12 +20,22 @@
   }
 }
 
+// The edge follows the pointer directly. Snapping to the icons is still animated.
+:host(.resizing) {
+  cursor: col-resize;
+  user-select: none;
+
+  &:not(.collapsed) :is(.sidebar, .content) {
+    transition: none;
+  }
+}
+
 .skip-link {
   z-index: 1050;
 }
 
 .admin-main {
-  max-width: 110rem;
+  max-width: 120rem;
   margin-inline: auto;
   outline: none;
 }
@@ -45,7 +55,7 @@
     view-transition-name: admin-sidebar;
 
     &:has(.peeking) {
-      width: var(--app-sidebar-width);
+      width: var(--sidebar-open-width);
       box-shadow: 0 0 3rem rgb(0 0 0 / 0.35);
       // Passing over the bar on the way to something else does not open it.
       transition-delay: 120ms;

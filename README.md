@@ -25,7 +25,7 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 - Sales overview for 7, 30, or 90 days: key figures compared with the previous period, a daily revenue chart, latest orders, and best sellers
 - Live alert when an order is placed, even from another tab
 - Quick search with Ctrl+K for pages, orders, and products
-- Sidebar with live counts, shortcuts to filtered lists, and today's sales. While collapsed, it opens on hover or keyboard focus
+- Sidebar with live counts, shortcuts to filtered lists, and today's sales. Drag its edge to any width or down to the icons; the size is remembered. While collapsed, it opens on hover or keyboard focus
 - Orders: search, status filter, pagination, details, and status changes from pending to delivered
 - Sortable product table with server-side pagination and a quick preview
 - Full product records, category figures, and stock alerts

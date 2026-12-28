@@ -329,6 +329,8 @@
     "dataSource": "Data source documentation",
     "demoAccount": "Demo account",
     "expand": "Expand sidebar",
+    "resize": "Resize sidebar",
+    "resizeHint": "Drag to resize, double click to collapse or expand",
     "profile": "Profile menu",
     "sections": "Admin sections",
     "signOut": "Sign out",

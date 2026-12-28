@@ -75,6 +75,20 @@
   font-size: 1.125rem;
 }
 
+// A bar drawn over a brand surface on screens where the page puts one behind it.
+.over-brand {
+  @include media-breakpoint-down(lg) {
+    color: $white;
+
+    .btn-icon {
+      --bs-btn-color: #{$white};
+      --bs-btn-hover-color: #{$white};
+      --bs-btn-active-color: #{$white};
+      --app-focus: #{$white};
+    }
+  }
+}
+
 .form-control:focus,
 .form-select:focus {
   border-color: var(--app-focus);

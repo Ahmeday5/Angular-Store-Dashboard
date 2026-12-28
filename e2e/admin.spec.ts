@@ -107,3 +107,47 @@ test('the sidebar counts orders, filters them, and opens while collapsed', async
   await page.mouse.move(900, 400);
   await expect(sidebar).toHaveClass(/compact/);
 });
+
+for (const language of ['en', 'ar'] as const) {
+  test.describe(`sidebar edge, ${language}`, () => {
+    test.use({ language });
+
+    test('resizes the page, collapses to icons, and is remembered', async ({ page }) => {
+      await signIn(page);
+      const sidebar = page.locator('#admin-sidebar');
+      const content = page.locator('.content');
+      const edge = page.getByRole('separator');
+      const size = async (part: typeof sidebar) =>
+        part.evaluate((element) => Math.round(element.getBoundingClientRect().width));
+      const screen = await page.evaluate(() => document.documentElement.clientWidth);
+      /** Pixels from the side the sidebar is on. */
+      const x = (distance: number) => (language === 'ar' ? screen - distance : distance);
+      const drag = async (from: number, to: number) => {
+        await page.mouse.move(x(from), 300);
+        await page.mouse.down();
+        await page.mouse.move(x(to), 320, { steps: 8 });
+        await page.mouse.up();
+      };
+
+      // Waits for the page transition after signing in, which covers the page.
+      await edge.hover();
+      await drag(264, 340);
+      await expect.poll(() => size(sidebar)).toBe(340);
+      await expect.poll(() => size(content)).toBe(screen - 340);
+
+      // The pointer ends over the bar, which must not open it again.
+      await drag(340, 30);
+      await expect.poll(() => size(sidebar)).toBe(64);
+      await expect.poll(() => size(content)).toBe(screen - 64);
+      await expect(page.locator('app-admin-sidebar')).toHaveClass(/compact/);
+
+      await page.reload();
+      await expect.poll(() => size(sidebar)).toBe(64);
+      await edge.dblclick();
+      await expect.poll(() => size(content)).toBe(screen - 340);
+
+      await edge.press(language === 'ar' ? 'ArrowRight' : 'ArrowLeft');
+      await expect.poll(() => size(sidebar)).toBe(324);
+    });
+  });
+}

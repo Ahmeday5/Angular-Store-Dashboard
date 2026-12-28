@@ -12,8 +12,16 @@
   tabindex="-1"
   [attr.aria-label]="'common.admin' | transloco"
   [class.show]="drawerOpen()"
+  (pointerleave)="canPeek.set(!resizing())"
 >
-  <app-admin-sidebar (navigated)="closeDrawer()" />
+  <app-admin-sidebar [canPeek]="canPeek()" (navigated)="closeDrawer()" />
+  <app-sidebar-resizer
+    [sidebar]="sidebar"
+    [label]="'admin.resize' | transloco"
+    [hint]="'admin.resizeHint' | transloco"
+    [dragging]="resizing()"
+    (draggingChange)="setResizing($event)"
+  />
 </aside>
 
 @if (drawerOpen()) {

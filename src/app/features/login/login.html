@@ -1,120 +1,123 @@
 <main class="form-side">
-  <header class="d-flex align-items-center gap-1">
+  <header class="over-brand d-flex align-items-center gap-1">
     <app-brand link="/shop" class="me-auto" [suffix]="'common.admin' | transloco" />
     <app-language-toggle />
     <app-theme-toggle />
     <app-preferences-menu />
   </header>
 
-  <div class="panel">
-    <h1 class="display-6 mb-2">{{ 'login.title' | transloco }}</h1>
-    <p class="text-secondary mb-4">{{ 'login.intro' | transloco }}</p>
-
-    <button
-      type="button"
-      class="demo btn btn-primary"
-      [class.working]="signingIn()"
-      [disabled]="signingIn()"
-      (click)="signInAsDemo()"
-    >
-      <span class="demo-icon" aria-hidden="true">
-        <i class="bi" [class.bi-lightning-charge-fill]="!done()" [class.bi-check-lg]="done()"></i>
-      </span>
-      <span class="me-auto text-start">
-        <span class="d-block fw-semibold">{{ 'login.demoButton' | transloco }}</span>
-        <span class="demo-note small" aria-hidden="true">{{ 'login.demoNote' | transloco }}</span>
-      </span>
-      <i class="bi bi-arrow-right" aria-hidden="true"></i>
-    </button>
-
-    <p class="divider small text-secondary">
-      <span>{{ 'login.manual' | transloco }}</span>
-    </p>
-
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label class="form-label" for="username">{{ 'login.username' | transloco }}</label>
-      <div class="field mb-3">
-        <i class="bi bi-person" aria-hidden="true"></i>
-        <input
-          id="username"
-          class="form-control"
-          dir="ltr"
-          maxlength="60"
-          formControlName="username"
-          autocomplete="username"
-          autocapitalize="none"
-          aria-describedby="demo-account"
-          [class.is-invalid]="isMissing('username')"
-          [attr.aria-invalid]="isMissing('username')"
-        />
-      </div>
-
-      <label class="form-label" for="password">{{ 'login.password' | transloco }}</label>
-      <div class="field">
-        <i class="bi bi-lock" aria-hidden="true"></i>
-        <input
-          id="password"
-          class="form-control"
-          dir="ltr"
-          maxlength="60"
-          formControlName="password"
-          autocomplete="current-password"
-          aria-describedby="demo-account"
-          [type]="passwordVisible() ? 'text' : 'password'"
-          [class.is-invalid]="isMissing('password')"
-          [attr.aria-invalid]="isMissing('password')"
-          (keydown)="checkCapsLock($event)"
-          (keyup)="checkCapsLock($event)"
-          (blur)="capsLock.set(false)"
-        />
-        <button
-          type="button"
-          class="reveal-password btn btn-icon text-secondary"
-          [attr.aria-label]="'login.showPassword' | transloco"
-          [attr.aria-pressed]="passwordVisible()"
-          (click)="passwordVisible.set(!passwordVisible())"
-        >
-          <i
-            class="bi"
-            [class.bi-eye]="!passwordVisible()"
-            [class.bi-eye-slash]="passwordVisible()"
-            aria-hidden="true"
-          ></i>
-        </button>
-      </div>
-
-      <div class="messages" role="alert">
-        @if (capsLock()) {
-          <p class="small mt-2 mb-0">
-            <i class="bi bi-capslock me-2" aria-hidden="true"></i>{{ 'login.capsLock' | transloco }}
-          </p>
-        }
-        @if (error(); as message) {
-          <p class="alert alert-danger mt-3 mb-0">
-            <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i
-            >{{ message | transloco }}
-          </p>
-        }
-      </div>
+  <div class="sheet">
+    <div class="panel">
+      <h1 class="display-6 mb-2">{{ 'login.title' | transloco }}</h1>
+      <p class="text-secondary mb-4">{{ 'login.intro' | transloco }}</p>
 
       <button
-        type="submit"
-        class="btn btn-outline-primary w-100 mt-4"
+        type="button"
+        class="demo btn btn-primary"
         [class.working]="signingIn()"
         [disabled]="signingIn()"
+        (click)="signInAsDemo()"
       >
-        {{ (signingIn() ? 'login.signingIn' : 'login.signIn') | transloco }}
+        <span class="demo-icon" aria-hidden="true">
+          <i class="bi" [class.bi-lightning-charge-fill]="!done()" [class.bi-check-lg]="done()"></i>
+        </span>
+        <span class="me-auto text-start">
+          <span class="d-block fw-semibold">{{ 'login.demoButton' | transloco }}</span>
+          <span class="demo-note small" aria-hidden="true">{{ 'login.demoNote' | transloco }}</span>
+        </span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
       </button>
-      <p id="demo-account" class="small text-secondary mt-3 mb-0">
-        {{ 'login.demoAccount' | transloco }} <code>{{ demo.username }}</code> /
-        <code>{{ demo.password }}</code>
-      </p>
-    </form>
-  </div>
 
-  <a class="back fw-semibold" routerLink="/shop">
-    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'login.back' | transloco }}
-  </a>
+      <p class="divider small text-secondary">
+        <span>{{ 'login.manual' | transloco }}</span>
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label class="form-label" for="username">{{ 'login.username' | transloco }}</label>
+        <div class="field mb-3">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <input
+            id="username"
+            class="form-control"
+            dir="ltr"
+            maxlength="60"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            aria-describedby="demo-account"
+            [class.is-invalid]="isMissing('username')"
+            [attr.aria-invalid]="isMissing('username')"
+          />
+        </div>
+
+        <label class="form-label" for="password">{{ 'login.password' | transloco }}</label>
+        <div class="field">
+          <i class="bi bi-lock" aria-hidden="true"></i>
+          <input
+            id="password"
+            class="form-control"
+            dir="ltr"
+            maxlength="60"
+            formControlName="password"
+            autocomplete="current-password"
+            aria-describedby="demo-account"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            [class.is-invalid]="isMissing('password')"
+            [attr.aria-invalid]="isMissing('password')"
+            (keydown)="checkCapsLock($event)"
+            (keyup)="checkCapsLock($event)"
+            (blur)="capsLock.set(false)"
+          />
+          <button
+            type="button"
+            class="reveal-password btn btn-icon text-secondary"
+            [attr.aria-label]="'login.showPassword' | transloco"
+            [attr.aria-pressed]="passwordVisible()"
+            (click)="passwordVisible.set(!passwordVisible())"
+          >
+            <i
+              class="bi"
+              [class.bi-eye]="!passwordVisible()"
+              [class.bi-eye-slash]="passwordVisible()"
+              aria-hidden="true"
+            ></i>
+          </button>
+        </div>
+
+        <div class="messages" role="alert">
+          @if (capsLock()) {
+            <p class="small mt-2 mb-0">
+              <i class="bi bi-capslock me-2" aria-hidden="true"></i
+              >{{ 'login.capsLock' | transloco }}
+            </p>
+          }
+          @if (error(); as message) {
+            <p class="alert alert-danger mt-3 mb-0">
+              <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i
+              >{{ message | transloco }}
+            </p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-outline-primary w-100 mt-4"
+          [class.working]="signingIn()"
+          [disabled]="signingIn()"
+        >
+          {{ (signingIn() ? 'login.signingIn' : 'login.signIn') | transloco }}
+        </button>
+        <p id="demo-account" class="small text-secondary mt-3 mb-0">
+          {{ 'login.demoAccount' | transloco }} <code>{{ demo.username }}</code> /
+          <code>{{ demo.password }}</code>
+        </p>
+      </form>
+    </div>
+
+    <a class="back fw-semibold" routerLink="/shop">
+      <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'login.back' | transloco }}
+    </a>
+  </div>
 </main>
 
 <app-login-showcase class="showcase" />

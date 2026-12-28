@@ -1,0 +1,56 @@
+// Straddles the sidebar's edge, so it can be caught from either side.
+:host {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -0.4375rem;
+  z-index: 1;
+  display: none;
+  place-items: center;
+  width: 0.875rem;
+  outline: none;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 1.5px);
+    width: 3px;
+    background: var(--app-accent);
+    opacity: 0;
+    transition: opacity var(--app-duration) var(--app-ease);
+  }
+}
+
+:host(:hover)::before,
+:host(:focus-visible)::before,
+:host(.dragging)::before {
+  opacity: 1;
+}
+
+.grip {
+  position: relative;
+  width: 0.5rem;
+  height: 2.75rem;
+  border: 1px solid var(--bs-body-bg);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--bs-body-color) 45%, var(--bs-body-bg));
+  transition:
+    height 260ms var(--app-ease-spring),
+    background-color var(--app-duration) var(--app-ease);
+
+  :host(:hover) &,
+  :host(:focus-visible) &,
+  :host(.dragging) & {
+    height: 4rem;
+    background: var(--app-accent);
+  }
+}
+
+@media (min-width: 992px) {
+  :host {
+    display: grid;
+  }
+}
