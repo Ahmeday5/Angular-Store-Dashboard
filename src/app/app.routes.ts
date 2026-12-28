@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'shop' },
@@ -7,7 +8,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/storefront/storefront.routes'),
   },
   {
+    path: 'login',
+    title: 'Admin sign in',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
     path: 'admin',
+    canActivateChild: [authGuard],
     loadChildren: () => import('./features/admin/admin.routes'),
   },
   {
