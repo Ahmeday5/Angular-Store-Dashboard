@@ -1,9 +1,10 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { NumberPipe } from '@core/i18n/format.pipes';
 
 @Component({
   selector: 'app-rating',
-  imports: [DecimalPipe],
+  imports: [NumberPipe, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rating.html',
 })

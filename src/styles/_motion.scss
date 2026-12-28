@@ -1,0 +1,91 @@
+// Shared motion: scroll reveals, page transitions, and the reduced-motion switch.
+
+// Used with the `appReveal` directive, which adds `revealed`.
+.reveal {
+  opacity: 0;
+  transform: translateY(2.25rem) scale(0.97);
+
+  &.revealed {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms var(--app-ease),
+      transform 700ms var(--app-ease);
+    transition-delay: calc(min(var(--reveal-order, 0), 8) * 70ms);
+  }
+}
+
+// Page changes. The header stays put, the old page sinks away and the new one rises.
+::view-transition-old(root) {
+  animation: page-out 180ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 420ms 60ms var(--app-ease) both;
+}
+
+::view-transition-group(product-photo) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--app-ease);
+}
+
+// Theme changes draw the new page as a growing circle instead: see ViewTransitions.
+[data-revealing-theme] {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+.cart-flight {
+  position: fixed;
+  z-index: 1080;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

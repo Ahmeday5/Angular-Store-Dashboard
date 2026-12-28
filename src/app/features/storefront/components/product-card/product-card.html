@@ -1,52 +1,73 @@
 <article class="card card-interactive h-100 overflow-hidden">
   <div class="media product-media ratio ratio-1x1">
-    <img appImageFallback [src]="product().thumbnail" alt="" loading="lazy" decoding="async" />
+    <img
+      #photo
+      appImageFallback
+      [src]="product().thumbnail"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
   </div>
 
   @if (soldOut()) {
-    <span class="badge text-bg-dark position-absolute top-0 start-0 m-3">Sold out</span>
+    <span class="badge text-bg-dark position-absolute top-0 start-0 m-3">{{
+      'product.soldOut' | transloco
+    }}</span>
   } @else if (product().discountPercentage >= 1) {
     <span class="badge text-bg-warning position-absolute top-0 start-0 m-3">
-      {{ product().discountPercentage | number: '1.0-0' }}% off
+      {{ 'common.offPercent' | transloco: { percent: product().discountPercentage | percentage } }}
     </span>
   }
 
   <button
     type="button"
-    class="btn btn-icon btn-light raised rounded-circle position-absolute top-0 end-0 m-2"
+    class="heart btn btn-icon raised rounded-circle position-absolute top-0 end-0 m-2"
+    [class.saved]="wishlisted()"
     [attr.aria-pressed]="wishlisted()"
-    [attr.aria-label]="'Save ' + product().title + ' to wishlist'"
-    (click)="toggleWishlist.emit(product())"
+    [attr.aria-label]="'product.saveNamed' | transloco: { title: product().title }"
+    (click)="toggleWishlist.emit()"
   >
     <i
       class="bi"
       [class.bi-heart]="!wishlisted()"
       [class.bi-heart-fill]="wishlisted()"
-      [class.text-danger]="wishlisted()"
       aria-hidden="true"
     ></i>
   </button>
 
   <div class="card-body p-3 p-lg-4 d-flex flex-column gap-2">
-    <h3 class="h5 title mb-0">
+    <h3 class="h5 title mb-0" dir="auto">
       <a
         class="stretched-link text-reset text-decoration-none"
         [routerLink]="['/shop/product', product().id]"
+        (click)="opened.emit(photo)"
         >{{ product().title }}</a
       >
     </h3>
     <app-rating [value]="product().rating" />
-    <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+    <div class="buy d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto">
       <app-price [amount]="product().price" [discountPercentage]="product().discountPercentage" />
-      <button
-        type="button"
-        class="btn btn-icon btn-primary raised flex-shrink-0"
-        [disabled]="soldOut()"
-        [attr.aria-label]="'Add ' + product().title + ' to cart'"
-        (click)="addToCart.emit(product())"
-      >
-        <i class="bi bi-bag-plus" aria-hidden="true"></i>
-      </button>
+      @if (quantity() > 0) {
+        <app-quantity-stepper
+          class="stepper raised"
+          [value]="quantity()"
+          [min]="0"
+          [max]="product().stock"
+          [attr.aria-label]="'product.quantityOf' | transloco: { title: product().title }"
+          (valueChange)="quantityChange.emit($event)"
+        />
+      } @else {
+        <button
+          type="button"
+          class="add btn btn-icon btn-primary raised flex-shrink-0"
+          [disabled]="soldOut()"
+          [attr.aria-label]="'product.addNamed' | transloco: { title: product().title }"
+          (click)="addToCart.emit(photo)"
+        >
+          <i class="bi bi-bag-plus" aria-hidden="true"></i>
+        </button>
+      }
     </div>
   </div>
 </article>

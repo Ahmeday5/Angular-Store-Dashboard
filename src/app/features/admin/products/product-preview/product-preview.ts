@@ -9,19 +9,31 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductsService } from '@domain/catalog/products.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
-import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PluralPipe } from '@core/i18n/format.pipes';
+import { ProductsService } from '@domain/catalog/products.service';
 import { Price } from '@shared/catalog/price/price';
+import { ImageFallback } from '@shared/directives/image-fallback';
+import { ErrorState } from '@shared/ui/error-state/error-state';
 import { Rating } from '@shared/ui/rating/rating';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
-import { ImageFallback } from '@shared/directives/image-fallback';
 import { StockBadge } from '../../components/stock-badge/stock-badge';
 
 /** Side panel that opens as soon as it is rendered. Remove it when `closed` fires. */
 @Component({
   selector: 'app-product-preview',
-  imports: [ErrorState, ImageFallback, Price, Rating, RouterLink, Skeleton, StockBadge],
+  imports: [
+    ErrorState,
+    ImageFallback,
+    PluralPipe,
+    Price,
+    Rating,
+    RouterLink,
+    Skeleton,
+    StockBadge,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-preview.html',
   styleUrl: './product-preview.scss',

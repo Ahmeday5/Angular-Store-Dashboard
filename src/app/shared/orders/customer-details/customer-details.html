@@ -1,17 +1,21 @@
 <dl class="vstack gap-3 text-break mb-0">
   <div>
-    <dt class="small fw-normal text-secondary">Name</dt>
+    <dt class="small fw-normal text-secondary">{{ 'orders.name' | transloco }}</dt>
     <dd class="mb-0">
       <bdi>{{ customer().name }}</bdi>
     </dd>
   </div>
   <div>
-    <dt class="small fw-normal text-secondary">Contact</dt>
-    <dd class="mb-0">{{ customer().email }}</dd>
-    <dd class="tabular mb-0">{{ customer().phone }}</dd>
+    <dt class="small fw-normal text-secondary">{{ 'orders.contact' | transloco }}</dt>
+    <dd class="mb-0">
+      <bdi>{{ customer().email }}</bdi>
+    </dd>
+    <dd class="tabular mb-0">
+      <bdi dir="ltr">{{ customer().phone }}</bdi>
+    </dd>
   </div>
   <div>
-    <dt class="small fw-normal text-secondary">Delivery address</dt>
+    <dt class="small fw-normal text-secondary">{{ 'orders.deliveryAddress' | transloco }}</dt>
     <dd class="mb-0">
       <bdi>{{ customer().address }}</bdi>
     </dd>
@@ -20,7 +24,7 @@
     </dd>
   </div>
   <div>
-    <dt class="small fw-normal text-secondary">Payment</dt>
-    <dd class="mb-0">Cash on delivery</dd>
+    <dt class="small fw-normal text-secondary">{{ 'orders.payment' | transloco }}</dt>
+    <dd class="mb-0">{{ 'orders.cash' | transloco }}</dd>
   </div>
 </dl>

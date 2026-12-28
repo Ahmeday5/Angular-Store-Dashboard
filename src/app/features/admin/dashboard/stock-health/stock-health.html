@@ -1,14 +1,14 @@
 <div class="card-body p-4">
   <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
     <div>
-      <h2 class="h5 mb-1">Stock health</h2>
-      <p class="small text-secondary mb-0">Products by units left</p>
+      <h2 class="h5 mb-1">{{ 'admin.overview.stock' | transloco }}</h2>
+      <p class="small text-secondary mb-0">{{ 'admin.overview.stockBody' | transloco }}</p>
     </div>
     <a
       class="small fw-semibold flex-shrink-0"
       routerLink="/admin/products"
       [queryParams]="{ sort: 'stock-asc' }"
-      >Lowest first</a
+      >{{ 'admin.overview.lowestFirst' | transloco }}</a
     >
   </div>
   <div class="segments rounded-pill overflow-hidden mb-3" aria-hidden="true">
@@ -23,9 +23,9 @@
       <div class="d-flex justify-content-between py-1">
         <dt class="fw-normal">
           <i class="bi {{ segment.icon }} text-{{ segment.tone }} me-2" aria-hidden="true"></i
-          >{{ segment.label }}
+          >{{ 'admin.overview.stockLevels.' + segment.level | transloco }}
         </dt>
-        <dd class="fw-semibold tabular mb-0">{{ segment.count }}</dd>
+        <dd class="fw-semibold tabular mb-0">{{ segment.count | num }}</dd>
       </div>
     }
   </dl>

@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { NumberPipe } from '@core/i18n/format.pipes';
 import { StockLevel } from '@domain/catalog/stock';
 
-const LEVELS: readonly { level: StockLevel; label: string; tone: string; icon: string }[] = [
-  { level: 'healthy', label: 'More than 10 units', tone: 'success', icon: 'bi-check-circle-fill' },
-  { level: 'low', label: '1 to 10 units', tone: 'warning', icon: 'bi-exclamation-triangle-fill' },
-  { level: 'out', label: 'Out of stock', tone: 'danger', icon: 'bi-x-circle-fill' },
+const LEVELS: readonly { level: StockLevel; tone: string; icon: string }[] = [
+  { level: 'healthy', tone: 'success', icon: 'bi-check-circle-fill' },
+  { level: 'low', tone: 'warning', icon: 'bi-exclamation-triangle-fill' },
+  { level: 'out', tone: 'danger', icon: 'bi-x-circle-fill' },
 ];
 
 @Component({
   selector: 'app-stock-health',
-  imports: [RouterLink],
+  imports: [NumberPipe, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'card' },
+  host: { class: 'card h-100' },
   templateUrl: './stock-health.html',
   styleUrl: './stock-health.scss',
 })

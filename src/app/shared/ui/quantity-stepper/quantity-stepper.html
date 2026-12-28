@@ -1,18 +1,23 @@
 <button
   type="button"
   class="btn btn-icon border-0"
-  aria-label="Decrease quantity"
-  [class.disabled]="value() <= 1"
-  [attr.aria-disabled]="value() <= 1"
+  [attr.aria-label]="(removes() ? 'product.remove' : 'product.decrease') | transloco"
+  [class.disabled]="value() <= min()"
+  [attr.aria-disabled]="value() <= min()"
   (click)="step(-1)"
 >
-  <i class="bi bi-dash" aria-hidden="true"></i>
+  <i class="bi" [class.bi-dash]="!removes()" [class.bi-trash3]="removes()" aria-hidden="true"></i>
 </button>
-<output class="value text-center fw-semibold tabular" aria-live="polite">{{ value() }}</output>
+<output class="value text-center fw-semibold tabular" aria-live="polite">
+  <!-- A new element per number replays the roll. -->
+  @for (number of [value()]; track number) {
+    <span class="number">{{ number | num }}</span>
+  }
+</output>
 <button
   type="button"
   class="btn btn-icon border-0"
-  aria-label="Increase quantity"
+  [attr.aria-label]="'product.increase' | transloco"
   [class.disabled]="value() >= max()"
   [attr.aria-disabled]="value() >= max()"
   (click)="step(1)"

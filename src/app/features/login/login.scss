@@ -1,0 +1,32 @@
+.panel > * {
+  animation: rise 560ms var(--app-ease) backwards;
+
+  @for $child from 1 through 6 {
+    &:nth-child(#{$child}) {
+      animation-delay: #{$child * 70ms};
+    }
+  }
+}
+
+.alert {
+  animation: shake 420ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}

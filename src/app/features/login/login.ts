@@ -9,18 +9,21 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ApiError } from '@core/http/api-error';
 import { AuthStore, Credentials } from '@domain/auth/auth.store';
 import { Brand } from '@shared/ui/brand/brand';
+import { PreferencesMenu } from '@shared/ui/preferences-menu/preferences-menu';
 
 /** Public DummyJSON test account, shown on the page so visitors can look around. */
 const DEMO_ADMIN: Credentials = { username: 'emilys', password: 'emilyspass' };
 
 @Component({
   selector: 'app-login',
-  imports: [Brand, ReactiveFormsModule, RouterLink],
+  imports: [Brand, PreferencesMenu, ReactiveFormsModule, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
+  styleUrl: './login.scss',
 })
 export class Login {
   private readonly auth = inject(AuthStore);
@@ -36,11 +39,12 @@ export class Login {
     password: ['', Validators.required],
   });
   protected readonly signingIn = signal(false);
+  /** Translation key. */
   protected readonly error = signal<string | null>(null);
 
   protected submit(): void {
     if (this.form.invalid) {
-      this.error.set('Enter a username and password.');
+      this.error.set('login.missing');
       return;
     }
     this.signIn(this.form.getRawValue());
@@ -57,7 +61,7 @@ export class Login {
         next: () => void this.router.navigateByUrl(this.destination(), { replaceUrl: true }),
         error: (error: unknown) => {
           this.signingIn.set(false);
-          this.error.set(messageFor(error));
+          this.error.set(messageKeyFor(error));
         },
       });
   }
@@ -69,7 +73,7 @@ export class Login {
   }
 }
 
-function messageFor(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Something went wrong. Try again.';
-  return error.status === 400 ? 'Wrong username or password.' : error.message;
+function messageKeyFor(error: unknown): string {
+  if (!(error instanceof ApiError)) return 'errors.generic';
+  return error.status === 400 ? 'login.wrong' : error.messageKey;
 }

@@ -2,9 +2,9 @@ import { computed, Directive, inject, input } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { catchError, debounceTime, filter, map, of, Subject } from 'rxjs';
+import { loadable } from '@core/http/loadable';
 import { ProductQuery, ProductSort, SortDirection, SortField } from '@domain/catalog/product.model';
 import { ProductsService } from '@domain/catalog/products.service';
-import { loadable } from '@core/http/loadable';
 
 const SORT_FIELDS: readonly string[] = [
   'title',

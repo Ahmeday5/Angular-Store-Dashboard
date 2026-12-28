@@ -1,9 +1,11 @@
 @let filters = query();
 <app-page-header
-  [heading]="filters.category ? (filters.category | categoryName) : 'All products'"
+  [heading]="
+    filters.category ? (filters.category | term: 'category') : ('products.all' | transloco)
+  "
 />
 
-<div class="row g-2 mb-4" role="search" aria-label="Filter products">
+<div class="row g-2 mb-4" role="search" [attr.aria-label]="'products.filter' | transloco">
   <div class="col-12 col-lg">
     <div class="search">
       <i class="bi bi-search" aria-hidden="true"></i>
@@ -11,8 +13,8 @@
         #search
         type="search"
         class="form-control"
-        placeholder="Search by name or description"
-        aria-label="Search products"
+        [attr.placeholder]="'products.searchHint' | transloco"
+        [attr.aria-label]="'nav.search' | transloco"
         [value]="filters.search ?? ''"
         (input)="searchTerms.next(search.value)"
       />
@@ -22,13 +24,15 @@
     <select
       #categorySelect
       class="form-select"
-      aria-label="Category"
+      [attr.aria-label]="'products.category' | transloco"
       (change)="updateFilters({ category: categorySelect.value || null })"
     >
-      <option value="" [selected]="!filters.category">All categories</option>
+      <option value="" [selected]="!filters.category">
+        {{ 'products.allCategories' | transloco }}
+      </option>
       @for (option of categories(); track option.slug) {
         <option [value]="option.slug" [selected]="option.slug === filters.category">
-          {{ option.slug | categoryName }}
+          {{ option.slug | term: 'category' }}
         </option>
       }
     </select>
@@ -37,13 +41,15 @@
     <select
       #sortSelect
       class="form-select"
-      aria-label="Sort by"
+      [attr.aria-label]="'products.sort' | transloco"
       (change)="updateFilters({ sort: sortSelect.value || null })"
     >
-      <option value="" [selected]="!filters.sort">Featured</option>
+      <option value="" [selected]="!filters.sort">
+        {{ 'products.sorts.featured' | transloco }}
+      </option>
       @for (option of sortOptions; track option.value) {
         <option [value]="option.value" [selected]="option.value === filters.sort">
-          {{ option.label }}
+          {{ option.label | transloco }}
         </option>
       }
     </select>
@@ -56,20 +62,20 @@
     <app-skeleton variant="products" [count]="pageSize" />
   }
   @case ('error') {
-    <app-error-state [message]="state.message" (retry)="results.reload()" />
+    <app-error-state [messageKey]="state.messageKey" (retry)="results.reload()" />
   }
   @case ('ready') {
     @if (state.data.products.length > 0) {
       <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
         <h2 class="h6 fw-normal text-secondary tabular mb-0" role="status">
-          {{ state.data.total }} {{ state.data.total === 1 ? 'product' : 'products' }}
+          {{ 'count.products' | plural: state.data.total }}
           @if (filters.search) {
-            matching “{{ filters.search }}”
+            {{ 'products.matching' | transloco: { term: filters.search } }}
           }
         </h2>
         @if (hasFilters()) {
           <button type="button" class="btn btn-link p-0" (click)="clearFilters()">
-            Clear filters
+            {{ 'common.clearFilters' | transloco }}
           </button>
         }
       </div>
@@ -88,11 +94,11 @@
     } @else {
       <app-empty-state
         icon="bi-search"
-        title="No products found"
-        message="Try a shorter search or a different category."
+        [title]="'products.empty' | transloco"
+        [message]="'products.emptyBody' | transloco"
       >
         <button type="button" class="btn btn-primary" (click)="clearFilters()">
-          Show all products
+          {{ 'products.showAll' | transloco }}
         </button>
       </app-empty-state>
     }

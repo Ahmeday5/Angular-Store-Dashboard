@@ -1,8 +1,8 @@
 import { computed, Injectable } from '@angular/core';
-import { ProductSummary } from '@domain/catalog/product.model';
+import { persistedList } from '@core/storage/persisted-signal';
 import { listPrice } from '@domain/catalog/pricing';
 import { isProductSummary, toProductSummary } from '@domain/catalog/product-summary';
-import { persistedList } from '@core/storage/persisted-signal';
+import { ProductSummary } from '@domain/catalog/product.model';
 
 export interface CartLine {
   product: ProductSummary;
@@ -12,6 +12,9 @@ export interface CartLine {
 @Injectable({ providedIn: 'root' })
 export class CartStore {
   private readonly items = persistedList('halden.cart', isCartLine);
+  private readonly quantities = computed(
+    () => new Map(this.items().map(({ product, quantity }) => [product.id, quantity])),
+  );
 
   readonly lines = this.items.asReadonly();
   readonly count = computed(() => this.sum((line) => line.quantity));
@@ -22,7 +25,10 @@ export class CartStore {
     ),
   );
   readonly total = computed(() => this.sum((line) => line.product.price * line.quantity));
-  readonly savings = computed(() => this.subtotal() - this.total());
+
+  quantityOf(productId: number): number {
+    return this.quantities().get(productId) ?? 0;
+  }
 
   /** Adds up to the available stock and returns how many were added. */
   add(product: ProductSummary, quantity = 1): number {
@@ -38,11 +44,16 @@ export class CartStore {
     return added;
   }
 
+  /** Limited to the available stock. Zero removes the product. */
   setQuantity(productId: number, quantity: number): void {
+    if (quantity <= 0) {
+      this.remove(productId);
+      return;
+    }
     this.items.update((lines) =>
       lines.map((line) =>
         line.product.id === productId
-          ? { ...line, quantity: Math.min(Math.max(1, quantity), line.product.stock) }
+          ? { ...line, quantity: Math.min(quantity, line.product.stock) }
           : line,
       ),
     );
@@ -56,19 +67,19 @@ export class CartStore {
     this.items.set([]);
   }
 
-  private quantityOf(productId: number): number {
-    return this.items().find((line) => line.product.id === productId)?.quantity ?? 0;
-  }
-
   private sum(amount: (line: CartLine) => number): number {
     return this.items().reduce((total, line) => total + amount(line), 0);
   }
 }
 
+/** Saved data can be edited by hand, so quantities are checked against the stock too. */
 function isCartLine(value: unknown): value is CartLine {
   if (typeof value !== 'object' || value === null) return false;
-  const line = value as Partial<Record<keyof CartLine, unknown>>;
+  const { product, quantity } = value as Partial<Record<keyof CartLine, unknown>>;
   return (
-    isProductSummary(line.product) && Number.isInteger(line.quantity) && Number(line.quantity) > 0
+    isProductSummary(product) &&
+    Number.isInteger(quantity) &&
+    Number(quantity) > 0 &&
+    Number(quantity) <= product.stock
   );
 }

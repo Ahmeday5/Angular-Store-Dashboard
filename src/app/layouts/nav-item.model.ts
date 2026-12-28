@@ -1,4 +1,5 @@
 export interface NavItem {
+  /** Translation key. */
   label: string;
   path: string;
   /** Bootstrap Icons class, e.g. `bi-grid`. */

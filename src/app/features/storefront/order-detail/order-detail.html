@@ -1,26 +1,39 @@
 @if (order(); as order) {
+  @if (justPlaced) {
+    <div class="thanks text-center mb-5" role="status">
+      <svg class="check" viewBox="0 0 80 80" width="96" height="96" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" pathLength="1" />
+        <path d="M25 41.5 36 52l20-23" pathLength="1" />
+        @for (spark of sparks; track spark) {
+          <line class="spark" x1="40" y1="1" x2="40" y2="-7" [style.--turn.deg]="spark" />
+        }
+      </svg>
+      <p class="h2 mt-4 mb-0">{{ 'orders.thanks' | transloco }}</p>
+    </div>
+  }
   <a class="d-inline-block fw-semibold mb-3" routerLink="/shop/orders">
-    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Your orders
+    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'orders.title' | transloco }}
   </a>
   <app-page-header
-    [heading]="'Order ' + order.id"
-    [summary]="'Placed ' + (order.placedAt | date: 'medium')"
+    [heading]="'orders.heading' | transloco: { id: order.id }"
+    [summary]="'orders.placedAt' | transloco: { date: order.placedAt | day: 'dateTime' }"
   >
     <app-order-status-badge class="fs-5" [status]="order.status" />
   </app-page-header>
   <p class="alert alert-warning mb-4">
-    <strong>This is a demo order.</strong> Nothing will be charged or delivered. It is saved only in
-    this browser, and you can change its status in the
-    <a class="alert-link" [routerLink]="['/admin/orders', order.id]">admin dashboard</a>.
+    <strong>{{ 'orders.demo' | transloco }}</strong> {{ 'orders.demoBody' | transloco }}
+    <a class="alert-link" [routerLink]="['/admin/orders', order.id]">{{
+      'orders.demoLink' | transloco
+    }}</a>.
   </p>
   <div class="row g-4 g-lg-5">
     <section class="col-lg-8" aria-labelledby="items-title">
-      <h2 id="items-title" class="h4">Items</h2>
+      <h2 id="items-title" class="h4">{{ 'orders.items' | transloco }}</h2>
       <app-order-items [order]="order" productPath="/shop/product" />
     </section>
     <section class="col-lg-4" aria-labelledby="customer-title">
-      <div class="card bg-light border-0 p-4">
-        <h2 id="customer-title" class="h4 mb-3">Delivery</h2>
+      <div class="card bg-body-tertiary border-0 p-4">
+        <h2 id="customer-title" class="h4 mb-3">{{ 'orders.delivery' | transloco }}</h2>
         <app-customer-details [customer]="order.customer" />
       </div>
     </section>
@@ -28,9 +41,9 @@
 } @else {
   <app-empty-state
     icon="bi-receipt"
-    title="Order not found"
-    message="Demo orders are saved only in the browser they were placed in."
+    [title]="'orders.notFound' | transloco"
+    [message]="'orders.notFoundBody' | transloco"
   >
-    <a class="btn btn-primary" routerLink="/shop/orders">See your orders</a>
+    <a class="btn btn-primary" routerLink="/shop/orders">{{ 'orders.seeAll' | transloco }}</a>
   </app-empty-state>
 }

@@ -1,4 +1,5 @@
 body {
+  background: var(--app-canvas);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -14,8 +15,30 @@ h3,
   text-wrap: balance;
 }
 
+// Arabic letters join up, so any letter spacing breaks words apart. They also need more height.
+[lang='ar'] {
+  h1,
+  h2,
+  h3,
+  .h1,
+  .h2,
+  .h3,
+  [class*='display-'] {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
 p {
   text-wrap: pretty;
+}
+
+a {
+  color: var(--app-brand-ink);
+
+  &:hover {
+    color: var(--app-brand-ink);
+  }
 }
 
 :focus-visible {
@@ -23,26 +46,32 @@ p {
   outline-offset: 2px;
 }
 
-// Routed pages settle in as they load.
+// English names inside Arabic pages read left to right, but line up with the page.
+:where([dir='auto'], bdi) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 main router-outlet + * {
   display: block;
-  animation: page-in 320ms var(--app-ease);
 }
 
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+// Wide pages with side margins that grow with the screen.
+.container {
+  max-width: 100rem;
+  padding-inline: clamp(1rem, 3vw, 3rem);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+// Icons that point somewhere are mirrored in right-to-left languages.
+[dir='rtl'] {
+  .bi-arrow-left,
+  .bi-arrow-right,
+  .bi-chevron-left,
+  .bi-chevron-right,
+  .bi-box-arrow-right,
+  .bi-layout-sidebar {
+    &::before {
+      transform: scaleX(-1);
+    }
   }
 }

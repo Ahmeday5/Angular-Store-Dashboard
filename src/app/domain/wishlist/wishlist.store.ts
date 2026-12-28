@@ -1,7 +1,7 @@
 import { computed, Injectable } from '@angular/core';
-import { ProductSummary } from '@domain/catalog/product.model';
-import { isProductSummary, toProductSummary } from '@domain/catalog/product-summary';
 import { persistedList } from '@core/storage/persisted-signal';
+import { isProductSummary, toProductSummary } from '@domain/catalog/product-summary';
+import { ProductSummary } from '@domain/catalog/product.model';
 
 @Injectable({ providedIn: 'root' })
 export class WishlistStore {

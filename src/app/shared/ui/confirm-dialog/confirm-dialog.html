@@ -9,7 +9,9 @@
     <h2 id="confirm-title" class="h4">{{ request.title }}</h2>
     <p id="confirm-message" class="text-secondary mb-4">{{ request.message }}</p>
     <div class="d-flex justify-content-end gap-2">
-      <button type="button" class="btn btn-light" (click)="confirm.settle(false)">Cancel</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="confirm.settle(false)">
+        {{ 'common.cancel' | transloco }}
+      </button>
       <button
         type="button"
         class="btn"

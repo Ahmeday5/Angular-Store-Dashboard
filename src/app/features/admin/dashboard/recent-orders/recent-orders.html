@@ -1,0 +1,28 @@
+<div class="card-body px-4 pb-2 d-flex align-items-start justify-content-between gap-3 flex-grow-0">
+  <div>
+    <h2 class="h5 mb-1">{{ 'admin.overview.recentOrders' | transloco }}</h2>
+    <p class="small text-secondary mb-0">{{ 'admin.overview.recentOrdersBody' | transloco }}</p>
+  </div>
+  <a class="small fw-semibold flex-shrink-0" routerLink="/admin/orders">{{
+    'common.seeAll' | transloco
+  }}</a>
+</div>
+<ul class="list-unstyled mb-2">
+  @for (order of orders(); track order.id) {
+    <li animate.enter="order-enter">
+      <a
+        class="row-link d-flex align-items-center gap-3 px-4 py-2 text-body text-decoration-none"
+        [routerLink]="['/admin/orders', order.id]"
+      >
+        <span class="me-auto overflow-hidden">
+          <bdi class="d-block text-truncate fw-semibold">{{ order.customer.name }}</bdi>
+          <span class="small text-secondary"
+            ><bdi>{{ order.id }}</bdi> · <bdi>{{ order.placedAt | day: 'day' }}</bdi></span
+          >
+        </span>
+        <app-order-status-badge [status]="order.status" />
+        <span class="amount text-end tabular">{{ order.total | money }}</span>
+      </a>
+    </li>
+  }
+</ul>

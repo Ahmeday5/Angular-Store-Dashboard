@@ -11,38 +11,37 @@ const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Shop',
+        title: 'titles.home',
         data: {
-          description:
-            'Furniture, fashion, tech and groceries in one demo store. See top-rated products and current deals.',
+          description: 'seo.home',
         },
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
         path: 'products',
-        title: 'Products',
-        data: { description: 'Search, filter and sort every product in the Halden demo store.' },
+        title: 'titles.products',
+        data: { description: 'seo.products' },
         loadComponent: () => import('./products/products').then((m) => m.Products),
       },
       {
         path: 'product/:id',
-        title: 'Product',
+        title: 'titles.product',
         loadComponent: () => import('./product-detail/product-detail').then((m) => m.ProductDetail),
       },
       {
         path: 'categories',
-        title: 'Categories',
-        data: { description: 'Browse the Halden demo store by category.' },
+        title: 'titles.categories',
+        data: { description: 'seo.categories' },
         loadComponent: () => import('./categories/categories').then((m) => m.Categories),
       },
       {
         path: 'cart',
-        title: 'Cart',
+        title: 'titles.cart',
         loadComponent: () => import('./cart/cart').then((m) => m.Cart),
       },
       {
         path: 'checkout',
-        title: 'Checkout',
+        title: 'titles.checkout',
         canActivate: [
           () => inject(CartStore).count() > 0 || inject(Router).createUrlTree(['/shop/cart']),
         ],
@@ -50,17 +49,17 @@ const routes: Routes = [
       },
       {
         path: 'orders',
-        title: 'Your orders',
+        title: 'titles.orders',
         loadComponent: () => import('./orders/orders').then((m) => m.Orders),
       },
       {
         path: 'orders/:id',
-        title: 'Your order',
+        title: 'titles.order',
         loadComponent: () => import('./order-detail/order-detail').then((m) => m.OrderDetail),
       },
       {
         path: 'wishlist',
-        title: 'Wishlist',
+        title: 'titles.wishlist',
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),
       },
     ],

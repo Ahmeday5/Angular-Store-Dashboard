@@ -1,9 +1,12 @@
 :host {
   height: var(--app-header-height);
+  // Stays in place while pages change.
+  view-transition-name: store-header;
 }
 
 .nav-item {
-  color: var(--bs-gray-700);
+  position: relative;
+  color: var(--bs-body-color);
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -11,45 +14,46 @@
     color var(--app-duration) var(--app-ease);
 
   &:hover {
-    background: var(--app-surface-sunken);
-    color: var(--bs-body-color);
+    background: var(--bs-tertiary-bg);
   }
 
   &.active {
-    border-color: transparent;
     background: var(--bs-primary-bg-subtle);
-    color: var(--bs-primary);
+    color: var(--bs-primary-text-emphasis);
   }
-}
-
-.btn-icon {
-  flex-shrink: 0;
-}
-
-.count {
-  position: absolute;
-  top: 0;
-  right: -0.125rem;
-  font-size: 0.6875rem;
-  animation: count-pop 320ms var(--app-ease);
 }
 
 .mobile-menu {
   top: 100%;
-  left: 0;
+  inset-inline-start: 0;
+  animation: menu-in 300ms var(--app-ease);
+
+  .nav-item {
+    animation: item-in 380ms calc(var(--order) * 50ms + 60ms) var(--app-ease) backwards;
+  }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 992px) {
   .search {
     flex: 0 1 20rem;
+    transition: flex-basis 350ms var(--app-ease);
+
+    &:focus-within {
+      flex-basis: 26rem;
+    }
   }
 }
 
-@keyframes count-pop {
+@keyframes menu-in {
   from {
-    transform: scale(0.4);
+    opacity: 0;
+    transform: translateY(-12px);
   }
-  60% {
-    transform: scale(1.2);
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }

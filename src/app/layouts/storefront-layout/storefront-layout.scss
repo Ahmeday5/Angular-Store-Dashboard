@@ -23,11 +23,17 @@ main:focus {
   background: var(--app-brand-deep);
   color: rgb(255 255 255 / 0.75);
 
+  .about {
+    max-width: 34rem;
+  }
+
   nav a {
     color: inherit;
+    transition: transform var(--app-duration) var(--app-ease);
 
     &:hover {
       color: #fff;
+      transform: translateY(-2px);
     }
   }
 }

@@ -1,0 +1,61 @@
+// The tick after checkout: the circle draws itself, then the tick, then sparks fly out.
+.check {
+  overflow: visible;
+  fill: none;
+  stroke: var(--bs-success);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  circle,
+  path {
+    stroke-dasharray: 1;
+    animation: draw 650ms var(--app-ease) backwards;
+  }
+
+  circle {
+    fill: var(--bs-success-bg-subtle);
+  }
+
+  path {
+    animation-delay: 420ms;
+  }
+}
+
+.spark {
+  opacity: 0;
+  stroke: var(--app-accent);
+  stroke-width: 4;
+  transform: rotate(var(--turn));
+  transform-origin: 40px 40px;
+  animation: spark 700ms 700ms ease-out;
+}
+
+.thanks p {
+  animation: rise 600ms 650ms var(--app-ease) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(14px);
+  }
+
+  to {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-12px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

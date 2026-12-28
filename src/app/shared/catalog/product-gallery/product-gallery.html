@@ -1,7 +1,7 @@
-<div class="product-media ratio ratio-1x1 rounded-4 overflow-hidden">
+<div class="stage product-media ratio ratio-1x1 rounded-4 overflow-hidden">
   <!-- A new element per image replays the fade and resets the fallback. -->
-  @for (image of [current()]; track image) {
-    <img class="main-image" appImageFallback [src]="image" [alt]="title()" />
+  @for (source of [current()]; track source) {
+    <img #image class="main-image" appImageFallback [src]="source" [alt]="title()" />
   }
 </div>
 @if (images().length > 1) {
@@ -11,7 +11,9 @@
         type="button"
         class="thumb btn p-0 overflow-hidden"
         [class.selected]="$index === selected()"
-        [attr.aria-label]="'Show image ' + ($index + 1) + ' of ' + images().length"
+        [attr.aria-label]="
+          'product.image' | transloco: { index: $index + 1, total: images().length }
+        "
         [attr.aria-pressed]="$index === selected()"
         (click)="selected.set($index)"
       >

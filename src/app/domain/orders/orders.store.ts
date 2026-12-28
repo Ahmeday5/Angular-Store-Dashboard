@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Customer, isOrderStatus, Order, OrderLine, OrderStatus } from './order.model';
-import { orderContents } from './order-contents';
-import { CartLine } from '@domain/cart/cart.store';
 import { persistedList } from '@core/storage/persisted-signal';
+import { CartLine } from '@domain/cart/cart.store';
+import { orderContents } from './order-contents';
+import { Customer, isOrderStatus, Order, OrderLine, OrderStatus } from './order.model';
 
 /** Orders placed in this browser. There is no server, so nobody else can see them. */
 @Injectable({ providedIn: 'root' })

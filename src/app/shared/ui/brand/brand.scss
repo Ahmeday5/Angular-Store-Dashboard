@@ -1,0 +1,31 @@
+.logo {
+  transition: transform 400ms var(--app-ease-spring);
+}
+
+.tile {
+  fill: var(--app-brand);
+}
+
+path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 60;
+}
+
+a:hover {
+  .logo {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  path {
+    animation: draw 900ms var(--app-ease);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}

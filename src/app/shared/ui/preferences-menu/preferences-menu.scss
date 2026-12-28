@@ -1,0 +1,41 @@
+.swatch {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 3px solid var(--bs-body-bg);
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+  cursor: pointer;
+  transition:
+    transform var(--app-duration) var(--app-ease-spring),
+    box-shadow var(--app-duration) var(--app-ease);
+
+  &:hover {
+    transform: scale(1.12);
+  }
+
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2.5px var(--swatch);
+  }
+}
+
+.custom {
+  background: conic-gradient(#e5484d, #f0a92e, #46a758, #0091ff, #8e4ec6, #e5484d);
+  color: #fff;
+
+  &:focus-within {
+    outline: 3px solid var(--app-focus);
+    outline-offset: 2px;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}

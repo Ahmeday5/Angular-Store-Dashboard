@@ -1,0 +1,9 @@
+.status {
+  animation: pop-in 320ms var(--app-ease-spring);
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.8);
+  }
+}

@@ -5,28 +5,28 @@ const routes: Routes = [
   {
     path: '',
     component: AdminLayout,
-    data: { breadcrumb: 'Admin' },
+    data: { breadcrumb: 'common.admin' },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        title: 'Overview',
-        data: { breadcrumb: 'Overview' },
+        title: 'titles.overview',
+        data: { breadcrumb: 'admin.nav.overview' },
         loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'products',
-        data: { breadcrumb: 'Products' },
+        data: { breadcrumb: 'admin.nav.products' },
         children: [
           {
             path: '',
-            title: 'Manage products',
+            title: 'titles.manageProducts',
             loadComponent: () => import('./products/admin-products').then((m) => m.AdminProducts),
           },
           {
             path: ':id',
-            title: 'Manage product',
-            data: { breadcrumb: 'Product details' },
+            title: 'titles.manageProduct',
+            data: { breadcrumb: 'admin.nav.productDetails' },
             loadComponent: () =>
               import('./product-detail/admin-product-detail').then((m) => m.AdminProductDetail),
           },
@@ -34,17 +34,17 @@ const routes: Routes = [
       },
       {
         path: 'orders',
-        data: { breadcrumb: 'Orders' },
+        data: { breadcrumb: 'admin.nav.orders' },
         children: [
           {
             path: '',
-            title: 'Manage orders',
+            title: 'titles.manageOrders',
             loadComponent: () => import('./orders/admin-orders').then((m) => m.AdminOrders),
           },
           {
             path: ':id',
-            title: 'Manage order',
-            data: { breadcrumb: 'Order details' },
+            title: 'titles.manageOrder',
+            data: { breadcrumb: 'admin.nav.orderDetails' },
             loadComponent: () =>
               import('./order-detail/admin-order-detail').then((m) => m.AdminOrderDetail),
           },
@@ -52,8 +52,8 @@ const routes: Routes = [
       },
       {
         path: 'categories',
-        title: 'Manage categories',
-        data: { breadcrumb: 'Categories' },
+        title: 'titles.manageCategories',
+        data: { breadcrumb: 'admin.nav.categories' },
         loadComponent: () => import('./categories/admin-categories').then((m) => m.AdminCategories),
       },
     ],

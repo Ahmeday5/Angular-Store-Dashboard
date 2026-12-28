@@ -1,0 +1,17 @@
+// The details arrive one after the other, once the photo is in place.
+.info > * {
+  animation: arrive 520ms var(--app-ease) backwards;
+
+  @for $child from 1 through 8 {
+    &:nth-child(#{$child}) {
+      animation-delay: #{$child * 45ms};
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

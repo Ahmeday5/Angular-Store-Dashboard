@@ -2,34 +2,37 @@
   type="button"
   class="btn btn-icon position-relative"
   popovertarget="admin-notifications"
-  [attr.aria-label]="'Stock alerts, ' + alerts().length"
+  [attr.aria-label]="'admin.alerts.label' | transloco: { count: alerts().length }"
 >
   <i class="bi bi-bell" aria-hidden="true"></i>
   @if (alerts().length > 0) {
     <span
       class="count badge rounded-pill text-bg-warning position-absolute tabular"
       aria-hidden="true"
-      >{{ alerts().length }}</span
+      >{{ alerts().length | num }}</span
     >
   }
 </button>
 
 <div #menu id="admin-notifications" popover class="topbar-menu dropdown-menu shadow-lg p-0">
   <div class="p-3 border-bottom">
-    <h2 class="h6 mb-1">Stock alerts</h2>
+    <h2 class="h6 mb-1">{{ 'admin.alerts.title' | transloco }}</h2>
     <p class="small text-secondary mb-0">
       @switch (products.state().status) {
         @case ('loading') {
-          Checking stock…
+          {{ 'admin.alerts.checking' | transloco }}
         }
         @case ('error') {
-          Stock could not be checked.
+          {{ 'admin.alerts.failed' | transloco }}
           <button type="button" class="btn btn-link btn-sm p-0" (click)="products.reload()">
-            Try again
+            {{ 'common.tryAgain' | transloco }}
           </button>
         }
         @default {
-          {{ alerts().length }} products have 10 or fewer units left
+          {{
+            'admin.alerts.summary'
+              | transloco: { products: ('count.products' | plural: alerts().length) }
+          }}
         }
       }
     </p>
@@ -48,7 +51,9 @@
           <span class="text-truncate">
             <span class="d-block text-truncate">{{ product.title }}</span>
             <span class="small text-secondary">{{
-              product.stock === 0 ? 'Out of stock' : product.stock + ' left'
+              product.stock === 0
+                ? ('admin.stockLevel.out' | transloco)
+                : ('count.left' | plural: product.stock)
             }}</span>
           </span>
         </a>
@@ -62,7 +67,7 @@
         routerLink="/admin/products"
         [queryParams]="{ sort: 'stock-asc' }"
         (click)="menu.hidePopover()"
-        >See lowest stock first</a
+        >{{ 'admin.alerts.lowest' | transloco }}</a
       >
     </div>
   }

@@ -1,0 +1,24 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1090;
+  height: 3px;
+  background: var(--app-accent);
+  transform-origin: left;
+  // The delay hides pages that open at once.
+  animation: progress 4s 150ms cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+:host-context([dir='rtl']) .bar {
+  transform-origin: right;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.92);
+  }
+}

@@ -1,8 +1,8 @@
-<app-page-header heading="Your wishlist" />
+<app-page-header [heading]="'wishlist.title' | transloco" />
 @if (wishlist.count() > 0) {
   <ul class="list-unstyled border-top mb-0">
     @for (product of wishlist.products(); track product.id) {
-      <li class="border-bottom">
+      <li class="border-bottom" animate.leave="row-leave" [appReveal]="$index">
         <app-product-line [product]="product">
           <button
             type="button"
@@ -10,12 +10,12 @@
             [disabled]="product.stock === 0"
             (click)="actions.moveToCart(product)"
           >
-            {{ product.stock === 0 ? 'Sold out' : 'Move to cart' }}
+            {{ (product.stock === 0 ? 'product.soldOut' : 'wishlist.move') | transloco }}
           </button>
           <button
             type="button"
             class="btn btn-icon text-secondary"
-            [attr.aria-label]="'Remove ' + product.title"
+            [attr.aria-label]="'product.removeNamed' | transloco: { title: product.title }"
             (click)="actions.toggleWishlist(product)"
           >
             <i class="bi bi-trash3" aria-hidden="true"></i>
@@ -27,9 +27,9 @@
 } @else {
   <app-empty-state
     icon="bi-heart"
-    title="Nothing saved yet"
-    message="Tap the heart on a product to keep it here."
+    [title]="'wishlist.empty' | transloco"
+    [message]="'wishlist.emptyBody' | transloco"
   >
-    <a class="btn btn-primary" routerLink="/shop/products">Browse products</a>
+    <a class="btn btn-primary" routerLink="/shop/products">{{ 'products.browse' | transloco }}</a>
   </app-empty-state>
 }

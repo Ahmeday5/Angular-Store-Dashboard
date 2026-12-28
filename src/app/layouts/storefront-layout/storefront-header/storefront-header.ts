@@ -7,41 +7,53 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { NavItem } from '@layouts/nav-item.model';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CartStore } from '@domain/cart/cart.store';
 import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { CartTarget } from '@shared/motion/cart-flight';
 import { Brand } from '@shared/ui/brand/brand';
+import { LanguageToggle } from '@shared/ui/language-toggle/language-toggle';
+import { PreferencesMenu } from '@shared/ui/preferences-menu/preferences-menu';
+import { ThemeToggle } from '@shared/ui/theme-toggle/theme-toggle';
+import { NavItem } from '../../nav-item.model';
+import { CountLink } from './count-link/count-link';
+
+const LINKS: readonly NavItem[] = [
+  { label: 'nav.home', path: '/shop', icon: 'bi-house', exact: true },
+  { label: 'nav.products', path: '/shop/products', icon: 'bi-grid' },
+  { label: 'nav.categories', path: '/shop/categories', icon: 'bi-tags' },
+  { label: 'nav.orders', path: '/shop/orders', icon: 'bi-receipt' },
+];
 
 @Component({
   selector: 'app-storefront-header',
-  imports: [Brand, RouterLink, RouterLinkActive],
+  imports: [
+    Brand,
+    CartTarget,
+    CountLink,
+    LanguageToggle,
+    PreferencesMenu,
+    RouterLink,
+    RouterLinkActive,
+    ThemeToggle,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './storefront-header.html',
   styleUrl: './storefront-header.scss',
   host: {
-    class: 'd-block sticky-top bg-white border-bottom',
+    class: 'd-block sticky-top bg-body border-bottom',
     '(document:keydown.escape)': 'dismissMenu()',
   },
 })
 export class StorefrontHeader {
   private readonly router = inject(Router);
-  private readonly cart = inject(CartStore);
-  private readonly wishlist = inject(WishlistStore);
+  protected readonly cart = inject(CartStore);
+  protected readonly wishlist = inject(WishlistStore);
 
+  protected readonly links = LINKS;
   protected readonly menuOpen = signal(false);
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
-
-  protected readonly browseLinks: readonly NavItem[] = [
-    { label: 'Home', path: '/shop', icon: 'bi-house', exact: true },
-    { label: 'Products', path: '/shop/products', icon: 'bi-grid' },
-    { label: 'Categories', path: '/shop/categories', icon: 'bi-tags' },
-    { label: 'Orders', path: '/shop/orders', icon: 'bi-receipt' },
-  ];
-
-  protected readonly savedLinks = [
-    { label: 'Wishlist', path: '/shop/wishlist', icon: 'bi-heart', count: this.wishlist.count },
-    { label: 'Cart', path: '/shop/cart', icon: 'bi-bag', count: this.cart.count },
-  ];
 
   /** Focus goes back to the button, since the focused link may be about to hide. */
   protected dismissMenu(): void {

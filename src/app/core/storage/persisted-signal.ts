@@ -1,4 +1,5 @@
 import { effect, signal, WritableSignal } from '@angular/core';
+import { parseJson, readItem, writeItem } from './browser-storage';
 
 /**
  * A list signal saved to localStorage and kept in sync between open tabs.
@@ -10,36 +11,17 @@ export function persistedList<T>(
   isValid: (value: unknown) => value is T,
 ): WritableSignal<readonly T[]> {
   const parse = (raw: string | null): readonly T[] => {
-    try {
-      const value: unknown = JSON.parse(raw ?? '[]');
-      return Array.isArray(value) ? value.filter(isValid) : [];
-    } catch {
-      return [];
-    }
+    const value = parseJson(raw);
+    return Array.isArray(value) ? value.filter(isValid) : [];
   };
 
-  const list = signal(parse(read(key)));
+  const list = signal(parse(readItem(key)));
 
-  effect(() => {
-    const raw = JSON.stringify(list());
-    try {
-      localStorage.setItem(key, raw);
-    } catch {
-      // Storage is full or blocked: the list still works until the page closes.
-    }
-  });
+  effect(() => writeItem(key, JSON.stringify(list())));
 
   window.addEventListener('storage', (event) => {
     if (event.key === key) list.set(parse(event.newValue));
   });
 
   return list;
-}
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
 }

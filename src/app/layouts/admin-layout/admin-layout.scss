@@ -26,7 +26,8 @@
 }
 
 .admin-main {
-  max-width: 96rem;
+  max-width: 110rem;
+  margin-inline: auto;
   outline: none;
 }
 
@@ -38,9 +39,17 @@
     background-color var(--app-duration) var(--app-ease),
     color var(--app-duration) var(--app-ease);
 
+  .bi {
+    transition: transform 300ms var(--app-ease-spring);
+  }
+
   &:hover {
     background: rgb(255 255 255 / 0.08);
     color: #fff;
+
+    .bi {
+      transform: scale(1.18);
+    }
   }
 
   &.active {
@@ -56,7 +65,8 @@
 @media (min-width: 992px) {
   .sidebar {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline: 0 auto;
     width: var(--sidebar-width);
     overflow: hidden;
     // Bootstrap clears the offcanvas background at this size.
@@ -65,8 +75,8 @@
   }
 
   .content {
-    margin-left: var(--sidebar-width);
-    transition: margin-left 220ms var(--app-ease);
+    margin-inline-start: var(--sidebar-width);
+    transition: margin-inline-start 220ms var(--app-ease);
   }
 
   .side-label {

@@ -1,19 +1,29 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { forkJoin, map } from 'rxjs';
-import { ProductsService } from '@domain/catalog/products.service';
 import { loadable } from '@core/http/loadable';
+import { NumberPipe } from '@core/i18n/format.pipes';
+import { categoryStats } from '@domain/catalog/catalog-stats';
+import { ProductsService } from '@domain/catalog/products.service';
+import { TermPipe } from '@shared/catalog/term.pipe';
 import { ErrorState } from '@shared/ui/error-state/error-state';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Rating } from '@shared/ui/rating/rating';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
-import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
-import { categoryStats } from '@domain/catalog/catalog-stats';
 
 @Component({
   selector: 'app-admin-categories',
-  imports: [CategoryNamePipe, DecimalPipe, ErrorState, PageHeader, Rating, RouterLink, Skeleton],
+  imports: [
+    ErrorState,
+    NumberPipe,
+    PageHeader,
+    Rating,
+    RouterLink,
+    Skeleton,
+    TermPipe,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-categories.html',
 })

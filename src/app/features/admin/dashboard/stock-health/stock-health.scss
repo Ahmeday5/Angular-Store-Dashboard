@@ -1,5 +1,12 @@
 .segments {
   display: flex;
   gap: 2px;
-  height: 0.5rem;
+  height: 0.75rem;
+  animation: open 900ms 250ms var(--app-ease) backwards;
+}
+
+@keyframes open {
+  from {
+    clip-path: inset(0 50%);
+  }
 }

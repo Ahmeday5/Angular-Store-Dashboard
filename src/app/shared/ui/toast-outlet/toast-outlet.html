@@ -1,18 +1,35 @@
-<div class="toast-container position-fixed bottom-0 end-0 p-3" role="status" aria-live="polite">
+<div
+  class="toast-container position-fixed bottom-0 end-0 p-3"
+  role="status"
+  aria-live="polite"
+  [style.--toast-time.ms]="visibleMs"
+>
   @for (toast of toasts.toasts(); track toast.id) {
-    <div class="toast show border-0 shadow-lg bg-body" animate.leave="toast-leave">
+    <div
+      class="toast show border-0 shadow-lg bg-body overflow-hidden"
+      animate.enter="toast-enter"
+      animate.leave="toast-leave"
+    >
       <div class="d-flex align-items-center gap-3 p-2 ps-3">
         <i class="bi fs-5 {{ icons[toast.tone] }}" aria-hidden="true"></i>
-        <span class="flex-grow-1 fs-6">{{ toast.message }}</span>
+        <span class="flex-grow-1 fs-6">
+          <span class="d-block">{{ toast.message }}</span>
+          @if (toast.action; as action) {
+            <a class="fw-semibold" [routerLink]="action.path" (click)="toasts.dismiss(toast.id)">{{
+              action.label
+            }}</a>
+          }
+        </span>
         <button
           type="button"
           class="btn btn-icon text-secondary"
-          aria-label="Dismiss"
+          [attr.aria-label]="'common.dismiss' | transloco"
           (click)="toasts.dismiss(toast.id)"
         >
           <i class="bi bi-x-lg fs-6" aria-hidden="true"></i>
         </button>
       </div>
+      <div class="countdown" aria-hidden="true"></div>
     </div>
   }
 </div>

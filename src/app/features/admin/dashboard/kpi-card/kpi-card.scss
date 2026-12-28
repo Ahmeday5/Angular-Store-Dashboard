@@ -1,0 +1,26 @@
+:host {
+  transition:
+    box-shadow 350ms var(--app-ease),
+    transform 350ms var(--app-ease);
+
+  &:hover {
+    box-shadow: var(--bs-box-shadow);
+    transform: translateY(-3px);
+
+    .icon {
+      transform: rotate(-8deg) scale(1.1);
+    }
+  }
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-primary-bg-subtle);
+  color: var(--app-brand-ink);
+  font-size: 1.125rem;
+  transition: transform 350ms var(--app-ease-spring);
+}

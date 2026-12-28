@@ -7,13 +7,9 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductSummary } from '@domain/catalog/product.model';
-import { ProductsService } from '@domain/catalog/products.service';
-import { CartStore } from '@domain/cart/cart.store';
-import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
-import { ErrorState } from '@shared/ui/error-state/error-state';
-import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { CartStore } from '@domain/cart/cart.store';
 import {
   byDiscount,
   byRating,
@@ -21,8 +17,18 @@ import {
   onePerCategory,
   summarizeCategories,
 } from '@domain/catalog/catalog-selections';
+import { catalogStats } from '@domain/catalog/catalog-stats';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { ProductsService } from '@domain/catalog/products.service';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { Reveal } from '@shared/motion/reveal';
+import { AnimatedNumber } from '@shared/ui/animated-number/animated-number';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
 import { CategoryTile } from '../components/category-tile/category-tile';
 import { ProductGrid } from '../components/product-grid/product-grid';
+import { ProductPhotoTransition } from '../product-photo-transition';
+import { CategoryRibbon } from './category-ribbon/category-ribbon';
 import { HomeHero } from './home-hero/home-hero';
 import { HomePromos } from './home-promos/home-promos';
 
@@ -33,7 +39,19 @@ const SUGGESTED_COUNT = 4;
 
 @Component({
   selector: 'app-home',
-  imports: [CategoryTile, ErrorState, HomeHero, HomePromos, ProductGrid, RouterLink, Skeleton],
+  imports: [
+    AnimatedNumber,
+    CategoryRibbon,
+    CategoryTile,
+    ErrorState,
+    HomeHero,
+    HomePromos,
+    ProductGrid,
+    Reveal,
+    RouterLink,
+    Skeleton,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
 })
@@ -41,6 +59,7 @@ export class Home {
   private readonly catalog = inject(ProductsService);
   private readonly cart = inject(CartStore);
   private readonly wishlist = inject(WishlistStore);
+  private readonly transition = inject(ProductPhotoTransition);
 
   protected readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
 
@@ -59,7 +78,17 @@ export class Home {
   protected readonly featured = computed(() =>
     onePerCategory(this.topRated()).slice(0, FEATURED_COUNT),
   );
-  protected readonly categories = computed(() => summarizeCategories(this.all()).slice(0, 6));
+  protected readonly categories = computed(() => summarizeCategories(this.all()));
+  protected readonly popularCategories = computed(() => this.categories().slice(0, 6));
+  protected readonly stats = computed(() => {
+    const { products, units, averageRating } = catalogStats(this.all());
+    return [
+      { label: 'home.statProducts', value: products, kind: 'number' as const },
+      { label: 'home.statCategories', value: this.categories().length, kind: 'number' as const },
+      { label: 'home.statRating', value: averageRating, kind: 'decimal' as const },
+      { label: 'home.statStock', value: units, kind: 'number' as const },
+    ];
+  });
   protected readonly bestDeal = computed(() => byDiscount(this.available()).at(0));
   protected readonly topFragrance = computed(() =>
     this.topRated().find((product) => product.category === 'fragrances'),
@@ -81,17 +110,22 @@ export class Home {
       .slice(0, SUGGESTED_COUNT);
   });
 
+  /** The title and summary are translation keys. */
   protected readonly suggestions = computed(() =>
     this.matches().length > 0
       ? {
-          title: 'You might also like',
-          summary: 'Based on your cart and wishlist',
+          title: 'home.suggestedCart',
+          summary: 'home.suggestedCartBody',
           products: this.matches(),
         }
       : {
-          title: 'Best deals right now',
-          summary: 'The biggest discounts in the store',
+          title: 'home.suggestedDeals',
+          summary: 'home.suggestedDealsBody',
           products: byDiscount(this.available()).slice(0, SUGGESTED_COUNT),
         },
   );
+
+  protected openProduct({ product, photo }: { product: ProductSummary; photo: HTMLElement }): void {
+    this.transition.start(product, photo);
+  }
 }

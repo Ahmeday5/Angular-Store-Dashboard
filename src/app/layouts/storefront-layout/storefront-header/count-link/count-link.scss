@@ -1,0 +1,23 @@
+.btn {
+  color: var(--bs-body-color);
+
+  &.active {
+    border-color: transparent;
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+  }
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  inset-inline-end: -0.125rem;
+  font-size: 0.6875rem;
+  animation: count-pop 420ms var(--app-ease-spring);
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(0.3) translateY(8px);
+  }
+}

@@ -1,6 +1,8 @@
 :host {
   height: var(--app-header-height);
   z-index: 1020;
+  // Stays in place while pages change.
+  view-transition-name: admin-topbar;
 }
 
 .avatar {

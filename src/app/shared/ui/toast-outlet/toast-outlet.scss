@@ -1,21 +1,52 @@
-.toast {
-  animation: toast-in 240ms var(--app-ease);
+.toast-container {
+  z-index: 1085;
+}
+
+.toast-enter {
+  animation: toast-in 420ms var(--app-ease-spring);
+
+  .bi:first-child {
+    animation: icon-in 420ms 120ms var(--app-ease-spring) backwards;
+  }
 }
 
 .toast-leave {
-  animation: toast-out 160ms ease-in forwards;
+  animation: toast-out 200ms ease-in forwards;
 }
 
-@keyframes toast-out {
-  to {
-    opacity: 0;
-    transform: translateX(24px);
-  }
+.countdown {
+  height: 3px;
+  background: var(--app-brand-ink);
+  transform-origin: left;
+  animation: countdown var(--toast-time) linear forwards;
+}
+
+:host-context([dir='rtl']) .countdown {
+  transform-origin: right;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(32px) scale(0.92);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+@keyframes icon-in {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+@keyframes countdown {
+  to {
+    transform: scaleX(0);
   }
 }

@@ -1,9 +1,32 @@
-.media img {
-  transition: transform 400ms var(--app-ease);
+.media {
+  img {
+    transition: transform 600ms var(--app-ease);
+  }
+
+  // A band of light crosses the photo on hover.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 60%
+    );
+    transform: translateX(-100%);
+  }
 }
 
-.card:hover .media img {
-  transform: scale(1.04);
+.card:hover {
+  .media img {
+    transform: scale(1.1) rotate(-1.5deg);
+  }
+
+  .media::after {
+    transform: translateX(100%);
+    transition: transform 900ms var(--app-ease);
+  }
 }
 
 // Two lines at most, so cards in a row stay aligned.
@@ -12,14 +35,92 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  line-height: 1.3;
+  line-clamp: 2;
 }
 
-// Keeps the buttons clickable above the card's stretched link.
+// Above the link that covers the whole card.
 .raised {
   z-index: 2;
 }
 
-.card-body .raised {
-  position: relative;
+.buy {
+  min-height: 2.75rem;
+
+  .raised {
+    position: relative;
+  }
+}
+
+.add {
+  animation: control-in 320ms var(--app-ease-spring);
+}
+
+.stepper {
+  border-color: var(--app-brand-ink) !important;
+  background: var(--bs-body-bg);
+  animation: stepper-in 380ms var(--app-ease-spring);
+  transform-origin: right;
+}
+
+:host-context([dir='rtl']) .stepper {
+  transform-origin: left;
+}
+
+.heart {
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+
+  // A ring that bursts outwards when the product is saved.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--bs-danger);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.saved {
+    color: var(--bs-danger);
+
+    .bi {
+      animation: beat 460ms var(--app-ease-spring);
+    }
+
+    &::after {
+      animation: burst 560ms ease-out;
+    }
+  }
+}
+
+@keyframes control-in {
+  from {
+    transform: scale(0.5);
+  }
+}
+
+@keyframes stepper-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+}
+
+@keyframes beat {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
 }

@@ -6,11 +6,13 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ConfirmService } from '@core/feedback/confirm.service';
 
 /** Mounted once in the root component. Open it through `ConfirmService.ask()`. */
 @Component({
   selector: 'app-confirm-dialog',
+  imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm-dialog.html',
   styleUrl: './confirm-dialog.scss',

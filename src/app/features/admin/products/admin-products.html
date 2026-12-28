@@ -1,8 +1,11 @@
 @let filters = query();
-<app-page-header heading="Products" summary="A read-only view of the DummyJSON catalogue" />
+<app-page-header
+  [heading]="'admin.products.title' | transloco"
+  [summary]="'admin.products.summary' | transloco"
+/>
 
 <div class="card overflow-hidden">
-  <div class="row g-2 p-3" role="search" aria-label="Filter products">
+  <div class="row g-2 p-3" role="search" [attr.aria-label]="'products.filter' | transloco">
     <div class="col-12 col-md">
       <div class="search">
         <i class="bi bi-search" aria-hidden="true"></i>
@@ -10,8 +13,8 @@
           #search
           type="search"
           class="form-control"
-          placeholder="Search products"
-          aria-label="Search products"
+          [attr.placeholder]="'nav.search' | transloco"
+          [attr.aria-label]="'nav.search' | transloco"
           [value]="filters.search ?? ''"
           (input)="searchTerms.next(search.value)"
         />
@@ -21,13 +24,15 @@
       <select
         #categorySelect
         class="form-select"
-        aria-label="Category"
+        [attr.aria-label]="'products.category' | transloco"
         (change)="updateFilters({ category: categorySelect.value || null })"
       >
-        <option value="" [selected]="!filters.category">All categories</option>
+        <option value="" [selected]="!filters.category">
+          {{ 'products.allCategories' | transloco }}
+        </option>
         @for (option of categories(); track option.slug) {
           <option [value]="option.slug" [selected]="option.slug === filters.category">
-            {{ option.slug | categoryName }}
+            {{ option.slug | term: 'category' }}
           </option>
         }
       </select>
@@ -35,7 +40,7 @@
     @if (hasFilters()) {
       <div class="col-auto">
         <button type="button" class="btn btn-link px-2" (click)="clearFilters()">
-          Clear filters
+          {{ 'common.clearFilters' | transloco }}
         </button>
       </div>
     }
@@ -47,7 +52,11 @@
       <app-skeleton class="border-top p-3" [count]="pageSize" />
     }
     @case ('error') {
-      <app-error-state class="border-top" [message]="state.message" (retry)="results.reload()" />
+      <app-error-state
+        class="border-top"
+        [messageKey]="state.messageKey"
+        (retry)="results.reload()"
+      />
     }
     @case ('ready') {
       @if (state.data.products.length > 0) {
@@ -57,12 +66,14 @@
           [attr.aria-busy]="state.refreshing"
           tabindex="0"
           role="region"
-          aria-label="Products"
+          [attr.aria-label]="'admin.products.title' | transloco"
         >
           <table class="table table-hover align-middle text-nowrap mb-0">
             <thead>
               <tr>
-                <th scope="col"><span class="visually-hidden">Image</span></th>
+                <th scope="col">
+                  <span class="visually-hidden">{{ 'admin.products.image' | transloco }}</span>
+                </th>
                 @for (column of columns(); track column.field) {
                   <th
                     scope="col"
@@ -75,7 +86,7 @@
                     "
                   >
                     <button type="button" class="sort" (click)="toggleSort(column)">
-                      {{ column.label }}
+                      {{ column.label | transloco }}
                       <i
                         class="bi small"
                         [class.bi-arrow-up]="column.direction === 'asc'"
@@ -87,7 +98,7 @@
                     </button>
                   </th>
                 }
-                <th scope="col" class="text-end">Actions</th>
+                <th scope="col" class="text-end">{{ 'admin.products.actions' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -103,33 +114,39 @@
                       class="fw-semibold text-reset"
                       [routerLink]="['/admin/products', product.id]"
                       queryParamsHandling="preserve"
-                      >{{ product.title }}</a
+                      ><bdi>{{ product.title }}</bdi></a
                     >
-                    <div class="small text-secondary">{{ product.brand ?? 'No brand' }}</div>
+                    <div class="small text-secondary">
+                      {{ product.brand ?? ('admin.products.noBrand' | transloco) }}
+                    </div>
                   </td>
                   <td>
                     <span class="badge border bg-body-tertiary text-body">{{
-                      product.category | categoryName
+                      product.category | term: 'category'
                     }}</span>
                   </td>
-                  <td class="tabular">{{ product.price | currency }}</td>
+                  <td class="tabular">{{ product.price | money }}</td>
                   <td><app-rating [value]="product.rating" /></td>
                   <td>
-                    <span class="units d-inline-block tabular">{{ product.stock }}</span>
+                    <span class="units d-inline-block tabular">{{ product.stock | num }}</span>
                     <app-stock-badge [stock]="product.stock" />
                   </td>
                   <td class="text-end">
                     <button
                       type="button"
                       class="btn btn-icon"
-                      [attr.aria-label]="'Preview ' + product.title"
+                      [attr.aria-label]="
+                        'admin.products.preview' | transloco: { title: product.title }
+                      "
                       (click)="previewId.set(product.id)"
                     >
                       <i class="bi bi-eye" aria-hidden="true"></i>
                     </button>
                     <a
                       class="btn btn-icon"
-                      [attr.aria-label]="'Open ' + product.title"
+                      [attr.aria-label]="
+                        'admin.products.open' | transloco: { title: product.title }
+                      "
                       [routerLink]="['/admin/products', product.id]"
                       queryParamsHandling="preserve"
                     >
@@ -152,11 +169,11 @@
         <app-empty-state
           class="border-top"
           icon="bi-search"
-          title="No products found"
-          message="Try a shorter search or a different category."
+          [title]="'products.empty' | transloco"
+          [message]="'products.emptyBody' | transloco"
         >
           <button type="button" class="btn btn-primary" (click)="clearFilters()">
-            Show all products
+            {{ 'products.showAll' | transloco }}
           </button>
         </app-empty-state>
       }

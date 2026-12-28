@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'd-flex' },
   templateUrl: './brand.html',
+  styleUrl: './brand.scss',
 })
 export class Brand {
   readonly link = input.required<string>();

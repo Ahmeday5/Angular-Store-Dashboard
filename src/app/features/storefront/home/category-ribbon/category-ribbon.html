@@ -1,0 +1,15 @@
+<div class="ribbon">
+  <!-- The copy fills the gap while the first list scrolls away. Only the first can be used. -->
+  @for (copy of [false, true]; track copy) {
+    <ul class="track list-unstyled mb-0" [attr.aria-hidden]="copy || null" [inert]="copy">
+      @for (category of categories(); track category.slug) {
+        <li>
+          <a class="chip" routerLink="/shop/products" [queryParams]="{ category: category.slug }">
+            <img appImageFallback [src]="category.image" alt="" width="36" height="36" />
+            {{ category.slug | term: 'category' }}
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

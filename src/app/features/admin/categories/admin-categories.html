@@ -1,4 +1,7 @@
-<app-page-header heading="Categories" summary="Open a category to see its products" />
+<app-page-header
+  [heading]="'admin.categories.title' | transloco"
+  [summary]="'admin.categories.summary' | transloco"
+/>
 
 <div class="card overflow-hidden">
   @let state = categories.state();
@@ -7,18 +10,25 @@
       <app-skeleton class="p-3" [count]="10" />
     }
     @case ('error') {
-      <app-error-state [message]="state.message" (retry)="categories.reload()" />
+      <app-error-state [messageKey]="state.messageKey" (retry)="categories.reload()" />
     }
     @case ('ready') {
-      <div class="table-responsive" tabindex="0" role="region" aria-label="Categories">
+      <div
+        class="table-responsive"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'admin.categories.title' | transloco"
+      >
         <table class="table table-hover align-middle text-nowrap mb-0">
           <thead>
             <tr>
-              <th scope="col" class="ps-4">Category</th>
-              <th scope="col" class="text-end">Products</th>
-              <th scope="col" class="text-end">Units in stock</th>
-              <th scope="col" class="ps-5">Average rating</th>
-              <th scope="col"><span class="visually-hidden">Open</span></th>
+              <th scope="col" class="ps-4">{{ 'admin.categories.category' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'admin.categories.products' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'admin.categories.units' | transloco }}</th>
+              <th scope="col" class="ps-5">{{ 'admin.categories.averageRating' | transloco }}</th>
+              <th scope="col">
+                <span class="visually-hidden">{{ 'admin.categories.open' | transloco }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -29,11 +39,11 @@
                     class="fw-semibold text-reset stretched-link"
                     routerLink="/admin/products"
                     [queryParams]="{ category: category.slug }"
-                    >{{ category.slug | categoryName }}</a
+                    >{{ category.slug | term: 'category' }}</a
                   >
                 </td>
-                <td class="text-end tabular">{{ category.stats?.products ?? 0 }}</td>
-                <td class="text-end tabular">{{ category.stats?.units ?? 0 | number }}</td>
+                <td class="text-end tabular">{{ category.stats?.products ?? 0 | num }}</td>
+                <td class="text-end tabular">{{ category.stats?.units ?? 0 | num }}</td>
                 <td class="ps-5">
                   @if (category.stats; as stats) {
                     <app-rating [value]="stats.averageRating" />

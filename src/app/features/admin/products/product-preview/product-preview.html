@@ -2,16 +2,16 @@
 <dialog
   #dialog
   class="bg-body text-body border-0 shadow-lg p-0"
-  aria-label="Product preview"
+  [attr.aria-label]="'admin.products.quickPreview' | transloco"
   (close)="closed.emit()"
 >
   <div class="d-flex flex-column h-100 p-4 overflow-auto">
     <div class="d-flex align-items-center justify-content-between mb-3">
-      <p class="text-secondary mb-0">Quick preview</p>
+      <p class="text-secondary mb-0">{{ 'admin.products.quickPreview' | transloco }}</p>
       <button
         type="button"
         class="btn btn-icon"
-        aria-label="Close preview"
+        [attr.aria-label]="'admin.products.closePreview' | transloco"
         (click)="dialog.close()"
       >
         <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -24,30 +24,32 @@
         <app-skeleton />
       }
       @case ('error') {
-        <app-error-state [message]="state.message" (retry)="product.reload()" />
+        <app-error-state [messageKey]="state.messageKey" (retry)="product.reload()" />
       }
       @case ('ready') {
         @let item = state.data;
         <div class="product-media ratio ratio-4x3 rounded-3 overflow-hidden mb-4">
           <img appImageFallback [src]="item.thumbnail" alt="" />
         </div>
-        <h2 class="h4">{{ item.title }}</h2>
+        <h2 class="h4">
+          <bdi>{{ item.title }}</bdi>
+        </h2>
         <app-rating class="mb-3" [value]="item.rating" />
         <app-price
           class="fs-4 mb-3"
           [amount]="item.price"
           [discountPercentage]="item.discountPercentage"
         />
-        <p>{{ item.description }}</p>
+        <p dir="auto">{{ item.description }}</p>
         <p class="d-flex align-items-center gap-2 mb-4">
           <app-stock-badge [stock]="item.stock" />
-          <span class="tabular">{{ item.stock }} units</span>
+          <span class="tabular">{{ 'count.units' | plural: item.stock }}</span>
         </p>
         <a
           class="btn btn-primary mt-auto"
           [routerLink]="['/admin/products', item.id]"
           queryParamsHandling="preserve"
-          >Open full details</a
+          >{{ 'admin.products.openDetails' | transloco }}</a
         >
       }
     }

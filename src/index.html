@@ -24,15 +24,110 @@
     <meta property="og:image:alt" content="The Halden storefront homepage" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400..700&display=swap"
-    />
+    <script src="boot.js"></script>
+    <style>
+      /* The opening screen has to paint before the stylesheet and scripts arrive. */
+      #splash {
+        --splash-surface: #ffffff;
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        display: grid;
+        place-items: center;
+        background: var(--splash-surface);
+      }
+
+      [data-bs-theme='dark'] #splash {
+        --splash-surface: #0e1613;
+      }
+
+      #splash svg {
+        width: 5.5rem;
+        animation: splash-tile 500ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+      }
+
+      #splash rect {
+        fill: var(--app-brand, #0f5c4a);
+      }
+
+      #splash path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        opacity: 0;
+        animation: splash-stroke 420ms 160ms cubic-bezier(0.6, 0, 0.3, 1) forwards;
+      }
+
+      #splash path:nth-of-type(2) {
+        animation-delay: 260ms;
+      }
+
+      #splash path:nth-of-type(3) {
+        animation-delay: 420ms;
+      }
+
+      #splash.leaving {
+        pointer-events: none;
+        animation: splash-out 450ms 150ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+      }
+
+      @keyframes splash-tile {
+        from {
+          opacity: 0;
+          transform: scale(0.6);
+        }
+      }
+
+      @keyframes splash-stroke {
+        1% {
+          opacity: 1;
+        }
+
+        to {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes splash-out {
+        to {
+          opacity: 0;
+          transform: scale(1.06);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        #splash * {
+          animation: none !important;
+          stroke-dashoffset: 0 !important;
+          opacity: 1 !important;
+        }
+
+        #splash.leaving {
+          display: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <app-root></app-root>
-    <noscript>Halden needs JavaScript. Turn it on in your browser and reload the page.</noscript>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="9" />
+        <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">
+          <path pathLength="1" d="M10 8v16" />
+          <path pathLength="1" d="M22 8v16" />
+          <path pathLength="1" d="M10 17.5c4-4.5 8 1.5 12-3" />
+        </g>
+      </svg>
+    </div>
+    <noscript>
+      <style>
+        #splash {
+          display: none;
+        }
+      </style>
+      Halden needs JavaScript. Turn it on in your browser and reload the page.
+    </noscript>
   </body>
 </html>

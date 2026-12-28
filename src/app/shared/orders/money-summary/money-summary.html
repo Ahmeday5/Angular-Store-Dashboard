@@ -1,0 +1,16 @@
+<dl class="tabular mb-0">
+  @if (savings() >= 0.01) {
+    <div class="d-flex justify-content-between mb-2">
+      <dt class="fw-normal">{{ label() || ('cart.subtotal' | transloco) }}</dt>
+      <dd class="mb-0">{{ subtotal() | money }}</dd>
+    </div>
+    <div class="d-flex justify-content-between text-success mb-2">
+      <dt class="fw-normal">{{ 'cart.discounts' | transloco }}</dt>
+      <dd class="mb-0" dir="ltr">{{ -savings() | money }}</dd>
+    </div>
+  }
+  <div class="d-flex justify-content-between fs-5 fw-semibold">
+    <dt>{{ 'cart.total' | transloco }}</dt>
+    <dd class="mb-0">{{ total() | money }}</dd>
+  </div>
+</dl>

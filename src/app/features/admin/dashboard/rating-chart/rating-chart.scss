@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.25rem;
-  height: 9rem;
+  height: 11rem;
   border-bottom: 1px solid var(--bs-border-color);
 }
 
@@ -21,8 +21,15 @@
   width: 1.5rem;
   border-radius: 4px 4px 0 0;
   background: var(--app-chart);
+  animation: grow 800ms calc(var(--order) * 90ms + 200ms) var(--app-ease) backwards;
 }
 
 .axis {
   display: block;
+}
+
+@keyframes grow {
+  from {
+    height: 0;
+  }
 }

@@ -1,0 +1,32 @@
+.row-link {
+  min-height: 3.75rem;
+  transition: background-color var(--app-duration) var(--app-ease);
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+}
+
+.amount {
+  min-width: 5.5rem;
+}
+
+// An order that arrives while the page is open opens up a row and glows.
+.order-enter {
+  animation:
+    order-in 520ms var(--app-ease),
+    glow 2.4s ease-out;
+}
+
+@keyframes order-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes glow {
+  from {
+    background: var(--bs-primary-bg-subtle);
+  }
+}

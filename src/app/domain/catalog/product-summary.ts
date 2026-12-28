@@ -15,7 +15,7 @@ export function isProductSummary(value: unknown): value is ProductSummary {
     typeof product.category === 'string' &&
     typeof product.thumbnail === 'string' &&
     [product.id, product.price, product.discountPercentage, product.rating, product.stock].every(
-      (field) => typeof field === 'number',
+      (field) => typeof field === 'number' && field >= 0,
     )
   );
 }

@@ -1,0 +1,79 @@
+<button
+  type="button"
+  class="trigger btn d-inline-flex align-items-center gap-2 text-secondary"
+  aria-keyshortcuts="Control+K Meta+K"
+  [attr.aria-label]="'admin.search.open' | transloco"
+  (click)="open()"
+>
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <span class="d-none d-xl-inline fw-normal">{{ 'admin.search.open' | transloco }}</span>
+  <kbd class="d-none d-xl-inline" dir="ltr">Ctrl K</kbd>
+</button>
+
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- Escape already closes it from the keyboard. -->
+<dialog
+  #dialog
+  class="bg-body text-body border-0 rounded-4 shadow-lg p-0"
+  [attr.aria-label]="'admin.search.open' | transloco"
+  (click)="closeOnBackdrop($event)"
+>
+  <div class="d-flex align-items-center gap-3 border-bottom px-4 py-3">
+    <i class="bi bi-search text-secondary" aria-hidden="true"></i>
+    <input
+      #field
+      type="text"
+      class="field"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="quick-search-results"
+      aria-autocomplete="list"
+      autocomplete="off"
+      maxlength="80"
+      [attr.aria-label]="'admin.search.hint' | transloco"
+      [attr.aria-activedescendant]="groups().length > 0 ? 'quick-search-' + active() : null"
+      [attr.placeholder]="'admin.search.hint' | transloco"
+      [value]="term()"
+      (input)="term.set(field.value)"
+      (keydown)="onKeydown($event)"
+    />
+  </div>
+  <div
+    id="quick-search-results"
+    class="results p-2"
+    role="listbox"
+    [attr.aria-label]="'admin.search.results' | transloco"
+  >
+    @for (group of groups(); track group.label) {
+      <div role="group" [attr.aria-label]="group.label | transloco">
+        <p class="small text-secondary px-3 pt-2 mb-1" aria-hidden="true">
+          {{ group.label | transloco }}
+        </p>
+        @for (result of group.results; track result.path) {
+          <button
+            type="button"
+            role="option"
+            tabindex="-1"
+            class="result"
+            [id]="'quick-search-' + result.index"
+            [attr.aria-selected]="result.index === active()"
+            (pointermove)="active.set(result.index)"
+            (click)="go(result)"
+          >
+            <i class="bi {{ result.icon }}" aria-hidden="true"></i>
+            <bdi class="text-truncate fw-semibold">{{ result.label }}</bdi>
+            @if (result.note) {
+              <bdi class="text-truncate small text-secondary">{{ result.note }}</bdi>
+            }
+          </button>
+        }
+      </div>
+    } @empty {
+      <p class="text-secondary text-center py-5 mb-0">
+        {{ 'admin.search.empty' | transloco: { term: term() } }}
+      </p>
+    }
+  </div>
+  <p class="small text-secondary border-top px-4 py-2 mb-0">
+    {{ 'admin.search.keys' | transloco }}
+  </p>
+</dialog>

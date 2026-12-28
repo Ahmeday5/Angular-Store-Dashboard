@@ -1,6 +1,60 @@
 // Shared patterns used by both the storefront and the dashboard.
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
+
+// Brand buttons follow --app-brand, which visitors can change while the page is open.
+.btn-primary {
+  --bs-btn-bg: var(--app-brand);
+  --bs-btn-border-color: var(--app-brand);
+  --bs-btn-hover-bg: var(--app-brand-hover);
+  --bs-btn-hover-border-color: var(--app-brand-hover);
+  --bs-btn-active-bg: var(--app-brand-hover);
+  --bs-btn-active-border-color: var(--app-brand-hover);
+  --bs-btn-disabled-bg: var(--app-brand);
+  --bs-btn-disabled-border-color: var(--app-brand);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-brand-ink);
+  --bs-btn-border-color: var(--app-brand-ink);
+  --bs-btn-hover-bg: var(--app-brand);
+  --bs-btn-hover-border-color: var(--app-brand);
+  --bs-btn-active-bg: var(--app-brand);
+  --bs-btn-active-border-color: var(--app-brand);
+}
+
+.btn-link {
+  --bs-btn-color: var(--app-brand-ink);
+  --bs-btn-hover-color: var(--app-brand-ink);
+  --bs-btn-active-color: var(--app-brand-ink);
+}
+
+.btn {
+  transition:
+    color var(--app-duration) var(--app-ease),
+    background-color var(--app-duration) var(--app-ease),
+    border-color var(--app-duration) var(--app-ease),
+    box-shadow var(--app-duration) var(--app-ease),
+    transform var(--app-duration) var(--app-ease-spring);
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .bi {
+    transition: transform 300ms var(--app-ease-spring);
+  }
+
+  &:hover .bi {
+    transform: scale(1.14);
+  }
+}
+
+.btn-primary,
+.btn-warning,
+.btn-dark {
+  &:hover:not(:active, :disabled) {
+    box-shadow: 0 10px 22px -10px var(--bs-btn-bg);
+    transform: translateY(-2px);
+  }
 }
 
 // Bootstrap drops the outline and only gives colored variants a ring, which leaves plain and
@@ -21,15 +75,33 @@
   font-size: 1.125rem;
 }
 
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--app-focus);
+  box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--app-brand) 22%, transparent);
+}
+
+.text-primary {
+  color: var(--app-brand-ink) !important;
+}
+
+.pagination {
+  --bs-pagination-active-bg: var(--app-brand);
+  --bs-pagination-hover-color: var(--app-brand-ink);
+  --bs-pagination-focus-color: var(--app-brand-ink);
+}
+
 .card-interactive {
   transition:
-    box-shadow var(--app-duration) var(--app-ease),
-    transform var(--app-duration) var(--app-ease);
+    box-shadow 350ms var(--app-ease),
+    border-color 350ms var(--app-ease),
+    transform 350ms var(--app-ease);
 
   &:hover,
   &:focus-within {
-    box-shadow: var(--bs-box-shadow);
-    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--app-brand-ink) 45%, transparent);
+    box-shadow: var(--bs-box-shadow-lg);
+    transform: translateY(-6px);
   }
 }
 
@@ -44,14 +116,48 @@
   .bi {
     position: absolute;
     top: 50%;
-    left: 0.875rem;
+    inset-inline-start: 0.875rem;
     color: var(--bs-secondary-color);
     transform: translateY(-50%);
     pointer-events: none;
   }
 
   .form-control {
-    padding-left: 2.5rem;
+    padding-inline-start: 2.5rem;
+  }
+}
+
+// A row of choices where one is active, such as a time range.
+.segmented {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-tertiary-bg);
+
+  button {
+    flex: 1;
+    padding: 0.5rem 0.875rem;
+    border: 0;
+    border-radius: calc(var(--bs-border-radius) - 0.2rem);
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color var(--app-duration) var(--app-ease),
+      color var(--app-duration) var(--app-ease),
+      box-shadow var(--app-duration) var(--app-ease);
+
+    &:hover {
+      color: var(--bs-body-color);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--bs-body-bg);
+      color: var(--app-brand-ink);
+      box-shadow: var(--bs-box-shadow-sm);
+    }
   }
 }
 
@@ -66,30 +172,83 @@
   transition-delay: 120ms;
 }
 
-// Neutral backdrop for product photos.
+// Rows and cards that leave a list fold up first. Used with `animate.leave`.
+.row-leave {
+  overflow: hidden;
+  animation: row-leave 320ms var(--app-ease) forwards;
+}
+
+@keyframes row-leave {
+  40% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    max-height: 0;
+    padding-block: 0;
+    border-width: 0;
+    opacity: 0;
+  }
+
+  from {
+    max-height: 14rem;
+  }
+}
+
+// Neutral backdrop for product photos, which have transparent backgrounds.
 .product-media {
-  background: var(--app-surface-sunken);
+  background: var(--app-photo);
 
   img {
     object-fit: contain;
     padding: 8%;
-    mix-blend-mode: multiply;
   }
 }
 
-// Admin pages are denser than the storefront, so their titles are smaller.
-.admin-main h1 {
-  font-size: 1.75rem;
+.admin-main {
+  // Admin pages are denser than the storefront, so their titles are smaller.
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  // Table rows settle in one after the other.
+  tbody tr {
+    animation: row-in 380ms var(--app-ease) backwards;
+
+    @for $row from 1 through 10 {
+      &:nth-child(#{$row}) {
+        animation-delay: #{$row * 28ms};
+      }
+    }
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 // Topbar menus use the native popover: it handles focus, Escape, and outside clicks.
 .topbar-menu {
   position: fixed;
-  inset: calc(var(--app-header-height) + 0.25rem) 1rem auto auto;
+  inset-block: calc(var(--app-header-height) + 0.25rem) auto;
+  inset-inline: auto 1rem;
   width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--app-header-height) - 1rem);
+  overflow: auto;
 
   &:popover-open {
     display: block;
-    animation: page-in 160ms var(--app-ease);
+    animation: menu-in 260ms var(--app-ease-spring);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
   }
 }

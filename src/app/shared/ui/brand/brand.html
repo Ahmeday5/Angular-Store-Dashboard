@@ -3,7 +3,10 @@
   [attr.aria-label]="suffix() ? 'Halden ' + suffix() : 'Halden'"
   class="d-inline-flex align-items-center gap-2 text-reset text-decoration-none"
 >
-  <img src="favicon.svg" alt="" width="32" height="32" />
+  <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+    <rect class="tile" width="32" height="32" rx="9" />
+    <path d="M10 8v16M22 8v16M10 17.5c4-4.5 8 1.5 12-3" />
+  </svg>
   <span class="h4 mb-0" [class.d-lg-none]="compact()">Halden</span>
   @if (suffix()) {
     <span class="small opacity-75" [class.d-lg-none]="compact()">{{ suffix() }}</span>

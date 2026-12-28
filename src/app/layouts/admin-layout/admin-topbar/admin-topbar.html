@@ -3,35 +3,30 @@
     #menuButton
     type="button"
     class="btn btn-icon d-lg-none"
-    aria-label="Open menu"
+    [attr.aria-label]="'common.openMenu' | transloco"
     aria-controls="admin-sidebar"
     (click)="openMenu.emit(menuButton)"
   >
     <i class="bi bi-list fs-4" aria-hidden="true"></i>
   </button>
-  @let collapsed = preferences.sidebarCollapsed();
+  @let collapsed = sidebar.collapsed();
   <button
     type="button"
     class="btn btn-icon d-none d-lg-inline-grid me-2"
     aria-controls="admin-sidebar"
     [attr.aria-expanded]="!collapsed"
-    [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-    (click)="preferences.toggleSidebar()"
+    [attr.aria-label]="(collapsed ? 'admin.expand' : 'admin.collapse') | transloco"
+    (click)="sidebar.toggle()"
   >
     <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
   </button>
 
   <app-admin-breadcrumbs class="me-auto overflow-hidden" />
 
-  @let dark = preferences.theme() === 'dark';
-  <button
-    type="button"
-    class="btn btn-icon"
-    [attr.aria-label]="dark ? 'Use light theme' : 'Use dark theme'"
-    (click)="preferences.toggleTheme()"
-  >
-    <i class="bi" [class.bi-sun]="dark" [class.bi-moon]="!dark" aria-hidden="true"></i>
-  </button>
+  <app-quick-search />
+  <app-language-toggle class="d-none d-md-inline" />
+  <app-theme-toggle class="d-none d-md-inline" />
+  <app-preferences-menu />
 
   <app-admin-notifications />
 
@@ -39,7 +34,7 @@
     type="button"
     class="btn btn-icon"
     popovertarget="admin-profile"
-    aria-label="Profile menu"
+    [attr.aria-label]="'admin.profile' | transloco"
   >
     <span class="avatar rounded-circle text-bg-primary small fw-semibold" aria-hidden="true">{{
       initials()
@@ -48,11 +43,11 @@
   <div #profile id="admin-profile" popover class="topbar-menu dropdown-menu shadow-lg">
     <div class="px-3 py-2">
       <p class="fw-semibold mb-0">{{ auth.userName() }}</p>
-      <p class="small text-secondary mb-0">Demo account, sample data only</p>
+      <p class="small text-secondary mb-0">{{ 'admin.demoAccount' | transloco }}</p>
     </div>
     <hr class="dropdown-divider" />
     <a class="dropdown-item py-2" routerLink="/shop" (click)="profile.hidePopover()">
-      <i class="bi bi-shop me-2" aria-hidden="true"></i>Back to storefront
+      <i class="bi bi-shop me-2" aria-hidden="true"></i>{{ 'admin.backToStore' | transloco }}
     </a>
     <a
       class="dropdown-item py-2"
@@ -60,11 +55,12 @@
       target="_blank"
       rel="noopener"
     >
-      <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Data source documentation
+      <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i
+      >{{ 'admin.dataSource' | transloco }}
     </a>
     <hr class="dropdown-divider" />
     <button type="button" class="dropdown-item py-2" (click)="signOut()">
-      <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sign out
+      <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ 'admin.signOut' | transloco }}
     </button>
   </div>
 </div>

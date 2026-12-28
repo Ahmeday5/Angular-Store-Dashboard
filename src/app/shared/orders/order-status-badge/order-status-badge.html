@@ -1,3 +1,7 @@
-<span class="badge {{ style().tone }}">
-  <i class="bi {{ style().icon }} me-1" aria-hidden="true"></i>{{ label() }}
-</span>
+<!-- A new element per status replays the pop when the status changes. -->
+@for (current of [status()]; track current) {
+  <span class="status badge {{ style().tone }}">
+    <i class="bi {{ style().icon }} me-1" aria-hidden="true"></i
+    >{{ 'orders.status.' + current | transloco }}
+  </span>
+}

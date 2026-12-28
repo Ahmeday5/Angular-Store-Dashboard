@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable, switchMap, tap } from 'rxjs';
+import { API_URL } from '@core/config/api';
 import { ApiError } from '@core/http/api-error';
+import { parseJson, readItem, writeItem } from '@core/storage/browser-storage';
 
-const AUTH_URL = 'https://dummyjson.com/auth';
+const AUTH_URL = `${API_URL}/auth`;
 const STORAGE_KEY = 'halden.session';
 const SESSION_MINUTES = 60;
 
@@ -55,7 +57,7 @@ export class AuthStore {
         ),
         tap((user) => {
           if (user.role !== 'admin') {
-            throw new ApiError('This account does not have access to the admin area.', 403);
+            throw new ApiError('errors.forbidden', 403);
           }
           this.save({
             name: `${user.firstName} ${user.lastName}`,
@@ -72,24 +74,14 @@ export class AuthStore {
 
   private save(session: Session | null): void {
     this.session.set(session);
-    try {
-      if (session) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-      else sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Storage is blocked: the session still lasts until the page closes.
-    }
+    writeItem(STORAGE_KEY, session && JSON.stringify(session), () => sessionStorage);
   }
 }
 
 function readSession(): Session | null {
-  try {
-    const saved = JSON.parse(
-      sessionStorage.getItem(STORAGE_KEY) ?? 'null',
-    ) as Partial<Session> | null;
-    return typeof saved?.name === 'string' && typeof saved.expiresAt === 'number'
-      ? { name: saved.name, expiresAt: saved.expiresAt }
-      : null;
-  } catch {
-    return null;
-  }
+  const saved = parseJson(readItem(STORAGE_KEY, () => sessionStorage)) as
+    Partial<Session> | null | undefined;
+  return typeof saved?.name === 'string' && typeof saved.expiresAt === 'number'
+    ? { name: saved.name, expiresAt: saved.expiresAt }
+    : null;
 }

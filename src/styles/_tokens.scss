@@ -1,13 +1,50 @@
 // Tokens Bootstrap has no variable for. Use --bs-* for everything else.
+//
+// --app-brand is the one input: visitors can change it, and every other brand shade is mixed
+// from it. --app-brand-rgb repeats it for Bootstrap's rgba() utilities.
 :root {
+  --app-brand: #{$primary};
+  --app-brand-rgb: #{to-rgb($primary)};
+  --app-brand-deep: color-mix(in oklab, var(--app-brand) 52%, #03110d);
+  --app-brand-hover: color-mix(in oklab, var(--app-brand) 86%, #000);
+  // Brand color for text, lines and chart marks on the page background.
+  --app-brand-ink: var(--app-brand);
   --app-accent: #{$warning};
-  --app-brand-deep: #0a2f27;
+  --app-canvas: #{$white};
   --app-surface-sunken: #{$gray-100};
-  --app-focus: #{rgba($primary, 0.55)};
-  --app-chart: #{$primary};
+  --app-photo: linear-gradient(#{$gray-100}, #{$gray-100});
+  --app-bone: #{$gray-200};
+  --app-bone-shine: #{$gray-100};
+  --app-focus: color-mix(in oklab, var(--app-brand) 60%, transparent);
+  --app-chart: var(--app-brand-ink);
+  --app-chart-muted: #{$gray-500};
+
   --app-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --app-duration: 180ms;
+  --app-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --app-duration: 200ms;
+
   --app-header-height: 4.25rem;
   --app-sidebar-width: 16.5rem;
   --app-sidebar-width-collapsed: 5rem;
+
+  --bs-primary: var(--app-brand);
+  --bs-primary-rgb: var(--app-brand-rgb);
+  --bs-primary-bg-subtle: color-mix(in oklab, var(--app-brand) 16%, #{$white});
+  --bs-primary-text-emphasis: var(--app-brand-deep);
+}
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --app-brand-ink: color-mix(in oklab, var(--app-brand) 52%, #d9fff2);
+  --app-canvas: #0e1613;
+  --app-surface-sunken: #0e1613;
+  // A soft spotlight, so dark products still stand out.
+  --app-photo: radial-gradient(circle at 50% 45%, #6b7c75, #2b3833 72%);
+  --app-bone: #24302b;
+  --app-bone-shine: #33433c;
+  --app-focus: var(--app-brand-ink);
+  --app-chart-muted: #7d8f87;
+
+  --bs-primary-bg-subtle: color-mix(in oklab, var(--app-brand) 38%, #{$body-bg-dark});
+  --bs-primary-text-emphasis: var(--app-brand-ink);
 }

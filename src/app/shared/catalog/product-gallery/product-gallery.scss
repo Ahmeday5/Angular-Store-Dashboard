@@ -1,18 +1,36 @@
+.stage {
+  // The product card's photo grows into this one when the page opens.
+  view-transition-name: product-photo;
+}
+
 .main-image {
-  animation: image-in 260ms var(--app-ease);
+  animation: image-in 420ms var(--app-ease);
+  transition: transform 500ms var(--app-ease);
+
+  &:hover {
+    transform: scale(1.08);
+  }
 }
 
 .thumb {
   width: 4.75rem;
   border: 2px solid transparent;
+  transition:
+    border-color var(--app-duration) var(--app-ease),
+    transform var(--app-duration) var(--app-ease);
+
+  &:hover {
+    transform: translateY(-3px);
+  }
 
   &.selected {
-    border-color: var(--bs-primary);
+    border-color: var(--app-brand-ink);
   }
 }
 
 @keyframes image-in {
   from {
     opacity: 0;
+    transform: scale(0.94);
   }
 }

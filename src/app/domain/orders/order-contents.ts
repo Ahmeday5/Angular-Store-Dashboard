@@ -1,6 +1,6 @@
-import { Order } from './order.model';
-import { ProductSummary } from '@domain/catalog/product.model';
 import { listPrice } from '@domain/catalog/pricing';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { Order } from './order.model';
 
 /** Turns products and quantities into order lines, with totals rounded to cents. */
 export function orderContents(

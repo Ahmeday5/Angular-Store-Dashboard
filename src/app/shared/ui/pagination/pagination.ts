@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { NumberPipe } from '@core/i18n/format.pipes';
 
 type PageSlot = { page: number } | { gapAfter: number };
 
 @Component({
   selector: 'app-pagination',
+  imports: [NumberPipe, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pagination.html',
 })

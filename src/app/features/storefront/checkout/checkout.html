@@ -1,16 +1,17 @@
-<app-page-header heading="Checkout" />
+<app-page-header [heading]="'checkout.title' | transloco" />
 
 <div class="row g-4 g-lg-5">
   <form class="col-lg-7" novalidate [formGroup]="form" (ngSubmit)="placeOrder()">
     <p class="alert alert-warning">
-      <strong>This is a demo.</strong> Nothing is charged or delivered. There is no database: the
-      order is saved only in this browser, so please use made-up details.
+      <strong>{{ 'checkout.demo' | transloco }}</strong> {{ 'checkout.demoBody' | transloco }}
     </p>
 
-    <h2 class="h4 mt-4 mb-3">Delivery details</h2>
+    <h2 class="h4 mt-4 mb-3">{{ 'checkout.details' | transloco }}</h2>
     @for (field of fields; track field.name) {
-      <div class="mb-3">
-        <label class="form-label" [for]="field.name">{{ field.label }}</label>
+      <div class="mb-3" [appReveal]="$index">
+        <label class="form-label" [for]="field.name">{{
+          'checkout.fields.' + field.name | transloco
+        }}</label>
         <input
           class="form-control"
           [id]="field.name"
@@ -25,30 +26,36 @@
           required
         />
         @if (showError(field.name)) {
-          <div class="invalid-feedback" [id]="field.name + '-error'">{{ field.error }}</div>
+          <div class="invalid-feedback" [id]="field.name + '-error'">
+            {{ 'checkout.fields.' + field.name + 'Error' | transloco }}
+          </div>
         }
       </div>
     }
 
-    <h2 class="h4 mt-4 mb-3">Payment</h2>
-    <p class="card card-body bg-light border-0 mb-4">
-      Cash on delivery. This demo never asks for card details.
+    <h2 class="h4 mt-4 mb-3">{{ 'checkout.payment' | transloco }}</h2>
+    <p class="card card-body bg-body-tertiary border-0 mb-4">
+      {{ 'checkout.paymentBody' | transloco }}
     </p>
 
     <div class="d-flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary" [disabled]="placing()">Place demo order</button>
-      <a class="btn btn-link" routerLink="/shop/cart">Back to cart</a>
+      <button type="submit" class="btn btn-primary" [disabled]="placing()">
+        {{ 'checkout.place' | transloco }}
+      </button>
+      <a class="btn btn-link" routerLink="/shop/cart">{{ 'checkout.backToCart' | transloco }}</a>
     </div>
   </form>
 
   <div class="col-lg-5">
-    <section class="card bg-light border-0 p-4" aria-labelledby="summary-title">
-      <h2 id="summary-title" class="h4 mb-3">Your order</h2>
+    <section class="card bg-body-tertiary border-0 p-4" aria-labelledby="summary-title">
+      <h2 id="summary-title" class="h4 mb-3">{{ 'checkout.yourOrder' | transloco }}</h2>
       <ul class="list-unstyled border-bottom pb-3 mb-3">
         @for (line of cart.lines(); track line.product.id) {
           <li class="d-flex justify-content-between gap-3 py-1">
-            <span>{{ line.product.title }} × {{ line.quantity }}</span>
-            <span class="tabular">{{ line.product.price * line.quantity | currency }}</span>
+            <span
+              ><bdi>{{ line.product.title }}</bdi> × {{ line.quantity | num }}</span
+            >
+            <span class="tabular">{{ line.product.price * line.quantity | money }}</span>
           </li>
         }
       </ul>

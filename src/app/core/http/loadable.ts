@@ -15,7 +15,7 @@ import { ApiError } from './api-error';
 
 export type LoadState<T> =
   | { status: 'loading' }
-  | { status: 'error'; message: string; notFound: boolean }
+  | { status: 'error'; messageKey: string; notFound: boolean }
   | { status: 'ready'; data: T; /** Newer data is on its way. */ refreshing?: boolean };
 
 export interface Loadable<T> {
@@ -61,6 +61,6 @@ export function loadable<P, T>(
 
 function toErrorState(error: unknown): LoadState<never> {
   return error instanceof ApiError
-    ? { status: 'error', message: error.message, notFound: error.status === 404 }
-    : { status: 'error', message: 'Something went wrong. Try again.', notFound: false };
+    ? { status: 'error', messageKey: error.messageKey, notFound: error.status === 404 }
+    : { status: 'error', messageKey: 'errors.generic', notFound: false };
 }

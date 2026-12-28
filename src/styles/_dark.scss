@@ -1,17 +1,16 @@
-// Dark values for the pieces Bootstrap or the shared styles set to fixed light colors.
+// Dark values for the pieces Bootstrap sets to fixed light colors.
 [data-bs-theme='dark'] {
-  --app-surface-sunken: #0e1613;
-  --app-chart: #4fb695;
-  --app-focus: #4fb695;
-  --bs-gray-100: #26332e;
-  --bs-gray-200: #1e2a25;
-
   .text-secondary {
     color: var(--bs-secondary-color) !important;
   }
 
-  .text-primary {
-    color: var(--app-chart) !important;
+  .text-success {
+    color: var(--bs-success-text-emphasis) !important;
+  }
+
+  .text-danger,
+  .link-danger {
+    color: var(--bs-danger-text-emphasis) !important;
   }
 
   .card {
@@ -37,13 +36,12 @@
     --bs-btn-border-color: #41524b;
   }
 
+  .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+  }
+
   .pagination {
     --bs-pagination-color: var(--bs-body-color);
     --bs-pagination-disabled-color: #5f6f68;
-  }
-
-  // Product photos are shot for light backgrounds, so their tiles stay light.
-  .product-media {
-    background: #e6ebe8;
   }
 }

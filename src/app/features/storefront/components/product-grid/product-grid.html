@@ -1,11 +1,14 @@
 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
   @for (product of products(); track product.id) {
-    <div class="col">
+    <div class="col" [appReveal]="$index % 4">
       <app-product-card
         [product]="product"
+        [quantity]="cart.quantityOf(product.id)"
         [wishlisted]="wishlist.has(product.id)"
-        (addToCart)="actions.addToCart($event)"
-        (toggleWishlist)="actions.toggleWishlist($event)"
+        (opened)="transition.start(product, $event)"
+        (addToCart)="actions.addToCart(product, 1, $event)"
+        (quantityChange)="actions.setQuantity(product, $event)"
+        (toggleWishlist)="actions.toggleWishlist(product)"
       />
     </div>
   }

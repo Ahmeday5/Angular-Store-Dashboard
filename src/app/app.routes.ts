@@ -9,7 +9,7 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    title: 'Admin sign in',
+    title: 'titles.login',
     canActivate: [guestGuard],
     loadComponent: () => import('@features/login/login').then((m) => m.Login),
   },
@@ -20,7 +20,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Page not found',
+    title: 'titles.notFound',
     loadComponent: () => import('@features/not-found/not-found').then((m) => m.NotFound),
   },
 ];

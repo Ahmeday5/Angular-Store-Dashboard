@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ProductsService } from '@domain/catalog/products.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
+import { ProductsService } from '@domain/catalog/products.service';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
 import { ProductGrid } from '../../components/product-grid/product-grid';
 
@@ -9,7 +10,7 @@ const COUNT = 4;
 /** Supporting content: renders nothing if the request fails or there are no matches. */
 @Component({
   selector: 'app-related-products',
-  imports: [ProductGrid, Skeleton],
+  imports: [ProductGrid, Skeleton, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './related-products.html',
 })

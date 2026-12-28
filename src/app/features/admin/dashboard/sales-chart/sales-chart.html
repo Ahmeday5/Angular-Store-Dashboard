@@ -1,0 +1,118 @@
+<ul class="legend list-unstyled d-flex flex-wrap gap-4 small mb-3">
+  <li>
+    <span class="key" aria-hidden="true"></span>{{ 'admin.overview.currentPeriod' | transloco }}
+  </li>
+  <li>
+    <span class="key previous" aria-hidden="true"></span
+    >{{ 'admin.overview.previousPeriod' | transloco }}
+  </li>
+</ul>
+
+<!-- Time runs left to right in both languages, as readers of charts expect. -->
+<div class="chart" dir="ltr">
+  <div class="values small text-secondary tabular" aria-hidden="true">
+    @for (line of gridLines(); track line.top) {
+      <span [style.top.%]="line.top">{{ line.label }}</span>
+    }
+  </div>
+
+  <div
+    class="plot"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="
+      ('admin.overview.revenueChart' | transloco) +
+      '. ' +
+      ('admin.overview.revenueChartHelp' | transloco)
+    "
+    (pointermove)="follow($event)"
+    (pointerdown)="follow($event)"
+    (pointerleave)="activeIndex.set(null)"
+    (blur)="activeIndex.set(null)"
+    (keydown)="onKeydown($event)"
+  >
+    @for (line of gridLines(); track line.top) {
+      <span class="grid-line" [style.top.%]="line.top"></span>
+    }
+
+    <svg class="drawing" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="sales-area" x1="0" y1="0" x2="0" y2="1">
+          <stop class="area-top" offset="0" />
+          <stop class="area-bottom" offset="1" />
+        </linearGradient>
+      </defs>
+      <path class="line previous" [attr.d]="previousLine()" />
+      <path fill="url(#sales-area)" [attr.d]="area()" />
+      <path class="line current" [attr.d]="line()" />
+    </svg>
+
+    @if (active(); as active) {
+      <span class="crosshair" [style.left.%]="active.left"></span>
+      <span
+        class="dot previous"
+        [style.left.%]="active.left"
+        [style.top.%]="active.previousTop"
+      ></span>
+      <span class="dot" [style.left.%]="active.left" [style.top.%]="active.top"></span>
+      <div
+        class="tip shadow"
+        aria-live="polite"
+        [style.left.%]="active.left"
+        [style.--at]="active.left"
+      >
+        <p class="small text-secondary mb-1">
+          <bdi>{{ active.day.date | day }}</bdi>
+        </p>
+        <p class="fw-semibold tabular mb-0">
+          <span class="key" aria-hidden="true"></span>{{ active.day.revenue | money }}
+        </p>
+        <p class="small text-secondary mb-1">{{ 'count.orders' | plural: active.day.orders }}</p>
+        <p class="small text-secondary tabular mb-0">
+          <span class="key previous" aria-hidden="true"></span
+          >{{ active.previous.revenue | money }} ·
+          <bdi>{{ active.previous.date | day: 'day' }}</bdi>
+        </p>
+      </div>
+    }
+  </div>
+
+  <div class="dates small text-secondary" aria-hidden="true">
+    @for (label of dateLabels(); track $index) {
+      <span [style.left.%]="label.left" [style.--at]="label.left">{{
+        label.date | day: 'day'
+      }}</span>
+    }
+  </div>
+</div>
+
+<details class="small mt-3">
+  <summary class="fw-semibold">{{ 'admin.overview.showTable' | transloco }}</summary>
+  <div
+    class="table-box mt-2"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="'admin.overview.revenueChart' | transloco"
+  >
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'admin.overview.day' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'admin.overview.revenue' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'admin.overview.orders' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'admin.overview.previousPeriod' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of days(); track day.date.getTime()) {
+          <tr>
+            <th scope="row" class="fw-normal">{{ day.date | day }}</th>
+            <td class="text-end tabular">{{ day.revenue | money }}</td>
+            <td class="text-end tabular">{{ day.orders }}</td>
+            <td class="text-end tabular">{{ previousDays()[$index].revenue | money }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

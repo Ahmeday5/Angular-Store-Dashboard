@@ -1,31 +1,36 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { PluralPipe } from '@core/i18n/format.pipes';
 import { ProductSort } from '@domain/catalog/product.model';
+import { ProductListPage } from '@shared/catalog/product-list-page';
+import { TermPipe } from '@shared/catalog/term.pipe';
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/error-state/error-state';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Pagination } from '@shared/ui/pagination/pagination';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
-import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
-import { ProductListPage } from '@shared/catalog/product-list-page';
 import { ProductGrid } from '../components/product-grid/product-grid';
 
+/** Labels are translation keys. */
 const SORT_OPTIONS: readonly { value: ProductSort; label: string }[] = [
-  { value: 'rating-desc', label: 'Top rated' },
-  { value: 'price-asc', label: 'Price: low to high' },
-  { value: 'price-desc', label: 'Price: high to low' },
-  { value: 'discount-desc', label: 'Biggest discount' },
+  { value: 'rating-desc', label: 'products.sorts.rating' },
+  { value: 'price-asc', label: 'products.sorts.priceUp' },
+  { value: 'price-desc', label: 'products.sorts.priceDown' },
+  { value: 'discount-desc', label: 'products.sorts.discount' },
 ];
 
 @Component({
   selector: 'app-products',
   imports: [
-    CategoryNamePipe,
     EmptyState,
     ErrorState,
     PageHeader,
     Pagination,
+    PluralPipe,
     ProductGrid,
     Skeleton,
+    TermPipe,
+    TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products.html',

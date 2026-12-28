@@ -1,11 +1,13 @@
 <div class="container min-vh-100 d-flex flex-column py-4">
-  <app-brand link="/shop" />
+  <header class="d-flex align-items-center justify-content-between">
+    <app-brand link="/shop" />
+    <app-preferences-menu />
+  </header>
   <main class="row justify-content-center my-auto py-5">
-    <div class="col-sm-10 col-md-7 col-lg-5 col-xxl-4">
-      <h1 class="h2">Admin sign in</h1>
+    <div class="panel col-sm-10 col-md-7 col-lg-5 col-xxl-4">
+      <h1 class="h2">{{ 'login.title' | transloco }}</h1>
       <p class="text-secondary mb-4">
-        This is a portfolio demo with sample data and no database. Use the demo account to look
-        around.
+        {{ 'login.intro' | transloco }}
       </p>
 
       <button
@@ -14,22 +16,24 @@
         [disabled]="signingIn()"
         (click)="signIn(demo)"
       >
-        {{ signingIn() ? 'Signing in…' : 'Sign in as demo admin' }}
+        {{ (signingIn() ? 'login.signingIn' : 'login.demoButton') | transloco }}
       </button>
 
       <div role="alert">
         @if (error(); as message) {
-          <p class="alert alert-danger mt-3 mb-0">{{ message }}</p>
+          <p class="alert alert-danger mt-3 mb-0">{{ message | transloco }}</p>
         }
       </div>
 
       <form class="border-top mt-4 pt-4" [formGroup]="form" (ngSubmit)="submit()">
-        <h2 class="h5 mb-3">Or type the details</h2>
+        <h2 class="h5 mb-3">{{ 'login.manual' | transloco }}</h2>
         <div class="mb-3">
-          <label class="form-label" for="username">Username</label>
+          <label class="form-label" for="username">{{ 'login.username' | transloco }}</label>
           <input
             id="username"
             class="form-control"
+            dir="ltr"
+            maxlength="60"
             formControlName="username"
             autocomplete="username"
             autocapitalize="none"
@@ -37,25 +41,30 @@
           />
         </div>
         <div class="mb-3">
-          <label class="form-label" for="password">Password</label>
+          <label class="form-label" for="password">{{ 'login.password' | transloco }}</label>
           <input
             id="password"
             type="password"
             class="form-control"
+            dir="ltr"
+            maxlength="60"
             formControlName="password"
             autocomplete="current-password"
             aria-describedby="demo-account"
           />
         </div>
         <p id="demo-account" class="small text-secondary">
-          Demo account: <code>{{ demo.username }}</code> / <code>{{ demo.password }}</code>
+          {{ 'login.demoAccount' | transloco }} <code>{{ demo.username }}</code> /
+          <code>{{ demo.password }}</code>
         </p>
         <button type="submit" class="btn btn-outline-primary w-100" [disabled]="signingIn()">
-          Sign in
+          {{ 'login.signIn' | transloco }}
         </button>
       </form>
 
-      <p class="mt-4 mb-0"><a routerLink="/shop">Back to storefront</a></p>
+      <p class="mt-4 mb-0">
+        <a routerLink="/shop">{{ 'login.back' | transloco }}</a>
+      </p>
     </div>
   </main>
 </div>

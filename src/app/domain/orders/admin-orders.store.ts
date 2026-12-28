@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { map } from 'rxjs';
-import { isOrderStatus, Order, OrderStatus } from './order.model';
-import { ProductsService } from '@domain/catalog/products.service';
-import { OrdersStore } from './orders.store';
-import { persistedList } from '@core/storage/persisted-signal';
 import { loadable, LoadState } from '@core/http/loadable';
+import { persistedList } from '@core/storage/persisted-signal';
+import { ProductsService } from '@domain/catalog/products.service';
+import { isOrderStatus, Order, OrderStatus } from './order.model';
+import { OrdersStore } from './orders.store';
 import { buildSampleOrders } from './sample-orders';
 
 export interface AdminOrder extends Order {
@@ -24,7 +24,7 @@ export class AdminOrdersStore {
   private readonly placed = inject(OrdersStore);
 
   private readonly samples = loadable(signal(null), () =>
-    this.catalog.getAllProducts().pipe(map(buildSampleOrders)),
+    this.catalog.getAllProducts().pipe(map((products) => buildSampleOrders(products))),
   );
   /** Samples are rebuilt on every visit, so only their changed statuses are saved. */
   private readonly sampleChanges = persistedList('halden.sample-orders', isSampleChange);

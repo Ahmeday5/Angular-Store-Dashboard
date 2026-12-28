@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductsService } from '@domain/catalog/products.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
+import { NumberPipe, PluralPipe } from '@core/i18n/format.pipes';
+import { ProductsService } from '@domain/catalog/products.service';
 import { stockLevel } from '@domain/catalog/stock';
 import { ImageFallback } from '@shared/directives/image-fallback';
 
@@ -10,7 +12,7 @@ const LISTED = 5;
 /** Stock alerts worked out from the live catalogue. */
 @Component({
   selector: 'app-admin-notifications',
-  imports: [ImageFallback, RouterLink],
+  imports: [ImageFallback, NumberPipe, PluralPipe, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-notifications.html',
   styleUrl: './admin-notifications.scss',

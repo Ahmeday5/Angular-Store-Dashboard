@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { NumberPipe } from '@core/i18n/format.pipes';
 import { CategoryStats } from '@domain/catalog/catalog-stats';
+import { TermPipe } from '@shared/catalog/term.pipe';
 
-const SHOWN = 12;
+const SHOWN = 6;
 
 @Component({
   selector: 'app-category-chart',
-  imports: [CategoryNamePipe, RouterLink],
+  imports: [NumberPipe, RouterLink, TermPipe, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'card h-100' },
   templateUrl: './category-chart.html',

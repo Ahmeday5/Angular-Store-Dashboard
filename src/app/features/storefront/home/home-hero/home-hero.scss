@@ -1,42 +1,123 @@
 .hero {
   --app-focus: #fff;
-  background: var(--bs-primary);
+  --pointer-x: 0;
+  --pointer-y: 0;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(120deg, var(--app-brand), var(--app-brand-deep));
+}
+
+// Two soft lights that drift, and lean towards the pointer.
+.glow {
+  position: absolute;
+  z-index: -1;
+  width: 46rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: translate 900ms var(--app-ease);
+}
+
+.glow-one {
+  inset: -24rem auto auto -14rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--app-brand) 55%, #fff) 0%,
+    transparent 66%
+  );
+  opacity: 0.55;
+  translate: calc(var(--pointer-x) * 40px) calc(var(--pointer-y) * 40px);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+.glow-two {
+  inset: auto -12rem -28rem auto;
+  background: radial-gradient(circle, var(--app-accent) 0%, transparent 62%);
+  opacity: 0.38;
+  translate: calc(var(--pointer-x) * -60px) calc(var(--pointer-y) * -60px);
+  animation: drift 20s ease-in-out infinite alternate-reverse;
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  // Room for letters that hang below the line, taken back so lines keep their spacing.
+  padding-block: 0.12em 0.2em;
+  margin-block: -0.12em -0.2em;
+  vertical-align: top;
+}
+
+.word {
+  display: inline-block;
+  animation: word-up 800ms calc(var(--order) * 70ms + 150ms) var(--app-ease) backwards;
+}
+
+.follow {
+  animation: follow 700ms 750ms var(--app-ease) backwards;
+
+  + .follow {
+    animation-delay: 900ms;
+  }
+}
+
+.lead {
+  max-width: 32rem;
+  color: rgb(255 255 255 / 0.82);
 }
 
 .tiles {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  height: clamp(18rem, 36vw, 29rem);
+  gap: 1rem;
+  height: clamp(19rem, 36vw, 34rem);
+  perspective: 1100px;
 }
 
 .tile {
+  --depth: 9deg;
   position: relative;
-  background: #e9f0ec;
+  background: linear-gradient(160deg, #fff, #dfe9e4);
+  box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.55);
+  transform: rotateY(calc(var(--pointer-x) * var(--depth)))
+    rotateX(calc(var(--pointer-y) * var(--depth) * -1));
+  transition: transform 500ms var(--app-ease);
+  animation: tile-in 900ms calc(var(--order) * 130ms + 250ms) var(--app-ease) backwards;
 
   &:first-child {
+    --depth: 5deg;
     grid-row: span 2;
-    background: var(--app-accent);
+    background: linear-gradient(160deg, #ffc65c, var(--app-accent));
   }
+
+  a {
+    color: #13201b;
+  }
+
+  a:focus-visible {
+    outline-color: #13201b;
+    outline-offset: -4px;
+  }
+}
+
+.floating {
+  display: block;
+  height: 100%;
+  padding: 1rem 1rem 3.75rem;
+  translate: calc(var(--pointer-x) * 14px) calc(var(--pointer-y) * 14px);
+  transition: translate 500ms var(--app-ease);
+  animation: bob 6s calc(var(--order) * -1.7s) ease-in-out infinite;
 
   img {
     width: 100%;
     height: 100%;
-    padding: 1rem 1rem 3.75rem;
     object-fit: contain;
-    animation: tile-in 500ms var(--app-ease);
-    transition: transform 400ms var(--app-ease);
+    filter: drop-shadow(0 22px 18px rgb(0 0 0 / 0.24));
+    transition: transform 600ms var(--app-ease);
   }
+}
 
-  a:hover img {
-    transform: scale(1.04);
-  }
-
-  a:focus-visible {
-    outline-color: var(--bs-dark);
-    outline-offset: -4px;
-  }
+.tile:hover img {
+  transform: scale(1.09) rotate(-2deg);
 }
 
 .caption {
@@ -44,9 +125,34 @@
   inset: auto 1rem 0.75rem;
 }
 
+@keyframes drift {
+  to {
+    transform: translate(9rem, 5rem) scale(1.18);
+  }
+}
+
+@keyframes word-up {
+  from {
+    transform: translateY(115%) rotate(6deg);
+  }
+}
+
+@keyframes follow {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
 @keyframes tile-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(70px) rotateX(-28deg) scale(0.88);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-12px);
   }
 }

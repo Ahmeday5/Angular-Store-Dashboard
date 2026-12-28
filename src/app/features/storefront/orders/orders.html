@@ -1,28 +1,25 @@
-<app-page-header
-  heading="Your orders"
-  summary="Demo orders saved in this browser. They will not appear on other devices, and clearing the site data removes them."
-/>
+<app-page-header [heading]="'orders.title' | transloco" [summary]="'orders.summary' | transloco" />
 @if (store.orders().length > 0) {
   <ul class="list-unstyled border-top mb-0">
     @for (order of store.orders(); track order.id) {
-      <li class="border-bottom d-flex flex-wrap align-items-center gap-3 py-4">
+      <li class="border-bottom d-flex flex-wrap align-items-center gap-3 py-4" [appReveal]="$index">
         <div class="me-auto">
           <h2 class="h5 mb-1">
             <a class="text-reset" [routerLink]="['/shop/orders', order.id]">{{ order.id }}</a>
           </h2>
-          <p class="small text-secondary mb-0">{{ order.placedAt | date: 'medium' }}</p>
+          <p class="small text-secondary mb-0">{{ order.placedAt | day: 'dateTime' }}</p>
         </div>
         <app-order-status-badge [status]="order.status" />
-        <span class="fw-semibold tabular">{{ order.total | currency }}</span>
+        <span class="fw-semibold tabular">{{ order.total | money }}</span>
       </li>
     }
   </ul>
 } @else {
   <app-empty-state
     icon="bi-receipt"
-    title="No orders yet"
-    message="Place a demo order and it will show up here."
+    [title]="'orders.empty' | transloco"
+    [message]="'orders.emptyBody' | transloco"
   >
-    <a class="btn btn-primary" routerLink="/shop/products">Browse products</a>
+    <a class="btn btn-primary" routerLink="/shop/products">{{ 'products.browse' | transloco }}</a>
   </app-empty-state>
 }

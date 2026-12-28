@@ -1,0 +1,5 @@
+.code {
+  width: fit-content;
+  font-size: clamp(6rem, 20vw, 13rem);
+  animation: float 5s ease-in-out infinite;
+}

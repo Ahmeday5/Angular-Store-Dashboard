@@ -1,0 +1,3 @@
+{
+  "plugins": [["./tools/postcss-global-rtl.cjs", {}]]
+}

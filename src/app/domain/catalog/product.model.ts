@@ -60,9 +60,6 @@ export type ProductSummary = Pick<
   | 'brand'
 >;
 
-/** A product with the record dates the admin area needs. */
-export type DatedProduct = ProductSummary & Pick<Product, 'meta'>;
-
 export type SortField = 'title' | 'category' | 'price' | 'discount' | 'rating' | 'stock';
 export type SortDirection = 'asc' | 'desc';
 export type ProductSort = `${SortField}-${SortDirection}`;

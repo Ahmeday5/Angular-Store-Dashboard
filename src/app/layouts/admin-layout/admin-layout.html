@@ -2,48 +2,48 @@
   href="#admin-content"
   class="skip-link visually-hidden-focusable btn btn-warning position-fixed m-2"
   (click)="skipTo(content, $event)"
-  >Skip to content</a
+  >{{ 'common.skipToContent' | transloco }}</a
 >
 
-@let collapsed = preferences.sidebarCollapsed();
+@let collapsed = sidebarState.collapsed();
 <aside
   #sidebar
   id="admin-sidebar"
   class="sidebar offcanvas-lg offcanvas-start text-white"
   tabindex="-1"
-  aria-label="Admin"
+  [attr.aria-label]="'common.admin' | transloco"
   [class.show]="drawerOpen()"
 >
   <div class="d-flex flex-column h-100 p-3">
     <app-brand
       link="/admin/dashboard"
-      suffix="Admin"
       class="px-2 py-2 mb-4"
+      [suffix]="'common.admin' | transloco"
       [compact]="collapsed"
       (click)="closeDrawer()"
     />
-    <nav class="vstack gap-1" aria-label="Admin sections">
+    <nav class="vstack gap-1" [attr.aria-label]="'admin.sections' | transloco">
       @for (item of links; track item.path) {
         <a
           class="side-link d-flex align-items-center gap-3 rounded px-3 py-2"
           [routerLink]="item.path"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          [attr.title]="collapsed ? item.label : null"
+          [attr.title]="collapsed ? (item.label | transloco) : null"
           (click)="closeDrawer()"
         >
           <i class="bi {{ item.icon }} fs-5" aria-hidden="true"></i>
-          <span class="side-label">{{ item.label }}</span>
+          <span class="side-label">{{ item.label | transloco }}</span>
         </a>
       }
     </nav>
     <a
       class="side-link d-flex align-items-center gap-3 rounded px-3 py-2"
       routerLink="/shop"
-      [attr.title]="collapsed ? 'Back to storefront' : null"
+      [attr.title]="collapsed ? ('admin.backToStore' | transloco) : null"
     >
       <i class="bi bi-shop fs-5" aria-hidden="true"></i>
-      <span class="side-label text-nowrap">Back to storefront</span>
+      <span class="side-label text-nowrap">{{ 'admin.backToStore' | transloco }}</span>
     </a>
   </div>
 </aside>
@@ -53,7 +53,7 @@
     type="button"
     class="offcanvas-backdrop show d-lg-none border-0"
     tabindex="-1"
-    aria-label="Close menu"
+    [attr.aria-label]="'common.closeMenu' | transloco"
     (click)="closeDrawer()"
   ></button>
 }

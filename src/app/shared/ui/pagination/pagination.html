@@ -1,10 +1,13 @@
 @if (total() > 0) {
   <nav
     class="d-flex flex-wrap align-items-center justify-content-between gap-3"
-    aria-label="Pagination"
+    [attr.aria-label]="'pagination.label' | transloco"
   >
     <p class="small text-secondary tabular mb-0">
-      Showing {{ from() }} to {{ to() }} of {{ total() }}
+      {{
+        'pagination.showing'
+          | transloco: { from: from() | num, to: to() | num, total: total() | num }
+      }}
     </p>
     @if (pageCount() > 1) {
       <ul class="pagination tabular mb-0">
@@ -12,7 +15,7 @@
           <button
             type="button"
             class="page-link rounded"
-            aria-label="Previous page"
+            [attr.aria-label]="'pagination.previous' | transloco"
             [attr.aria-disabled]="page() === 1"
             (click)="goTo(page() - 1)"
           >
@@ -25,11 +28,11 @@
               <button
                 type="button"
                 class="page-link rounded"
-                [attr.aria-label]="'Page ' + slot.page"
+                [attr.aria-label]="'pagination.page' | transloco: { page: slot.page }"
                 [attr.aria-current]="slot.page === page() ? 'page' : null"
                 (click)="goTo(slot.page)"
               >
-                {{ slot.page }}
+                {{ slot.page | num }}
               </button>
             </li>
           } @else {
@@ -42,7 +45,7 @@
           <button
             type="button"
             class="page-link rounded"
-            aria-label="Next page"
+            [attr.aria-label]="'pagination.next' | transloco"
             [attr.aria-disabled]="page() === pageCount()"
             (click)="goTo(page() + 1)"
           >

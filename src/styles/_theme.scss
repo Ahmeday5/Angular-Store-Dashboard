@@ -26,7 +26,7 @@ $border-color: $gray-200;
 $link-decoration: none;
 $link-hover-decoration: underline;
 
-// Dark mode, used by the admin area
+// Dark mode
 $body-bg-dark: #17211d;
 $body-color-dark: #dfe7e3;
 $body-secondary-color-dark: #a3b1ab;
@@ -35,13 +35,15 @@ $body-tertiary-bg-dark: #1e2a25;
 $border-color-dark: #2c3a35;
 
 // Typography
+// Arabic letters are missing from the first font, so they fall through to Readex Pro.
 $font-family-sans-serif:
-  'Instrument Sans',
+  'Instrument Sans Variable',
+  'Readex Pro Variable',
   system-ui,
   -apple-system,
   'Segoe UI',
   sans-serif;
-$headings-font-family: 'Bricolage Grotesque', $font-family-sans-serif;
+$headings-font-family: 'Bricolage Grotesque Variable', $font-family-sans-serif;
 $headings-font-weight: 600;
 $headings-line-height: 1.12;
 $h1-font-size: 2.5rem;

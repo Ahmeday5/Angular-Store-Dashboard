@@ -1,0 +1,20 @@
+<a
+  class="btn btn-icon position-relative"
+  [routerLink]="path()"
+  routerLinkActive="active"
+  ariaCurrentWhenActive="page"
+  [attr.aria-label]="
+    'nav.withCount'
+      | transloco: { label: label() | transloco, count: 'count.items' | plural: count() }
+  "
+>
+  <i class="bi {{ icon() }}" aria-hidden="true"></i>
+  <!-- Tracking the number re-creates the badge, which replays its animation. -->
+  @for (number of [count()]; track number) {
+    @if (number > 0) {
+      <span class="count badge rounded-pill text-bg-warning tabular" aria-hidden="true">{{
+        number > 99 ? '99+' : (number | num)
+      }}</span>
+    }
+  }
+</a>

@@ -2,55 +2,46 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  effect,
   inject,
   Injector,
   signal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NavItem } from '@layouts/nav-item.model';
-import { AdminPreferences } from './admin-preferences.store';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Brand } from '@shared/ui/brand/brand';
+import { ADMIN_LINKS } from './admin-links';
 import { AdminTopbar } from './admin-topbar/admin-topbar';
+import { NewOrderAlerts } from './new-order-alerts';
+import { SidebarStore } from './sidebar.store';
 
 /** Bootstrap's `lg` breakpoint. */
 const LARGE_SCREEN = 992;
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [AdminTopbar, Brand, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AdminTopbar, Brand, RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  providers: [NewOrderAlerts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
   host: {
-    '[class.collapsed]': 'preferences.sidebarCollapsed()',
+    '[class.collapsed]': 'sidebarState.collapsed()',
     '(document:keydown.escape)': 'closeDrawer()',
     '(window:resize)': 'closeDrawerOnWideScreen()',
   },
 })
 export class AdminLayout {
   private readonly injector = inject(Injector);
-  protected readonly preferences = inject(AdminPreferences);
+  protected readonly sidebarState = inject(SidebarStore);
 
   /** Small screens only: from `lg` up the sidebar is always on screen. */
   protected readonly drawerOpen = signal(false);
   private drawerOpener: HTMLElement | null = null;
 
-  protected readonly links: readonly NavItem[] = [
-    { label: 'Overview', path: '/admin/dashboard', icon: 'bi-bar-chart' },
-    { label: 'Orders', path: '/admin/orders', icon: 'bi-receipt' },
-    { label: 'Products', path: '/admin/products', icon: 'bi-box-seam' },
-    { label: 'Categories', path: '/admin/categories', icon: 'bi-tags' },
-  ];
+  protected readonly links = ADMIN_LINKS;
 
   constructor() {
-    // Set on the root element so the page background, scrollbars and toasts match. The storefront
-    // is light only, so the theme is removed when the admin area closes.
-    effect((onCleanup) => {
-      const root = document.documentElement;
-      root.dataset['bsTheme'] = this.preferences.theme();
-      onCleanup(() => delete root.dataset['bsTheme']);
-    });
+    inject(NewOrderAlerts);
   }
 
   protected skipTo(target: HTMLElement, event: Event): void {

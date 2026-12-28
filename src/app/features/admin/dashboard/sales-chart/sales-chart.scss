@@ -1,0 +1,162 @@
+.key {
+  display: inline-block;
+  width: 1rem;
+  margin-inline-end: 0.5rem;
+  border-top: 2px solid var(--app-chart);
+  vertical-align: middle;
+
+  &.previous {
+    border-top-style: dashed;
+    border-color: var(--app-chart-muted);
+  }
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  grid-template-rows: clamp(14rem, 30vh, 21rem) 1.75rem;
+}
+
+.values {
+  position: relative;
+
+  span {
+    position: absolute;
+    right: 0.75rem;
+    transform: translateY(-50%);
+  }
+}
+
+.plot {
+  position: relative;
+  border-radius: 4px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.grid-line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.drawing {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  // Drawn from left to right on arrival, while the values rise.
+  animation: draw 1300ms var(--app-ease);
+}
+
+.line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+
+  &.current {
+    stroke: var(--app-chart);
+  }
+
+  &.previous {
+    stroke: var(--app-chart-muted);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+}
+
+.area-top {
+  stop-color: var(--app-chart);
+  stop-opacity: 0.3;
+}
+
+.area-bottom {
+  stop-color: var(--app-chart);
+  stop-opacity: 0;
+}
+
+.crosshair {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px solid var(--bs-secondary-color);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 3px solid var(--bs-body-bg);
+  border-radius: 50%;
+  background: var(--app-chart);
+  transform: translate(-50%, -50%);
+  transition:
+    left 110ms ease-out,
+    top 110ms ease-out;
+  pointer-events: none;
+
+  &.previous {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--app-chart-muted);
+  }
+}
+
+// `--at` is the position in percent: at the edges the box stays inside the chart.
+.tip,
+.dates span {
+  position: absolute;
+  transform: translateX(calc(var(--at) * -1%));
+}
+
+.tip {
+  z-index: 2;
+  top: -0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+  white-space: nowrap;
+  transition:
+    left 110ms ease-out,
+    transform 110ms ease-out;
+  animation: tip-in 160ms ease-out;
+  pointer-events: none;
+}
+
+.dates {
+  position: relative;
+  grid-column: 2;
+  align-self: end;
+  height: 1.25rem;
+  white-space: nowrap;
+}
+
+.table-box {
+  max-height: 18rem;
+  overflow: auto;
+}
+
+@media (max-width: 575.98px) {
+  .dates span:nth-child(even) {
+    display: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+
+  to {
+    clip-path: inset(-10% -2% -10% 0);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}

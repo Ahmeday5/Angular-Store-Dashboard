@@ -1,28 +1,46 @@
-<section class="hero rounded-4 text-white overflow-hidden">
+<section class="hero rounded-4 text-white overflow-hidden" appPointerDepth>
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
   <div class="row g-0 align-items-center">
-    <div class="col-lg-5 p-4 p-md-5">
-      <h1 class="display-4 mb-3">Good things for every room and every day</h1>
-      <p class="lead opacity-75 mb-4">
-        Furniture, fashion, tech and groceries, all in one place and all rated by shoppers.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-warning" routerLink="/shop/products">Shop all products</a>
-        <a class="btn btn-outline-light" routerLink="/shop/categories">Browse categories</a>
+    <div class="copy col-lg-5 p-4 p-md-5">
+      <!-- Split into words so each can rise in turn. Screen readers get the whole sentence. -->
+      <h1 class="display-4 mb-3">
+        <span class="visually-hidden">{{ 'home.heroTitle' | transloco }}</span>
+        <span aria-hidden="true">
+          @for (word of ('home.heroTitle' | transloco).split(' '); track $index) {
+            <span class="mask"
+              ><span class="word" [style.--order]="$index">{{ word }}</span></span
+            >{{ ' ' }}
+          }
+        </span>
+      </h1>
+      <p class="follow lead mb-4">{{ 'home.heroBody' | transloco }}</p>
+      <div class="follow d-flex flex-wrap gap-2">
+        <a class="btn btn-warning btn-lg" routerLink="/shop/products">
+          {{ 'home.heroCta' | transloco }}
+          <i class="bi bi-arrow-right d-inline-block ms-2" aria-hidden="true"></i>
+        </a>
+        <a class="btn btn-outline-light btn-lg" routerLink="/shop/categories">{{
+          'home.browseCategories' | transloco
+        }}</a>
       </div>
     </div>
-    <div class="col-lg-7 p-3 p-md-4">
+    <div class="col-lg-7 p-3 p-md-4 p-xxl-5">
       <div class="tiles">
         @for (index of tiles; track index) {
-          <div class="tile rounded-4 overflow-hidden">
+          <div class="tile rounded-4 overflow-hidden" [style.--order]="index">
             @if (products()[index]; as product) {
               <a
-                class="d-block h-100 text-dark text-decoration-none"
+                class="d-block h-100 text-decoration-none"
                 [routerLink]="['/shop/product', product.id]"
+                (click)="opened.emit({ product, photo })"
               >
-                <img appImageFallback [src]="product.thumbnail" alt="" />
+                <span class="floating">
+                  <img #photo appImageFallback [src]="product.thumbnail" alt="" />
+                </span>
                 <span class="caption small">
-                  <span class="d-block text-truncate fw-semibold">{{ product.title }}</span>
-                  <span class="tabular">{{ product.price | currency }}</span>
+                  <bdi class="d-block text-truncate fw-semibold">{{ product.title }}</bdi>
+                  <span class="tabular">{{ product.price | money }}</span>
                 </span>
               </a>
             }

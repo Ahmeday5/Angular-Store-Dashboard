@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="btn btn-icon fs-6 fw-semibold"
+  [attr.lang]="store.other()"
+  [attr.aria-label]="'preferences.switchLanguage' | transloco"
+  (click)="store.use(store.other())"
+>
+  <span aria-hidden="true">{{ store.other() === 'ar' ? 'ع' : 'EN' }}</span>
+</button>

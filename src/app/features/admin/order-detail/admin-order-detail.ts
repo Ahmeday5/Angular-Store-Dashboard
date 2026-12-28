@@ -1,29 +1,30 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ORDER_STATUS_LABELS, OrderStatus } from '@domain/orders/order.model';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmService } from '@core/feedback/confirm.service';
 import { ToastService } from '@core/feedback/toast.service';
+import { DayPipe } from '@core/i18n/format.pipes';
+import { AdminOrder, AdminOrdersStore } from '@domain/orders/admin-orders.store';
+import { OrderStatus } from '@domain/orders/order.model';
 import { CustomerDetails } from '@shared/orders/customer-details/customer-details';
-import { EmptyState } from '@shared/ui/empty-state/empty-state';
-import { ErrorState } from '@shared/ui/error-state/error-state';
 import { OrderItems } from '@shared/orders/order-items/order-items';
 import { OrderStatusBadge } from '@shared/orders/order-status-badge/order-status-badge';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
-import { AdminOrder, AdminOrdersStore } from '@domain/orders/admin-orders.store';
 
-/** The next step for each status. Delivered and cancelled orders are final. */
+/** The next step for each status, with the translation key of its button. Delivered and cancelled orders are final. */
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
-  pending: { status: 'shipped', label: 'Mark as shipped' },
-  shipped: { status: 'delivered', label: 'Mark as delivered' },
+  pending: { status: 'shipped', label: 'admin.orders.ship' },
+  shipped: { status: 'delivered', label: 'admin.orders.deliver' },
 };
 
 @Component({
   selector: 'app-admin-order-detail',
   imports: [
     CustomerDetails,
-    DatePipe,
+    DayPipe,
     EmptyState,
     ErrorState,
     OrderItems,
@@ -31,6 +32,7 @@ const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: strin
     PageHeader,
     RouterLink,
     Skeleton,
+    TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-order-detail.html',
@@ -39,6 +41,7 @@ export class AdminOrderDetail {
   protected readonly store = inject(AdminOrdersStore);
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
 
   /** Bound from the route. */
   readonly id = input.required<string>();
@@ -56,14 +59,19 @@ export class AdminOrderDetail {
 
   protected setStatus(order: AdminOrder, status: OrderStatus): void {
     this.store.setStatus(order, status);
-    this.toasts.show(`${order.id} is now ${ORDER_STATUS_LABELS[status].toLowerCase()}`);
+    this.toasts.show(
+      this.transloco.translate('admin.orders.statusChanged', {
+        id: order.id,
+        status: this.transloco.translate(`orders.status.${status}`),
+      }),
+    );
   }
 
   protected async cancel(order: AdminOrder): Promise<void> {
     const confirmed = await this.confirm.ask({
-      title: 'Cancel this order?',
-      message: `${order.id} will be marked as cancelled. This cannot be undone.`,
-      confirmLabel: 'Cancel order',
+      title: this.transloco.translate('admin.orders.cancelTitle'),
+      message: this.transloco.translate('admin.orders.cancelBody', { id: order.id }),
+      confirmLabel: this.transloco.translate('admin.orders.cancel'),
       destructive: true,
     });
     if (confirmed) this.setStatus(order, 'cancelled');

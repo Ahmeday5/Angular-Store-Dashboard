@@ -1,6 +1,6 @@
-<span class="fw-semibold tabular">{{ amount() | currency }}</span>
+<span class="fw-semibold tabular">{{ amount() | money }}</span>
 @if (original(); as original) {
   <s class="small text-secondary tabular">
-    <span class="visually-hidden">Was </span>{{ original | currency }}
+    <span class="visually-hidden">{{ 'common.was' | transloco }} </span>{{ original | money }}
   </s>
 }

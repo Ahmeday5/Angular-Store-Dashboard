@@ -1,6 +1,8 @@
-<app-page-header heading="Your cart">
+<app-page-header [heading]="'cart.title' | transloco">
   @if (cart.count() > 0) {
-    <button type="button" class="btn btn-link link-danger p-0" (click)="clear()">Empty cart</button>
+    <button type="button" class="btn btn-link link-danger p-0" (click)="clear()">
+      {{ 'cart.clear' | transloco }}
+    </button>
   }
 </app-page-header>
 
@@ -9,25 +11,29 @@
     <div class="col-lg-8">
       <ul class="list-unstyled border-top mb-0">
         @for (line of cart.lines(); track line.product.id) {
-          <li class="border-bottom">
+          <li class="border-bottom" animate.leave="row-leave" [appReveal]="$index">
             <app-product-line [product]="line.product">
               <app-quantity-stepper
                 [value]="line.quantity"
                 [max]="line.product.stock"
-                [attr.aria-label]="'Quantity of ' + line.product.title"
+                [attr.aria-label]="'product.quantityOf' | transloco: { title: line.product.title }"
                 (valueChange)="cart.setQuantity(line.product.id, $event)"
               />
-              <span class="line-total fw-semibold text-end tabular">{{
-                line.product.price * line.quantity | currency
-              }}</span>
-              <button
-                type="button"
-                class="btn btn-icon text-secondary"
-                [attr.aria-label]="'Remove ' + line.product.title"
-                (click)="actions.removeFromCart(line.product)"
-              >
-                <i class="bi bi-trash3" aria-hidden="true"></i>
-              </button>
+              <div class="line-end d-flex align-items-center justify-content-end gap-1 gap-md-3">
+                <span class="line-total fw-semibold text-end tabular">{{
+                  line.product.price * line.quantity | money
+                }}</span>
+                <button
+                  type="button"
+                  class="btn btn-icon text-secondary"
+                  [attr.aria-label]="
+                    'product.removeNamed' | transloco: { title: line.product.title }
+                  "
+                  (click)="actions.removeFromCart(line.product)"
+                >
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+              </div>
             </app-product-line>
           </li>
         }
@@ -35,23 +41,25 @@
     </div>
 
     <div class="col-lg-4">
-      <section class="summary card bg-light border-0 p-4" aria-labelledby="summary-title">
-        <h2 id="summary-title" class="h4 mb-4">Summary</h2>
+      <section class="summary card bg-body-tertiary border-0 p-4" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="h4 mb-4">{{ 'cart.summary' | transloco }}</h2>
         <app-cart-totals />
         <p class="small text-secondary mb-3">
-          This is a demo store. You can place a test order, but nothing is charged or delivered.
+          {{ 'cart.demo' | transloco }}
         </p>
-        <a class="btn btn-primary" routerLink="/shop/checkout">Checkout</a>
-        <a class="btn btn-link mt-2" routerLink="/shop/products">Keep shopping</a>
+        <a class="btn btn-primary" routerLink="/shop/checkout">{{ 'cart.checkout' | transloco }}</a>
+        <a class="btn btn-link mt-2" routerLink="/shop/products">{{
+          'cart.keepShopping' | transloco
+        }}</a>
       </section>
     </div>
   </div>
 } @else {
   <app-empty-state
     icon="bi-bag"
-    title="Your cart is empty"
-    message="Products you add will show up here."
+    [title]="'cart.empty' | transloco"
+    [message]="'cart.emptyBody' | transloco"
   >
-    <a class="btn btn-primary" routerLink="/shop/products">Browse products</a>
+    <a class="btn btn-primary" routerLink="/shop/products">{{ 'products.browse' | transloco }}</a>
   </app-empty-state>
 }

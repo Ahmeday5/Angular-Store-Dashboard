@@ -1,0 +1,68 @@
+<button
+  type="button"
+  class="btn btn-icon"
+  popovertarget="preferences"
+  [attr.aria-label]="'preferences.open' | transloco"
+>
+  <i class="bi bi-palette" aria-hidden="true"></i>
+</button>
+
+<div id="preferences" popover class="topbar-menu dropdown-menu shadow-lg p-4">
+  <h2 id="brand-title" class="h6 mb-1">{{ 'preferences.brand' | transloco }}</h2>
+  <p class="small text-secondary mb-3">{{ 'preferences.brandHint' | transloco }}</p>
+  <div
+    class="d-flex flex-wrap align-items-center gap-2 mb-4"
+    role="group"
+    aria-labelledby="brand-title"
+  >
+    @for (brand of brands; track brand.name) {
+      <button
+        type="button"
+        class="swatch"
+        [style.--swatch]="brand.color"
+        [attr.aria-label]="'preferences.colors.' + brand.name | transloco"
+        [attr.aria-pressed]="theme.brand() === brand.color"
+        (click)="theme.setBrand(brand.color)"
+      ></button>
+    }
+    <label class="swatch custom" [attr.title]="'preferences.customColor' | transloco">
+      <span class="visually-hidden">{{ 'preferences.customColor' | transloco }}</span>
+      <i class="bi bi-eyedropper" aria-hidden="true"></i>
+      <input #custom type="color" [value]="theme.brand()" (input)="theme.setBrand(custom.value)" />
+    </label>
+    @if (theme.brand() !== defaultBrand) {
+      <button type="button" class="btn btn-link btn-sm p-0" (click)="theme.setBrand(defaultBrand)">
+        {{ 'preferences.reset' | transloco }}
+      </button>
+    }
+  </div>
+
+  <h2 id="theme-title" class="h6 mb-2">{{ 'preferences.theme' | transloco }}</h2>
+  <div class="segmented mb-4" role="group" aria-labelledby="theme-title">
+    @for (option of themes; track option.value) {
+      <button
+        #button
+        type="button"
+        [attr.aria-pressed]="theme.theme() === option.value"
+        (click)="theme.use(option.value, button)"
+      >
+        <i class="bi {{ option.icon }}" aria-hidden="true"></i>
+        {{ 'preferences.' + option.value | transloco }}
+      </button>
+    }
+  </div>
+
+  <h2 id="language-title" class="h6 mb-2">{{ 'preferences.language' | transloco }}</h2>
+  <div class="segmented" role="group" aria-labelledby="language-title">
+    @for (option of languages; track option.value) {
+      <button
+        type="button"
+        [attr.lang]="option.value"
+        [attr.aria-pressed]="language.language() === option.value"
+        (click)="language.use(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>

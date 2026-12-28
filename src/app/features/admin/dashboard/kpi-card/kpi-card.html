@@ -1,0 +1,21 @@
+<div class="card-body p-4">
+  <div class="d-flex align-items-center justify-content-between gap-3">
+    <h2 class="fs-6 fw-normal text-secondary mb-0">{{ label() }}</h2>
+    <span class="icon" aria-hidden="true"><i class="bi {{ icon() }}"></i></span>
+  </div>
+  <p class="h2 mt-2 mb-2"><app-animated-number [value]="value()" [kind]="kind()" /></p>
+  <p class="small text-secondary mb-0">
+    @if (note(); as note) {
+      {{ note }}
+    } @else if (change() === null) {
+      {{ 'admin.overview.noChange' | transloco }}
+    } @else {
+      <i
+        class="bi"
+        [class]="rising() ? 'bi-arrow-up-right text-success' : 'bi-arrow-down-right text-danger'"
+        aria-hidden="true"
+      ></i>
+      {{ 'admin.overview.change' | transloco: { change: changeText() } }}
+    }
+  </p>
+</div>

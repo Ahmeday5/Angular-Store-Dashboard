@@ -11,9 +11,11 @@
 >
   <div>
     <h2 class="h5 mb-1">
-      <a class="text-reset" [routerLink]="['/shop/product', product().id]">{{ product().title }}</a>
+      <a class="text-reset" [routerLink]="['/shop/product', product().id]"
+        ><bdi>{{ product().title }}</bdi></a
+      >
     </h2>
-    <p class="small text-secondary mb-2">{{ product().category | categoryName }}</p>
+    <p class="small text-secondary mb-2">{{ product().category | term: 'category' }}</p>
     <app-price [amount]="product().price" [discountPercentage]="product().discountPercentage" />
   </div>
   <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-1 gap-md-3 flex-md-shrink-0">

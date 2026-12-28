@@ -2,17 +2,19 @@ dialog {
   width: min(27rem, calc(100vw - 2rem));
 
   &[open] {
-    animation: dialog-in 200ms var(--app-ease);
+    animation: dialog-in 380ms var(--app-ease-spring);
   }
 
   &::backdrop {
-    background: rgb(10 47 39 / 0.5);
+    background: rgb(5 15 12 / 0.55);
+    backdrop-filter: blur(4px);
+    animation: fade-in 240ms ease-out;
   }
 }
 
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(24px) scale(0.92);
   }
 }

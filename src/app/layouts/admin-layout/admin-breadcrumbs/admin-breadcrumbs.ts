@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, map, startWith } from 'rxjs';
 
 interface Breadcrumb {
+  /** Translation key. */
   label: string;
   url: string;
 }
@@ -11,7 +13,7 @@ interface Breadcrumb {
 /** Built from the `breadcrumb` value in route data. */
 @Component({
   selector: 'app-admin-breadcrumbs',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-breadcrumbs.html',
 })

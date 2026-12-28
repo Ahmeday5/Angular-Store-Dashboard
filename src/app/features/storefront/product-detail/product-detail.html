@@ -1,59 +1,65 @@
 @let state = product.state();
 @switch (state.status) {
   @case ('loading') {
-    <div class="row g-4 g-lg-5 placeholder-glow" role="status">
-      <span class="visually-hidden">Loading product</span>
+    <div class="row g-4 g-lg-5">
       <div class="col-lg-6">
-        <div class="ratio ratio-1x1">
-          <span class="placeholder rounded-4 bg-secondary-subtle"></span>
-        </div>
+        @if (preview(); as item) {
+          <!-- The photo from the card that was tapped, already in place. -->
+          <app-product-gallery [images]="[item.thumbnail]" [title]="item.title" />
+        } @else {
+          <div class="product-media ratio ratio-1x1 rounded-4"></div>
+        }
       </div>
-      <div class="col-lg-6 vstack gap-3 pt-lg-4">
-        <span class="placeholder rounded col-4 bg-secondary-subtle"></span>
-        <span class="placeholder placeholder-lg rounded col-9 bg-secondary-subtle"></span>
-        <span class="placeholder rounded col-3 bg-secondary-subtle"></span>
-        <span class="placeholder rounded col-12 bg-secondary-subtle"></span>
-        <span class="placeholder rounded col-10 bg-secondary-subtle"></span>
-      </div>
+      <div class="col-lg-6"><app-skeleton variant="product" /></div>
     </div>
   }
   @case ('error') {
     @if (state.notFound) {
       <app-empty-state
         icon="bi-box-seam"
-        title="Product not found"
-        message="It may have been removed, or the link may be wrong."
+        [title]="'product.notFound' | transloco"
+        [message]="'product.notFoundBody' | transloco"
       >
-        <a class="btn btn-primary" routerLink="/shop/products">Browse products</a>
+        <a class="btn btn-primary" routerLink="/shop/products">{{
+          'products.browse' | transloco
+        }}</a>
       </app-empty-state>
     } @else {
-      <app-error-state [message]="state.message" (retry)="product.reload()" />
+      <app-error-state [messageKey]="state.messageKey" (retry)="product.reload()" />
     }
   }
   @case ('ready') {
     @let item = state.data;
-    <nav aria-label="Breadcrumb">
+    <nav [attr.aria-label]="'admin.breadcrumb' | transloco">
       <ol class="breadcrumb small mb-4">
-        <li class="breadcrumb-item"><a routerLink="/shop/products">Products</a></li>
+        <li class="breadcrumb-item">
+          <a routerLink="/shop/products">{{ 'nav.products' | transloco }}</a>
+        </li>
         <li class="breadcrumb-item">
           <a routerLink="/shop/products" [queryParams]="{ category: item.category }">{{
-            item.category | categoryName
+            item.category | term: 'category'
           }}</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+        <li class="breadcrumb-item active" aria-current="page">
+          <bdi>{{ item.title }}</bdi>
+        </li>
       </ol>
     </nav>
 
     <article class="row g-4 g-lg-5">
       <div class="col-lg-6">
-        <app-product-gallery [images]="item.images" [title]="item.title" />
+        <app-product-gallery #gallery [images]="item.images" [title]="item.title" />
       </div>
 
-      <div class="col-lg-6">
+      <div class="info col-lg-6">
         @if (item.brand) {
-          <p class="text-secondary mb-2">{{ item.brand }}</p>
+          <p class="text-secondary mb-2">
+            <bdi>{{ item.brand }}</bdi>
+          </p>
         }
-        <h1>{{ item.title }}</h1>
+        <h1>
+          <bdi>{{ item.title }}</bdi>
+        </h1>
         <app-rating class="d-block mb-4" [value]="item.rating" />
 
         <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
@@ -63,21 +69,29 @@
             [discountPercentage]="item.discountPercentage"
           />
           @if (item.discountPercentage >= 1) {
-            <span class="badge text-bg-warning"
-              >{{ item.discountPercentage | number: '1.0-0' }}% off</span
-            >
+            <span class="badge text-bg-warning">{{
+              'common.offPercent' | transloco: { percent: item.discountPercentage | percentage }
+            }}</span>
           }
         </div>
 
-        <p class="mb-4">{{ item.description }}</p>
+        <p class="mb-4" dir="auto">{{ item.description }}</p>
 
         <p class="fw-semibold mb-3">
-          @if (item.stock === 0) {
-            <span class="text-danger">Out of stock</span>
-          } @else if (item.stock <= lowStock) {
-            <span class="text-danger">Only {{ item.stock }} left in stock</span>
-          } @else {
-            <span class="text-success">{{ item.stock }} in stock</span>
+          @switch (stockLevel(item.stock)) {
+            @case ('out') {
+              <span class="text-danger">{{ 'product.outOfStock' | transloco }}</span>
+            }
+            @case ('low') {
+              <span class="text-danger">{{
+                'product.lowStock' | transloco: { stock: item.stock | num }
+              }}</span>
+            }
+            @default {
+              <span class="text-success">{{
+                'product.inStock' | transloco: { stock: item.stock | num }
+              }}</span>
+            }
           }
         </p>
 
@@ -86,16 +100,17 @@
             <app-quantity-stepper
               [(value)]="quantity"
               [max]="item.stock"
-              [attr.aria-label]="'Quantity of ' + item.title"
+              [attr.aria-label]="'product.quantityOf' | transloco: { title: item.title }"
             />
           }
           <button
             type="button"
             class="btn btn-primary flex-grow-1"
             [disabled]="item.stock === 0"
-            (click)="actions.addToCart(item, quantity())"
+            (click)="actions.addToCart(item, quantity(), gallery.photo())"
           >
-            <i class="bi bi-bag-plus me-2" aria-hidden="true"></i>Add to cart
+            <i class="bi bi-bag-plus d-inline-block me-2" aria-hidden="true"></i
+            >{{ 'product.add' | transloco }}
           </button>
           @let saved = wishlist.has(item.id);
           <button
@@ -105,27 +120,31 @@
             (click)="actions.toggleWishlist(item)"
           >
             <i
-              class="bi me-2"
+              class="bi d-inline-block me-2"
               [class.bi-heart]="!saved"
               [class.bi-heart-fill]="saved"
               aria-hidden="true"
             ></i
-            >{{ saved ? 'Saved' : 'Save' }}
+            >{{ (saved ? 'product.saved' : 'product.save') | transloco }}
           </button>
         </div>
 
         <dl class="row g-0 border-top mb-0">
           @for (
             detail of [
-              { label: 'Shipping', value: item.shippingInformation },
-              { label: 'Returns', value: item.returnPolicy },
-              { label: 'Warranty', value: item.warrantyInformation },
-              { label: 'SKU', value: item.sku },
+              { label: 'product.shipping', value: item.shippingInformation | term: 'policy' },
+              { label: 'product.returns', value: item.returnPolicy | term: 'policy' },
+              { label: 'product.warranty', value: item.warrantyInformation | term: 'policy' },
+              { label: 'product.sku', value: item.sku },
             ];
             track detail.label
           ) {
-            <dt class="col-4 py-3 border-bottom fw-normal text-secondary">{{ detail.label }}</dt>
-            <dd class="col-8 py-3 border-bottom mb-0">{{ detail.value }}</dd>
+            <dt class="col-4 py-3 border-bottom fw-normal text-secondary">
+              {{ detail.label | transloco }}
+            </dt>
+            <dd class="col-8 py-3 border-bottom mb-0">
+              <bdi>{{ detail.value }}</bdi>
+            </dd>
           }
         </dl>
       </div>
@@ -133,15 +152,15 @@
 
     @if (item.reviews.length > 0) {
       <section class="mt-6" aria-labelledby="reviews-title">
-        <h2 id="reviews-title" class="mb-4">Reviews</h2>
+        <h2 id="reviews-title" class="mb-4">{{ 'product.reviews' | transloco }}</h2>
         <div class="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
           @for (review of item.reviews; track $index) {
-            <div class="col">
+            <div class="col" [appReveal]="$index">
               <div class="card card-body h-100">
                 <app-rating [value]="review.rating" />
-                <p class="my-3">{{ review.comment }}</p>
+                <p class="my-3" dir="auto">{{ review.comment }}</p>
                 <p class="small text-secondary mt-auto mb-0">
-                  {{ review.reviewerName }}, {{ review.date | date: 'mediumDate' }}
+                  <bdi>{{ review.reviewerName }}</bdi> · {{ review.date | day }}
                 </p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-<app-home-hero [products]="heroProducts()" />
+<app-home-hero [products]="heroProducts()" (opened)="openProduct($event)" />
 
 @let state = products.state();
 @switch (state.status) {
@@ -6,32 +6,47 @@
     <app-skeleton class="mt-6" variant="products" [count]="8" />
   }
   @case ('error') {
-    <app-error-state [message]="state.message" (retry)="products.reload()" />
+    <app-error-state [messageKey]="state.messageKey" (retry)="products.reload()" />
   }
   @case ('ready') {
+    <app-category-ribbon class="mt-4" [categories]="categories()" />
+
+    <dl class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4 text-center mt-4 mb-0">
+      @for (stat of stats(); track stat.label) {
+        <div class="col d-flex flex-column-reverse" [appReveal]="$index">
+          <dt class="fw-normal text-secondary">{{ stat.label | transloco }}</dt>
+          <dd class="display-5 text-primary mb-0">
+            <app-animated-number [value]="stat.value" [kind]="stat.kind" />
+          </dd>
+        </div>
+      }
+    </dl>
+
     <section class="mt-6" aria-labelledby="categories-title">
-      <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
-        <h2 id="categories-title" class="mb-0">Popular categories</h2>
-        <a class="fw-semibold flex-shrink-0" routerLink="/shop/categories">See all</a>
+      <div class="d-flex align-items-end justify-content-between gap-3 mb-4" appReveal>
+        <h2 id="categories-title" class="mb-0">{{ 'home.popular' | transloco }}</h2>
+        <a class="fw-semibold flex-shrink-0" routerLink="/shop/categories">{{
+          'common.seeAll' | transloco
+        }}</a>
       </div>
       <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
-        @for (category of categories(); track category.slug) {
-          <div class="col"><app-category-tile [category]="category" /></div>
+        @for (category of popularCategories(); track category.slug) {
+          <div class="col" [appReveal]="$index"><app-category-tile [category]="category" /></div>
         }
       </div>
     </section>
 
     <section class="mt-6" aria-labelledby="featured-title">
-      <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+      <div class="d-flex align-items-end justify-content-between gap-3 mb-4" appReveal>
         <div>
-          <h2 id="featured-title" class="mb-1">Featured products</h2>
-          <p class="text-secondary mb-0">The best-rated pick from eight categories</p>
+          <h2 id="featured-title" class="mb-1">{{ 'home.featured' | transloco }}</h2>
+          <p class="text-secondary mb-0">{{ 'home.featuredBody' | transloco }}</p>
         </div>
         <a
           class="fw-semibold flex-shrink-0"
           routerLink="/shop/products"
           [queryParams]="{ sort: 'rating-desc' }"
-          >See all</a
+          >{{ 'common.seeAll' | transloco }}</a
         >
       </div>
       <app-product-grid [products]="featured()" />
@@ -41,8 +56,10 @@
 
     @let suggested = suggestions();
     <section class="mt-6" aria-labelledby="suggested-title">
-      <h2 id="suggested-title" class="mb-1">{{ suggested.title }}</h2>
-      <p class="text-secondary mb-4">{{ suggested.summary }}</p>
+      <div appReveal>
+        <h2 id="suggested-title" class="mb-1">{{ suggested.title | transloco }}</h2>
+        <p class="text-secondary mb-4">{{ suggested.summary | transloco }}</p>
+      </div>
       <app-product-grid [products]="suggested.products" />
     </section>
   }

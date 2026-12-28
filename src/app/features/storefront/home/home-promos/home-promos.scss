@@ -4,14 +4,46 @@
   align-items: center;
   gap: 1rem;
   height: 100%;
+  overflow: hidden;
 }
 
 .deal {
-  background: var(--app-accent);
+  background: linear-gradient(120deg, #ffc65c, var(--app-accent));
+  color: #13201b;
 }
 
 img {
   width: 100%;
-  max-height: 14rem;
+  max-height: 17rem;
   object-fit: contain;
+  filter: drop-shadow(0 20px 16px rgb(0 0 0 / 0.2));
+  transition: scale 600ms var(--app-ease);
+}
+
+.promo:hover img {
+  scale: 1.08;
+}
+
+// The photos drift as the page scrolls, where the browser can tie motion to scrolling.
+@supports (animation-timeline: view()) {
+  img {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(18%) rotate(7deg);
+  }
+
+  to {
+    transform: translateY(-18%) rotate(-7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img {
+    animation: none !important;
+  }
 }

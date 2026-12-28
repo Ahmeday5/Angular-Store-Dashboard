@@ -1,58 +1,29 @@
-import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Customer } from '@domain/orders/order.model';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ToastService } from '@core/feedback/toast.service';
+import { MoneyPipe, NumberPipe } from '@core/i18n/format.pipes';
 import { CartStore } from '@domain/cart/cart.store';
+import { Customer } from '@domain/orders/order.model';
 import { OrdersStore } from '@domain/orders/orders.store';
+import { Reveal } from '@shared/motion/reveal';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { CartTotals } from '../components/cart-totals/cart-totals';
 
 interface Field {
+  /** Also the name of its label and error translations. */
   name: keyof Customer;
-  label: string;
   type: string;
   autocomplete: string;
-  error: string;
 }
 
 const FIELDS: readonly Field[] = [
-  {
-    name: 'name',
-    label: 'Full name',
-    type: 'text',
-    autocomplete: 'name',
-    error: 'Enter a name.',
-  },
-  {
-    name: 'email',
-    label: 'Email',
-    type: 'email',
-    autocomplete: 'email',
-    error: 'Enter an email like name@example.com.',
-  },
-  {
-    name: 'phone',
-    label: 'Phone',
-    type: 'tel',
-    autocomplete: 'tel',
-    error: 'Enter a phone number with 7 to 15 digits.',
-  },
-  {
-    name: 'address',
-    label: 'Street address',
-    type: 'text',
-    autocomplete: 'street-address',
-    error: 'Enter an address.',
-  },
-  {
-    name: 'city',
-    label: 'City',
-    type: 'text',
-    autocomplete: 'address-level2',
-    error: 'Enter a city.',
-  },
+  { name: 'name', type: 'text', autocomplete: 'name' },
+  { name: 'email', type: 'email', autocomplete: 'email' },
+  { name: 'phone', type: 'tel', autocomplete: 'tel' },
+  { name: 'address', type: 'text', autocomplete: 'street-address' },
+  { name: 'city', type: 'text', autocomplete: 'address-level2' },
 ];
 
 /** At least one character that is not a space. */
@@ -61,7 +32,16 @@ const PHONE = Validators.pattern(/^\s*\+?(?:[\s()-]*\d){7,15}\s*$/);
 
 @Component({
   selector: 'app-checkout',
-  imports: [CartTotals, CurrencyPipe, PageHeader, ReactiveFormsModule, RouterLink],
+  imports: [
+    CartTotals,
+    MoneyPipe,
+    NumberPipe,
+    PageHeader,
+    ReactiveFormsModule,
+    Reveal,
+    RouterLink,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
@@ -71,6 +51,7 @@ export class Checkout {
   private readonly orders = inject(OrdersStore);
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly fields = FIELDS;
@@ -113,9 +94,12 @@ export class Checkout {
       },
       this.cart.lines(),
     );
-    this.toasts.show('Order placed');
+    this.toasts.show(this.transloco.translate('checkout.placed'));
     try {
-      await this.router.navigate(['/shop/orders', order.id], { replaceUrl: true });
+      await this.router.navigate(['/shop/orders', order.id], {
+        replaceUrl: true,
+        state: { justPlaced: true },
+      });
     } finally {
       // Emptied last, so the summary does not drop to zero while the next page loads.
       this.cart.clear();

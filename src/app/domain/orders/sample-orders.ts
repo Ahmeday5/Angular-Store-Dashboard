@@ -1,221 +1,108 @@
-import { Order, OrderStatus } from './order.model';
 import { ProductSummary } from '@domain/catalog/product.model';
 import { orderContents } from './order-contents';
+import { Order, OrderStatus } from './order.model';
 
-interface Seed {
-  name: string;
-  city: string;
-  status: OrderStatus;
-  daysAgo: number;
-  /** Product ID and quantity. */
-  items: [number, number][];
+/** Enough history to compare the last 90 days with the 90 before them. */
+const DAYS = 180;
+const FIRST_NUMBER = 1001;
+/** Without a limit, one luxury watch would flatten every other day in the chart. */
+const MAX_PRICE = 250;
+const DAY_MS = 86_400_000;
+
+/** Made-up customers: the emails use a domain reserved for examples. */
+const CUSTOMERS = [
+  ['Mona Adel', 'Cairo'],
+  ['Lucas Meyer', 'Berlin'],
+  ['Priya Nair', 'Mumbai'],
+  ['Omar Haddad', 'Amman'],
+  ['Sofia Rossi', 'Milan'],
+  ['Daniel Brooks', 'Leeds'],
+  ['Yara Mansour', 'Alexandria'],
+  ['Chloe Martin', 'Lyon'],
+  ['Kenji Sato', 'Osaka'],
+  ['Hana Farouk', 'Giza'],
+  ['Mateo Garcia', 'Valencia'],
+  ['Ingrid Larsen', 'Bergen'],
+  ['Tariq Aziz', 'Dubai'],
+  ['Grace Okafor', 'Lagos'],
+  ['Noah Wilson', 'Toronto'],
+  ['Salma Idris', 'Casablanca'],
+  ['Peter Novak', 'Prague'],
+  ['Aisha Rahman', 'Doha'],
+  ['Emma Fischer', 'Vienna'],
+  ['Karim Saleh', 'Tanta'],
+  ['Julia Santos', 'Porto'],
+  ['Ben Carter', 'Bristol'],
+  ['Nadia Petrova', 'Sofia'],
+  ['Ali Kamal', 'Mansoura'],
+] as const;
+
+/**
+ * Orders so the admin area has something to show on a first visit. They are the same on every
+ * visit, except that their dates count back from `now`, so they never look out of date.
+ */
+export function buildSampleOrders(products: readonly ProductSummary[], now = new Date()): Order[] {
+  const choices = products.filter(({ price, stock }) => price <= MAX_PRICE && stock > 0);
+  if (choices.length === 0) return [];
+
+  const random = seededRandom(2026);
+  const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)];
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const orders: Order[] = [];
+
+  for (let daysAgo = DAYS - 1; daysAgo >= 0; daysAgo--) {
+    // Slow growth over the half year, with some busier and quieter days.
+    const growth = 1 - daysAgo / DAYS;
+    const count = 1 + Math.floor(random() * (2 + 3 * growth));
+    // In order, so that a later order always has a higher number.
+    const times = Array.from({ length: count }, random).sort((a, b) => a - b);
+
+    for (const time of times) {
+      const [name, city] = pick(CUSTOMERS);
+      const number = orders.length;
+      const items = new Map(
+        Array.from({ length: 1 + Math.floor(random() * 3) }, () => [
+          pick(choices),
+          1 + Math.floor(random() * 2),
+        ]),
+      );
+      orders.push({
+        id: `HLD-${FIRST_NUMBER + number}`,
+        placedAt: placedAt(midnight, daysAgo, time, now).toISOString(),
+        status: statusFor(daysAgo, random()),
+        customer: {
+          name,
+          city,
+          email: `${name.toLowerCase().replace(' ', '.')}@example.com`,
+          phone: `555-01${String(number % 100).padStart(2, '0')}`,
+          address: `${10 + (number % 90)} Example Street`,
+        },
+        ...orderContents([...items].map(([product, quantity]) => ({ product, quantity }))),
+      });
+    }
+  }
+  return orders;
 }
 
-/** Made-up customers, newest first, so the admin area has something to show on a first visit. */
-const SEEDS: readonly Seed[] = [
-  {
-    name: 'Mona Adel',
-    city: 'Cairo',
-    status: 'pending',
-    daysAgo: 1,
-    items: [
-      [100, 1],
-      [108, 2],
-    ],
-  },
-  { name: 'Lucas Meyer', city: 'Berlin', status: 'pending', daysAgo: 1, items: [[14, 2]] },
-  {
-    name: 'Priya Nair',
-    city: 'Mumbai',
-    status: 'pending',
-    daysAgo: 2,
-    items: [
-      [66, 1],
-      [68, 1],
-      [73, 1],
-    ],
-  },
-  { name: 'Omar Haddad', city: 'Amman', status: 'shipped', daysAgo: 3, items: [[133, 1]] },
-  {
-    name: 'Sofia Rossi',
-    city: 'Milan',
-    status: 'pending',
-    daysAgo: 3,
-    items: [
-      [173, 1],
-      [158, 1],
-    ],
-  },
-  {
-    name: 'Daniel Brooks',
-    city: 'Leeds',
-    status: 'shipped',
-    daysAgo: 4,
-    items: [
-      [152, 2],
-      [151, 6],
-    ],
-  },
-  {
-    name: 'Yara Mansour',
-    city: 'Alexandria',
-    status: 'shipped',
-    daysAgo: 5,
-    items: [
-      [47, 2],
-      [45, 1],
-    ],
-  },
-  { name: 'Chloe Martin', city: 'Lyon', status: 'cancelled', daysAgo: 6, items: [[7, 1]] },
-  { name: 'Kenji Sato', city: 'Osaka', status: 'delivered', daysAgo: 7, items: [[159, 1]] },
-  {
-    name: 'Hana Farouk',
-    city: 'Giza',
-    status: 'shipped',
-    daysAgo: 8,
-    items: [
-      [36, 2],
-      [27, 3],
-      [34, 1],
-    ],
-  },
-  { name: 'Mateo Garcia', city: 'Valencia', status: 'delivered', daysAgo: 9, items: [[88, 1]] },
-  {
-    name: 'Ingrid Larsen',
-    city: 'Bergen',
-    status: 'delivered',
-    daysAgo: 11,
-    items: [
-      [13, 2],
-      [46, 3],
-    ],
-  },
-  {
-    name: 'Tariq Aziz',
-    city: 'Dubai',
-    status: 'delivered',
-    daysAgo: 12,
-    items: [
-      [78, 1],
-      [104, 1],
-    ],
-  },
-  {
-    name: 'Grace Okafor',
-    city: 'Lagos',
-    status: 'delivered',
-    daysAgo: 14,
-    items: [
-      [177, 1],
-      [182, 1],
-    ],
-  },
-  { name: 'Noah Wilson', city: 'Toronto', status: 'cancelled', daysAgo: 15, items: [[101, 1]] },
-  {
-    name: 'Salma Idris',
-    city: 'Casablanca',
-    status: 'delivered',
-    daysAgo: 17,
-    items: [
-      [3, 2],
-      [4, 1],
-      [1, 1],
-    ],
-  },
-  {
-    name: 'Peter Novak',
-    city: 'Prague',
-    status: 'delivered',
-    daysAgo: 19,
-    items: [
-      [52, 1],
-      [53, 1],
-      [64, 2],
-    ],
-  },
-  { name: 'Aisha Rahman', city: 'Doha', status: 'delivered', daysAgo: 21, items: [[194, 1]] },
-  {
-    name: 'Emma Fischer',
-    city: 'Vienna',
-    status: 'delivered',
-    daysAgo: 22,
-    items: [
-      [189, 1],
-      [166, 1],
-    ],
-  },
-  {
-    name: 'Karim Saleh',
-    city: 'Tanta',
-    status: 'delivered',
-    daysAgo: 24,
-    items: [
-      [147, 2],
-      [140, 1],
-    ],
-  },
-  { name: 'Julia Santos', city: 'Porto', status: 'cancelled', daysAgo: 26, items: [[12, 1]] },
-  {
-    name: 'Ben Carter',
-    city: 'Bristol',
-    status: 'delivered',
-    daysAgo: 27,
-    items: [
-      [107, 1],
-      [109, 1],
-    ],
-  },
-  {
-    name: 'Nadia Petrova',
-    city: 'Sofia',
-    status: 'delivered',
-    daysAgo: 28,
-    items: [
-      [172, 1],
-      [184, 2],
-    ],
-  },
-  {
-    name: 'Ali Kamal',
-    city: 'Mansoura',
-    status: 'delivered',
-    daysAgo: 30,
-    items: [
-      [125, 1],
-      [105, 1],
-    ],
-  },
-];
+/** Between 8:00 and 22:00, or already past when it is today. */
+function placedAt(midnight: number, daysAgo: number, point: number, now: Date): Date {
+  if (daysAgo === 0) return new Date(midnight + (now.getTime() - midnight) * point);
+  return new Date(midnight - daysAgo * DAY_MS + (8 + 14 * point) * 3_600_000);
+}
 
-const FIRST_NUMBER = 1001;
+function statusFor(daysAgo: number, chance: number): OrderStatus {
+  if (daysAgo <= 1) return 'pending';
+  if (chance < 0.07) return 'cancelled';
+  return daysAgo <= 5 ? 'shipped' : 'delivered';
+}
 
-/** Dates count back from today, so the samples never look out of date. */
-export function buildSampleOrders(products: readonly ProductSummary[]): Order[] {
-  const byId = new Map(products.map((product) => [product.id, product]));
-
-  return SEEDS.map(({ name, city, status, daysAgo, items }, index) => {
-    const number = FIRST_NUMBER + SEEDS.length - 1 - index;
-    const placedAt = new Date();
-    placedAt.setDate(placedAt.getDate() - daysAgo);
-    placedAt.setHours(20 - (index % 12), (index * 17) % 60, 0, 0);
-
-    return {
-      id: `HLD-${number}`,
-      placedAt: placedAt.toISOString(),
-      status,
-      customer: {
-        name,
-        city,
-        email: `${name.toLowerCase().replace(' ', '.')}@example.com`,
-        phone: `555-01${String(index).padStart(2, '0')}`,
-        address: `${10 + index * 3} Example Street`,
-      },
-      ...orderContents(
-        items.flatMap(([id, quantity]) => {
-          const product = byId.get(id);
-          return product ? [{ product, quantity }] : [];
-        }),
-      ),
-    };
-  });
+/** Mulberry32: small, and gives the same numbers for the same seed. */
+function seededRandom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
 }

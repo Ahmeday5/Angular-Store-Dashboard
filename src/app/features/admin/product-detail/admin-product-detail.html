@@ -4,7 +4,7 @@
   routerLink="/admin/products"
   queryParamsHandling="preserve"
 >
-  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to products
+  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'admin.products.back' | transloco }}
 </a>
 
 @let state = product.state();
@@ -17,11 +17,11 @@
       @if (state.notFound) {
         <app-empty-state
           icon="bi-box-seam"
-          title="Product not found"
-          message="No product in the catalogue has this ID."
+          [title]="'product.notFound' | transloco"
+          [message]="'admin.product.notFoundBody' | transloco"
         />
       } @else {
-        <app-error-state [message]="state.message" (retry)="product.reload()" />
+        <app-error-state [messageKey]="state.messageKey" (retry)="product.reload()" />
       }
     </div>
   }
@@ -29,7 +29,8 @@
     @let item = state.data;
     <app-page-header [heading]="item.title" [summary]="item.sku">
       <a class="btn btn-outline-secondary" [routerLink]="['/shop/product', item.id]">
-        <i class="bi bi-shop me-2" aria-hidden="true"></i>View in storefront
+        <i class="bi bi-shop me-2" aria-hidden="true"></i
+        >{{ 'admin.product.viewInStore' | transloco }}
       </a>
     </app-page-header>
 
@@ -42,53 +43,73 @@
 
       <div class="col-lg-7 col-xxl-8 vstack gap-3">
         <section class="card card-body flex-grow-0 p-4" aria-labelledby="summary-title">
-          <h2 id="summary-title" class="visually-hidden">Price and stock</h2>
+          <h2 id="summary-title" class="visually-hidden">
+            {{ 'admin.product.priceAndStock' | transloco }}
+          </h2>
           <dl class="row row-cols-2 row-cols-xxl-4 g-4 mb-0">
             <div class="col">
-              <dt class="small fw-normal text-secondary mb-1">Price</dt>
+              <dt class="small fw-normal text-secondary mb-1">
+                {{ 'admin.products.price' | transloco }}
+              </dt>
               <dd class="fs-5 mb-0">
                 <app-price [amount]="item.price" [discountPercentage]="item.discountPercentage" />
               </dd>
             </div>
             <div class="col">
-              <dt class="small fw-normal text-secondary mb-1">Discount</dt>
-              <dd class="fs-5 fw-semibold tabular mb-0">{{ item.discountPercentage }}%</dd>
+              <dt class="small fw-normal text-secondary mb-1">
+                {{ 'admin.product.discount' | transloco }}
+              </dt>
+              <dd class="fs-5 fw-semibold tabular mb-0">
+                {{ item.discountPercentage | percentage }}
+              </dd>
             </div>
             <div class="col">
-              <dt class="small fw-normal text-secondary mb-1">Stock</dt>
+              <dt class="small fw-normal text-secondary mb-1">
+                {{ 'admin.products.stock' | transloco }}
+              </dt>
               <dd class="d-flex flex-wrap align-items-center gap-2 mb-0">
-                <span class="fs-5 fw-semibold tabular">{{ item.stock | number }}</span>
+                <span class="fs-5 fw-semibold tabular">{{ item.stock | num }}</span>
                 <app-stock-badge [stock]="item.stock" />
               </dd>
             </div>
             <div class="col">
-              <dt class="small fw-normal text-secondary mb-1">Rating</dt>
+              <dt class="small fw-normal text-secondary mb-1">
+                {{ 'admin.products.rating' | transloco }}
+              </dt>
               <dd class="mb-0"><app-rating [value]="item.rating" /></dd>
             </div>
           </dl>
         </section>
 
         <section class="card card-body p-4" aria-labelledby="details-title">
-          <h2 id="details-title" class="h5">Details</h2>
-          <p class="mb-4">{{ item.description }}</p>
+          <h2 id="details-title" class="h5">{{ 'admin.product.details' | transloco }}</h2>
+          <p class="mb-4" dir="auto">{{ item.description }}</p>
           <dl class="row row-cols-1 row-cols-md-2 g-3 mb-0">
             <div class="col">
-              <dt class="small fw-normal text-secondary">Category</dt>
+              <dt class="small fw-normal text-secondary">
+                {{ 'admin.products.category' | transloco }}
+              </dt>
               <dd class="mb-0">
                 <a routerLink="/admin/products" [queryParams]="{ category: item.category }">{{
-                  item.category | categoryName
+                  item.category | term: 'category'
                 }}</a>
               </dd>
             </div>
             @for (
               field of [
-                { label: 'Brand', value: item.brand ?? 'Not listed' },
-                { label: 'Product ID', value: item.id },
-                { label: 'Availability', value: item.availabilityStatus },
-                { label: 'Minimum order', value: item.minimumOrderQuantity },
-                { label: 'Weight', value: item.weight },
                 {
-                  label: 'Width × height × depth',
+                  label: 'admin.product.brand',
+                  value: item.brand ?? ('admin.product.notListed' | transloco),
+                },
+                { label: 'admin.product.id', value: item.id },
+                {
+                  label: 'admin.product.availability',
+                  value: item.availabilityStatus | term: 'policy',
+                },
+                { label: 'admin.product.minimumOrder', value: item.minimumOrderQuantity },
+                { label: 'admin.product.weight', value: item.weight },
+                {
+                  label: 'admin.product.dimensions',
                   value:
                     item.dimensions.width +
                     ' × ' +
@@ -96,21 +117,29 @@
                     ' × ' +
                     item.dimensions.depth,
                 },
-                { label: 'Shipping', value: item.shippingInformation },
-                { label: 'Warranty', value: item.warrantyInformation },
-                { label: 'Returns', value: item.returnPolicy },
-                { label: 'Created', value: item.meta.createdAt | date: 'medium' },
-                { label: 'Last updated', value: item.meta.updatedAt | date: 'medium' },
+                {
+                  label: 'admin.product.shipping',
+                  value: item.shippingInformation | term: 'policy',
+                },
+                {
+                  label: 'admin.product.warranty',
+                  value: item.warrantyInformation | term: 'policy',
+                },
+                { label: 'admin.product.returns', value: item.returnPolicy | term: 'policy' },
+                { label: 'admin.product.created', value: item.meta.createdAt | day: 'dateTime' },
+                { label: 'admin.product.updated', value: item.meta.updatedAt | day: 'dateTime' },
               ];
               track field.label
             ) {
               <div class="col">
-                <dt class="small fw-normal text-secondary">{{ field.label }}</dt>
-                <dd class="tabular mb-0">{{ field.value }}</dd>
+                <dt class="small fw-normal text-secondary">{{ field.label | transloco }}</dt>
+                <dd class="tabular mb-0">
+                  <bdi>{{ field.value }}</bdi>
+                </dd>
               </div>
             }
             <div class="col">
-              <dt class="small fw-normal text-secondary">Tags</dt>
+              <dt class="small fw-normal text-secondary">{{ 'admin.product.tags' | transloco }}</dt>
               <dd class="d-flex flex-wrap gap-1 mt-1 mb-0">
                 @for (tag of item.tags; track tag) {
                   <span class="badge border bg-body-tertiary text-body">{{ tag }}</span>
@@ -118,13 +147,15 @@
               </dd>
             </div>
             <div class="col">
-              <dt class="small fw-normal text-secondary">Barcode and QR code</dt>
+              <dt class="small fw-normal text-secondary">
+                {{ 'admin.product.barcode' | transloco }}
+              </dt>
               <dd class="d-flex align-items-center gap-3 mt-1 mb-0">
                 <span class="tabular">{{ item.meta.barcode }}</span>
                 <img
                   class="bg-white rounded p-1"
                   [src]="item.meta.qrCode"
-                  alt="Product QR code"
+                  [alt]="'admin.product.qrCode' | transloco"
                   width="72"
                   height="72"
                   loading="lazy"
@@ -137,16 +168,23 @@
     </div>
 
     <section class="card overflow-hidden mt-3" aria-labelledby="reviews-title">
-      <h2 id="reviews-title" class="h5 p-4 pb-3 mb-0">Reviews ({{ item.reviews.length }})</h2>
+      <h2 id="reviews-title" class="h5 p-4 pb-3 mb-0">
+        {{ 'admin.product.reviews' | transloco: { count: item.reviews.length | num } }}
+      </h2>
       @if (item.reviews.length > 0) {
-        <div class="table-responsive border-top" tabindex="0" role="region" aria-label="Reviews">
+        <div
+          class="table-responsive border-top"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'product.reviews' | transloco"
+        >
           <table class="table align-middle mb-0">
             <thead>
               <tr>
-                <th scope="col" class="ps-4">Reviewer</th>
-                <th scope="col">Rating</th>
-                <th scope="col">Comment</th>
-                <th scope="col" class="pe-4">Date</th>
+                <th scope="col" class="ps-4">{{ 'admin.product.reviewer' | transloco }}</th>
+                <th scope="col">{{ 'admin.products.rating' | transloco }}</th>
+                <th scope="col">{{ 'admin.product.comment' | transloco }}</th>
+                <th scope="col" class="pe-4">{{ 'admin.product.date' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -157,15 +195,15 @@
                     <div class="small text-secondary">{{ review.reviewerEmail }}</div>
                   </td>
                   <td class="text-nowrap"><app-rating [value]="review.rating" /></td>
-                  <td>{{ review.comment }}</td>
-                  <td class="text-nowrap pe-4">{{ review.date | date: 'mediumDate' }}</td>
+                  <td dir="auto">{{ review.comment }}</td>
+                  <td class="text-nowrap pe-4">{{ review.date | day }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <p class="text-secondary px-4 pb-4 mb-0">No reviews yet.</p>
+        <p class="text-secondary px-4 pb-4 mb-0">{{ 'admin.product.noReviews' | transloco }}</p>
       }
     </section>
   }

@@ -4,7 +4,7 @@
   routerLink="/admin/orders"
   queryParamsHandling="preserve"
 >
-  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to orders
+  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'admin.orders.back' | transloco }}
 </a>
 
 @let state = store.state();
@@ -14,24 +14,24 @@
   }
   @case ('error') {
     <div class="card">
-      <app-error-state [message]="state.message" (retry)="store.reload()" />
+      <app-error-state [messageKey]="state.messageKey" (retry)="store.reload()" />
     </div>
   }
   @case ('ready') {
     @if (order(); as order) {
       <app-page-header
         [heading]="order.id"
-        [summary]="'Placed ' + (order.placedAt | date: 'medium')"
+        [summary]="'orders.placedAt' | transloco: { date: order.placedAt | day: 'dateTime' }"
       >
         <div class="d-flex flex-wrap gap-2">
           @if (order.status === 'pending') {
             <button type="button" class="btn btn-outline-danger" (click)="cancel(order)">
-              Cancel order
+              {{ 'admin.orders.cancel' | transloco }}
             </button>
           }
           @if (nextStep(); as step) {
             <button type="button" class="btn btn-primary" (click)="setStatus(order, step.status)">
-              {{ step.label }}
+              {{ step.label | transloco }}
             </button>
           }
         </div>
@@ -40,25 +40,23 @@
       <div class="row g-3">
         <div class="col-lg-8">
           <section class="card card-body p-4" aria-labelledby="items-title">
-            <h2 id="items-title" class="h5">Items</h2>
+            <h2 id="items-title" class="h5">{{ 'orders.items' | transloco }}</h2>
             <app-order-items [order]="order" productPath="/admin/products" />
           </section>
         </div>
         <div class="col-lg-4 vstack gap-3">
           <section class="card card-body flex-grow-0 p-4" aria-labelledby="status-title">
-            <h2 id="status-title" class="h5 mb-3">Status</h2>
+            <h2 id="status-title" class="h5 mb-3">{{ 'admin.orders.status' | transloco }}</h2>
             <p class="fs-5 mb-3"><app-order-status-badge [status]="order.status" /></p>
             <p class="small text-secondary mb-0">
               {{
-                order.sample
-                  ? 'Sample order with a made-up customer.'
-                  : 'Placed in this browser. The storefront shows the same status.'
+                (order.sample ? 'admin.orders.sampleBody' : 'admin.orders.notSample') | transloco
               }}
-              Changes are saved in localStorage, not in a database.
+              {{ 'admin.orders.saved' | transloco }}
             </p>
           </section>
           <section class="card card-body flex-grow-0 p-4" aria-labelledby="customer-title">
-            <h2 id="customer-title" class="h5 mb-3">Customer</h2>
+            <h2 id="customer-title" class="h5 mb-3">{{ 'admin.orders.customer' | transloco }}</h2>
             <app-customer-details [customer]="order.customer" />
           </section>
         </div>
@@ -67,8 +65,8 @@
       <div class="card">
         <app-empty-state
           icon="bi-receipt"
-          title="Order not found"
-          message="Demo orders are saved only in the browser they were placed in."
+          [title]="'orders.notFound' | transloco"
+          [message]="'orders.notFoundBody' | transloco"
         />
       </div>
     }
