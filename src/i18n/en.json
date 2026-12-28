@@ -77,7 +77,10 @@
     "next": "Next page",
     "page": "Page {{ page }}",
     "previous": "Previous page",
-    "showing": "Showing {{ from }} to {{ to }} of {{ total }}"
+    "showing": "Showing {{ from }} to {{ to }} of {{ total }}",
+    "goTo": "Page",
+    "of": "of {{ total }}",
+    "perPage": "Per page"
   },
   "seo": {
     "categories": "Browse the Halden demo store by category.",
@@ -286,14 +289,23 @@
     "demoAccount": "Demo account:",
     "demoButton": "Sign in as demo admin",
     "intro": "This is a portfolio demo with sample data and no database. Use the demo account to look around.",
-    "manual": "Or type the details",
+    "manual": "or type the details",
     "missing": "Enter a username and password.",
     "password": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "title": "Admin sign in",
     "username": "Username",
-    "wrong": "Wrong username or password."
+    "wrong": "Wrong username or password.",
+    "demoNote": "One click, nothing to type",
+    "showPassword": "Show password",
+    "capsLock": "Caps Lock is on",
+    "showcase": {
+      "title": "Your whole store, in one place",
+      "body": "Follow sales, ship orders and spot low stock without leaving the page.",
+      "newOrder": "New order",
+      "note": "Preview with sample data"
+    }
   },
   "notFound": {
     "body": "The link may be out of date, or the address may have a typo.",
@@ -315,7 +327,7 @@
     "backToStore": "Back to storefront",
     "collapse": "Collapse sidebar",
     "dataSource": "Data source documentation",
-    "demoAccount": "Demo account, sample data only",
+    "demoAccount": "Demo account",
     "expand": "Expand sidebar",
     "profile": "Profile menu",
     "sections": "Admin sections",
@@ -326,7 +338,11 @@
       "orders": "Orders",
       "overview": "Overview",
       "productDetails": "Product details",
-      "products": "Products"
+      "products": "Products",
+      "sales": "Sales",
+      "catalogue": "Catalogue",
+      "lowStock": "Low stock",
+      "shortcuts": "{{ page }} shortcuts"
     },
     "search": {
       "empty": "Nothing matches “{{ term }}”",
@@ -464,7 +480,8 @@
       "healthy": "In stock",
       "low": "Low",
       "out": "Out of stock"
-    }
+    },
+    "salesToday": "Sales today"
   },
   "terms": {
     "category": {

@@ -13,14 +13,26 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ApiError } from '@core/http/api-error';
 import { AuthStore, Credentials } from '@domain/auth/auth.store';
 import { Brand } from '@shared/ui/brand/brand';
+import { LanguageToggle } from '@shared/ui/language-toggle/language-toggle';
 import { PreferencesMenu } from '@shared/ui/preferences-menu/preferences-menu';
+import { ThemeToggle } from '@shared/ui/theme-toggle/theme-toggle';
+import { LoginShowcase } from './login-showcase/login-showcase';
 
 /** Public DummyJSON test account, shown on the page so visitors can look around. */
 const DEMO_ADMIN: Credentials = { username: 'emilys', password: 'emilyspass' };
 
 @Component({
   selector: 'app-login',
-  imports: [Brand, PreferencesMenu, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  imports: [
+    Brand,
+    LanguageToggle,
+    LoginShowcase,
+    PreferencesMenu,
+    ReactiveFormsModule,
+    RouterLink,
+    ThemeToggle,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.scss',
@@ -39,10 +51,29 @@ export class Login {
     password: ['', Validators.required],
   });
   protected readonly signingIn = signal(false);
+  /** Signed in, while the admin area loads. */
+  protected readonly done = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly passwordVisible = signal(false);
+  protected readonly capsLock = signal(false);
   /** Translation key. */
   protected readonly error = signal<string | null>(null);
 
+  protected isMissing(field: keyof Credentials): boolean {
+    return this.submitted() && this.form.controls[field].invalid;
+  }
+
+  protected checkCapsLock(event: KeyboardEvent): void {
+    this.capsLock.set(event.getModifierState?.('CapsLock') ?? false);
+  }
+
+  protected signInAsDemo(): void {
+    this.form.setValue(DEMO_ADMIN);
+    this.signIn(DEMO_ADMIN);
+  }
+
   protected submit(): void {
+    this.submitted.set(true);
     if (this.form.invalid) {
       this.error.set('login.missing');
       return;
@@ -50,7 +81,7 @@ export class Login {
     this.signIn(this.form.getRawValue());
   }
 
-  protected signIn(credentials: Credentials): void {
+  private signIn(credentials: Credentials): void {
     if (this.signingIn()) return;
     this.signingIn.set(true);
     this.error.set(null);
@@ -58,7 +89,10 @@ export class Login {
       .login(credentials)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => void this.router.navigateByUrl(this.destination(), { replaceUrl: true }),
+        next: () => {
+          this.done.set(true);
+          void this.router.navigateByUrl(this.destination(), { replaceUrl: true });
+        },
         error: (error: unknown) => {
           this.signingIn.set(false);
           this.error.set(messageKeyFor(error));

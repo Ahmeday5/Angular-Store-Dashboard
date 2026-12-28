@@ -85,12 +85,6 @@
   color: var(--app-brand-ink) !important;
 }
 
-.pagination {
-  --bs-pagination-active-bg: var(--app-brand);
-  --bs-pagination-hover-color: var(--app-brand-ink);
-  --bs-pagination-focus-color: var(--app-brand-ink);
-}
-
 .card-interactive {
   transition:
     box-shadow 350ms var(--app-ease),

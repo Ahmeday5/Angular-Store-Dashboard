@@ -33,6 +33,10 @@ p {
   text-wrap: pretty;
 }
 
+code {
+  color: var(--app-brand-ink);
+}
+
 a {
   color: var(--app-brand-ink);
 

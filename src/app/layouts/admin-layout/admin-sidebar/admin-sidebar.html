@@ -1,0 +1,90 @@
+<app-brand
+  link="/admin/dashboard"
+  class="brand"
+  [suffix]="'common.admin' | transloco"
+  [compact]="compact()"
+  (click)="navigated.emit()"
+/>
+
+<nav class="sections" [attr.aria-label]="'admin.sections' | transloco">
+  @for (section of sections; track section.label) {
+    <div class="section" role="group" [attr.aria-label]="section.label | transloco">
+      <p class="section-title" aria-hidden="true">
+        <span class="fading">{{ section.label | transloco }}</span>
+      </p>
+      @for (item of section.links; track item.path) {
+        @let open = openPath() === item.path && !compact();
+        <div class="entry">
+          <a
+            class="side-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="openPath.set(item.path); navigated.emit()"
+          >
+            <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+            <span class="fading">{{ item.label | transloco }}</span>
+          </a>
+          @if (item.badge; as badge) {
+            <!-- Tracking the number re-creates the badge, which replays its animation. -->
+            @for (count of [counts().get(badge) ?? 0]; track count) {
+              @if (count > 0) {
+                <span class="badge rounded-pill text-bg-warning tabular"
+                  >{{ count | num
+                  }}<span class="visually-hidden">
+                    {{ 'orders.status.' + badge | transloco }}</span
+                  ></span
+                >
+              }
+            }
+          }
+          @if (item.shortcuts) {
+            <button
+              type="button"
+              class="unfold fading"
+              [attr.aria-expanded]="open"
+              [attr.aria-label]="
+                'admin.nav.shortcuts' | transloco: { page: item.label | transloco }
+              "
+              (click)="toggleShortcuts(item.path)"
+            >
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+        @if (item.shortcuts; as shortcuts) {
+          <div class="shortcuts" [class.open]="open" [inert]="!open">
+            <ul>
+              @for (shortcut of shortcuts; track shortcut.label) {
+                <li [style.--order]="$index">
+                  <a
+                    class="shortcut"
+                    [routerLink]="item.path"
+                    [queryParams]="shortcut.queryParams"
+                    routerLinkActive="active"
+                    (click)="navigated.emit()"
+                  >
+                    {{ shortcut.label | transloco }}
+                    @if (shortcut.count; as key) {
+                      <span class="tabular ms-auto">{{ counts().get(key) ?? 0 | num }}</span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </div>
+  }
+</nav>
+
+<app-sales-today class="today" [inert]="compact()" />
+
+<div class="foot">
+  <a class="side-link" routerLink="/shop">
+    <i class="bi bi-shop" aria-hidden="true"></i>
+    <span class="fading">{{ 'admin.backToStore' | transloco }}</span>
+  </a>
+  <app-admin-profile />
+</div>

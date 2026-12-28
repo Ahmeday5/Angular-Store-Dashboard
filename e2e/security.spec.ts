@@ -109,12 +109,15 @@ test('refuses wrong passwords and accounts that are not admins', async ({ page }
   const submit = page.getByRole('button', { name: 'Sign in', exact: true });
   await submit.click();
   await expect(page.getByText('Enter a username and password.')).toBeVisible();
+  await expect(page.getByLabel('Username')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Username').fill("' OR 1=1 --");
-  await page.getByLabel('Password').fill('x');
+  await page.getByLabel('Password', { exact: true }).fill('x');
   await submit.click();
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
   await expect(page.getByText('Wrong username or password.')).toBeVisible();
   await page.getByLabel('Username').fill(SHOPPER.username);
-  await page.getByLabel('Password').fill(SHOPPER.password);
+  await page.getByLabel('Password', { exact: true }).fill(SHOPPER.password);
   await submit.click();
   await expect(page.getByText('does not have access')).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);

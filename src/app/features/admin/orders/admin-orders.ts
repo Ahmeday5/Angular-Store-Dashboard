@@ -8,10 +8,11 @@ import { OrderStatusBadge } from '@shared/orders/order-status-badge/order-status
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/error-state/error-state';
 import { PageHeader } from '@shared/ui/page-header/page-header';
+import { parsePage, parsePageSize } from '@shared/ui/pagination/page-params';
 import { Pagination } from '@shared/ui/pagination/pagination';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZES = [10, 25, 50];
 
 /** Search, status and page live in the URL, as they do for products. */
 @Component({
@@ -40,8 +41,10 @@ export class AdminOrders {
   readonly q = input<string>();
   readonly status = input<string>();
   readonly page = input<string>();
+  readonly size = input<string>();
 
-  protected readonly pageSize = PAGE_SIZE;
+  protected readonly pageSizes = PAGE_SIZES;
+  protected readonly pageSize = computed(() => parsePageSize(this.size(), PAGE_SIZES));
   protected readonly statuses = ORDER_STATUSES;
 
   protected readonly activeStatus = computed(() => {
@@ -65,12 +68,13 @@ export class AdminOrders {
   protected readonly total = computed(() => this.matches().length);
   /** Kept in range, since a status change can shorten a filtered list. */
   protected readonly currentPage = computed(() => {
-    const last = Math.max(1, Math.ceil(this.total() / PAGE_SIZE));
-    return Math.min(Math.max(1, Math.floor(Number(this.page())) || 1), last);
+    const last = Math.max(1, Math.ceil(this.total() / this.pageSize()));
+    return Math.min(parsePage(this.page()), last);
   });
-  protected readonly rows = computed(() =>
-    this.matches().slice((this.currentPage() - 1) * PAGE_SIZE, this.currentPage() * PAGE_SIZE),
-  );
+  protected readonly rows = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.matches().slice(start, start + this.pageSize());
+  });
 
   /** Any change other than paging goes back to the first page. */
   protected updateFilters(changes: Params, replaceUrl = false): void {
@@ -80,10 +84,6 @@ export class AdminOrders {
       queryParamsHandling: 'merge',
       replaceUrl,
     });
-  }
-
-  protected goToPage(page: number): void {
-    this.updateFilters({ page: page > 1 ? page : null });
   }
 
   protected clearFilters(): void {

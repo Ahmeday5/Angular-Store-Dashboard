@@ -1,0 +1,59 @@
+<div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="copy">
+  <h2 class="display-5 mb-3">{{ 'login.showcase.title' | transloco }}</h2>
+  <p class="mb-0">{{ 'login.showcase.body' | transloco }}</p>
+</div>
+
+<div class="stage" aria-hidden="true">
+  <div class="layer" style="--depth: 10px; --order: 0">
+    <div class="glass board">
+      <div class="figures">
+        <div>
+          <p class="label">{{ 'admin.overview.revenue' | transloco }}</p>
+          <p class="figure"><app-animated-number kind="money" [value]="12480" /></p>
+        </div>
+        <div>
+          <p class="label">{{ 'admin.overview.orders' | transloco }}</p>
+          <p class="figure"><app-animated-number [value]="96" /></p>
+        </div>
+      </div>
+      <svg class="chart" viewBox="0 0 400 130" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="showcase-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          class="area"
+          d="M0 104C28 98 42 70 70 74s40 30 66 20 38-52 66-46 36 34 62 24 36-50 66-46 44-8 70-18V130H0Z"
+        />
+        <path
+          class="line"
+          d="M0 104C28 98 42 70 70 74s40 30 66 20 38-52 66-46 36 34 62 24 36-50 66-46 44-8 70-18"
+        />
+      </svg>
+    </div>
+  </div>
+
+  <div class="layer notice" style="--depth: 34px; --order: 2">
+    <div class="paper">
+      <span class="tick"><i class="bi bi-bag-check"></i></span>
+      <span>
+        <span class="d-block fw-semibold">{{ 'login.showcase.newOrder' | transloco }}</span>
+        <span class="small tabular">{{ 129.99 | money }}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="layer week" style="--depth: 24px; --order: 3">
+    <div class="paper bars">
+      @for (height of bars; track $index) {
+        <span [style.height.%]="height" [style.--order]="$index"></span>
+      }
+    </div>
+  </div>
+</div>
+
+<p class="note small mb-0">{{ 'login.showcase.note' | transloco }}</p>

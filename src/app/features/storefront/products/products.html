@@ -59,7 +59,7 @@
 @let state = results.state();
 @switch (state.status) {
   @case ('loading') {
-    <app-skeleton variant="products" [count]="pageSize" />
+    <app-skeleton variant="products" [count]="pageSize()" />
   }
   @case ('error') {
     <app-error-state [messageKey]="state.messageKey" (retry)="results.reload()" />
@@ -87,9 +87,9 @@
       />
       <app-pagination
         [page]="filters.page"
-        [pageSize]="pageSize"
+        [pageSize]="pageSize()"
+        [pageSizes]="pageSizes"
         [total]="state.data.total"
-        (pageChange)="goToPage($event)"
       />
     } @else {
       <app-empty-state

@@ -54,7 +54,7 @@ const COLUMNS: readonly Column[] = [
   styleUrl: './admin-products.scss',
 })
 export class AdminProducts extends ProductListPage {
-  protected override readonly pageSize = 10;
+  protected override readonly pageSizes = [10, 25, 50];
 
   protected readonly columns = computed(() => {
     const active = this.activeSort();

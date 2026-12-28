@@ -29,38 +29,4 @@
   <app-preferences-menu />
 
   <app-admin-notifications />
-
-  <button
-    type="button"
-    class="btn btn-icon"
-    popovertarget="admin-profile"
-    [attr.aria-label]="'admin.profile' | transloco"
-  >
-    <span class="avatar rounded-circle text-bg-primary small fw-semibold" aria-hidden="true">{{
-      initials()
-    }}</span>
-  </button>
-  <div #profile id="admin-profile" popover class="topbar-menu dropdown-menu shadow-lg">
-    <div class="px-3 py-2">
-      <p class="fw-semibold mb-0">{{ auth.userName() }}</p>
-      <p class="small text-secondary mb-0">{{ 'admin.demoAccount' | transloco }}</p>
-    </div>
-    <hr class="dropdown-divider" />
-    <a class="dropdown-item py-2" routerLink="/shop" (click)="profile.hidePopover()">
-      <i class="bi bi-shop me-2" aria-hidden="true"></i>{{ 'admin.backToStore' | transloco }}
-    </a>
-    <a
-      class="dropdown-item py-2"
-      href="https://dummyjson.com/docs/products"
-      target="_blank"
-      rel="noopener"
-    >
-      <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i
-      >{{ 'admin.dataSource' | transloco }}
-    </a>
-    <hr class="dropdown-divider" />
-    <button type="button" class="dropdown-item py-2" (click)="signOut()">
-      <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ 'admin.signOut' | transloco }}
-    </button>
-  </div>
 </div>

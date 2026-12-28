@@ -6,10 +6,9 @@ import {
   Injector,
   signal,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Brand } from '@shared/ui/brand/brand';
-import { ADMIN_LINKS } from './admin-links';
+import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 import { AdminTopbar } from './admin-topbar/admin-topbar';
 import { NewOrderAlerts } from './new-order-alerts';
 import { SidebarStore } from './sidebar.store';
@@ -19,7 +18,7 @@ const LARGE_SCREEN = 992;
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [AdminTopbar, Brand, RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe],
+  imports: [AdminSidebar, AdminTopbar, RouterOutlet, TranslocoPipe],
   providers: [NewOrderAlerts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-layout.html',
@@ -37,8 +36,6 @@ export class AdminLayout {
   /** Small screens only: from `lg` up the sidebar is always on screen. */
   protected readonly drawerOpen = signal(false);
   private drawerOpener: HTMLElement | null = null;
-
-  protected readonly links = ADMIN_LINKS;
 
   constructor() {
     inject(NewOrderAlerts);

@@ -1,0 +1,223 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.summary {
+  display: grid;
+  gap: 0.5rem;
+  justify-self: start;
+}
+
+.progress-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bs-secondary-bg);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--app-brand-ink);
+  transform: scaleX(var(--shown));
+  transform-origin: left;
+  transition: transform 600ms var(--app-ease);
+
+  :host-context([dir='rtl']) & {
+    transform-origin: right;
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.step,
+.number {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-body-color);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--app-duration) var(--app-ease),
+    border-color var(--app-duration) var(--app-ease),
+    color var(--app-duration) var(--app-ease);
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+    color: var(--app-brand-ink);
+  }
+}
+
+.pager {
+  --cell: 2.75rem;
+}
+
+.step {
+  border: 1px solid var(--bs-border-color);
+
+  .bi {
+    transition: translate 300ms var(--app-ease-spring);
+  }
+
+  &:hover {
+    border-color: var(--app-brand-ink);
+  }
+
+  &:first-child:hover .bi {
+    translate: -3px;
+  }
+
+  &:last-child:hover .bi {
+    translate: 3px;
+  }
+
+  :host-context([dir='rtl']) &:first-child:hover .bi {
+    translate: 3px;
+  }
+
+  :host-context([dir='rtl']) &:last-child:hover .bi {
+    translate: -3px;
+  }
+
+  &[aria-disabled='true'] {
+    background: none;
+    border-color: var(--bs-border-color);
+    color: var(--bs-secondary-color);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+.numbers {
+  --direction: 1;
+  position: relative;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // The highlight slides to the new page instead of jumping.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--cell);
+    border-radius: var(--bs-border-radius);
+    background: var(--app-brand);
+    box-shadow: 0 10px 20px -10px var(--app-brand);
+    transform: translateX(calc(var(--active) * var(--cell) * var(--direction)));
+    transition: transform 420ms var(--app-ease);
+  }
+
+  :host-context([dir='rtl']) & {
+    --direction: -1;
+  }
+}
+
+.number {
+  position: relative;
+
+  &[aria-current],
+  &[aria-current]:hover {
+    background: none;
+    color: #fff;
+  }
+
+  .dots {
+    display: none;
+  }
+
+  // Folded pages show dots, and where they lead once pointed at.
+  &.gap:not(:hover, :focus-visible) {
+    color: var(--bs-secondary-color);
+
+    .dots {
+      display: inline;
+    }
+
+    .value {
+      display: none;
+    }
+  }
+}
+
+.jump {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+
+  &.folded {
+    display: flex;
+  }
+
+  input {
+    width: 3.75rem;
+    text-align: center;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      display: none;
+    }
+  }
+}
+
+.size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+  grid-column: 3;
+  white-space: nowrap;
+
+  select {
+    width: auto;
+  }
+}
+
+// Tight spaces: the numbers give way to the page field.
+@container (max-width: 60rem) {
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .pager {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .size {
+    grid-column: 2;
+  }
+}
+
+@container (max-width: 34rem) {
+  .numbers {
+    display: none;
+  }
+
+  .jump {
+    display: flex;
+  }
+
+  .pager {
+    justify-content: space-between;
+  }
+}

@@ -5,6 +5,7 @@ import { catchError, debounceTime, filter, map, of, Subject } from 'rxjs';
 import { loadable } from '@core/http/loadable';
 import { ProductQuery, ProductSort, SortDirection, SortField } from '@domain/catalog/product.model';
 import { ProductsService } from '@domain/catalog/products.service';
+import { parsePage, parsePageSize } from '@shared/ui/pagination/page-params';
 
 const SORT_FIELDS: readonly string[] = [
   'title',
@@ -30,8 +31,11 @@ export abstract class ProductListPage {
   readonly category = input<string>();
   readonly sort = input<string>();
   readonly page = input<string>();
+  readonly size = input<string>();
 
-  protected abstract readonly pageSize: number;
+  /** Sizes to choose from, the default first. */
+  protected abstract readonly pageSizes: readonly number[];
+  protected readonly pageSize = computed(() => parsePageSize(this.size(), this.pageSizes));
 
   protected readonly activeSort = computed(() => parseSort(this.sort()));
 
@@ -41,8 +45,8 @@ export abstract class ProductListPage {
       search: this.q()?.trim() || undefined,
       category: this.category() || undefined,
       sort: sort ? `${sort.field}-${sort.direction}` : undefined,
-      page: Math.max(1, Math.floor(Number(this.page())) || 1),
-      pageSize: this.pageSize,
+      page: parsePage(this.page()),
+      pageSize: this.pageSize(),
     };
   });
   protected readonly hasFilters = computed(() => !!this.query().search || !!this.query().category);
@@ -83,10 +87,6 @@ export abstract class ProductListPage {
       queryParamsHandling: 'merge',
       replaceUrl,
     });
-  }
-
-  protected goToPage(page: number): void {
-    this.updateFilters({ page: page > 1 ? page : null });
   }
 
   protected clearFilters(): void {

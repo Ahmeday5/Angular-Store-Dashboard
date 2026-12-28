@@ -13,7 +13,6 @@
 .sidebar {
   --bs-offcanvas-width: var(--app-sidebar-width);
   --bs-offcanvas-bg: var(--app-brand-deep);
-  --app-focus: #fff;
   outline: none;
 
   + .offcanvas-backdrop {
@@ -31,61 +30,31 @@
   outline: none;
 }
 
-.side-link {
-  color: rgb(255 255 255 / 0.78);
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    background-color var(--app-duration) var(--app-ease),
-    color var(--app-duration) var(--app-ease);
-
-  .bi {
-    transition: transform 300ms var(--app-ease-spring);
-  }
-
-  &:hover {
-    background: rgb(255 255 255 / 0.08);
-    color: #fff;
-
-    .bi {
-      transform: scale(1.18);
-    }
-  }
-
-  &.active {
-    background: rgb(255 255 255 / 0.14);
-    color: #fff;
-
-    .bi {
-      color: var(--app-accent);
-    }
-  }
-}
-
 @media (min-width: 992px) {
   .sidebar {
     position: fixed;
     inset-block: 0;
     inset-inline: 0 auto;
+    // Above the topbar, which it covers while it is open over the page.
+    z-index: 1030;
     width: var(--sidebar-width);
-    overflow: hidden;
-    // Bootstrap clears the offcanvas background at this size.
-    background: var(--app-brand-deep) !important;
-    transition: width 220ms var(--app-ease);
+    transition:
+      width 260ms var(--app-ease),
+      box-shadow 260ms var(--app-ease);
+    // Stays in place while pages change.
+    view-transition-name: admin-sidebar;
+
+    &:has(.peeking) {
+      width: var(--app-sidebar-width);
+      box-shadow: 0 0 3rem rgb(0 0 0 / 0.35);
+      // Passing over the bar on the way to something else does not open it.
+      transition-delay: 120ms;
+    }
   }
 
   .content {
     margin-inline-start: var(--sidebar-width);
-    transition: margin-inline-start 220ms var(--app-ease);
-  }
-
-  .side-label {
-    transition: opacity var(--app-duration) var(--app-ease);
-  }
-
-  // Faded rather than removed, so the links keep their accessible names.
-  :host(.collapsed) .side-label {
-    opacity: 0;
+    transition: margin-inline-start 260ms var(--app-ease);
   }
 }
 

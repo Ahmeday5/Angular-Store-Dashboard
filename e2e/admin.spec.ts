@@ -64,3 +64,46 @@ test('finds pages, orders and products with Ctrl+K', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(field).toBeHidden();
 });
+
+test('pages through orders with links, a page field and a page size', async ({ page }) => {
+  await signIn(page, '/admin/orders');
+  const pages = page.getByRole('navigation', { name: 'Pagination' });
+  const rows = page.locator('tbody tr');
+  await expect(rows).toHaveCount(10);
+
+  await pages.getByRole('link', { name: 'Page 3' }).click();
+  await expect(page).toHaveURL(/page=3/);
+  await expect(pages.getByText(/Showing 21 to 30 of/)).toBeVisible();
+  await expect(pages.locator('[aria-current=page]')).toHaveText(/3/);
+
+  await pages.getByLabel('Page', { exact: true }).fill('9999');
+  await page.keyboard.press('Enter');
+  await expect(pages.getByRole('link', { name: 'Next page' })).toHaveCount(0);
+
+  await page.goto('/admin/orders?page=3');
+  await pages.getByLabel('Per page').selectOption('25');
+  await expect(rows).toHaveCount(25);
+  // Row 21 was first on screen, and it is on the first page of 25.
+  await expect(pages.getByText(/Showing 1 to 25 of/)).toBeVisible();
+
+  await page.goto('/admin/orders?page=-4&size=100000');
+  await expect(rows).toHaveCount(10);
+});
+
+test('the sidebar counts orders, filters them, and opens while collapsed', async ({ page }) => {
+  await signIn(page);
+  const sidebar = page.locator('app-admin-sidebar');
+  await sidebar.getByRole('button', { name: 'Orders shortcuts' }).click();
+  const pending = sidebar.getByRole('link', { name: /^Pending \d+$/ });
+  const count = (await pending.innerText()).match(/\d+/)?.[0];
+  await pending.click();
+  await expect(page).toHaveURL(/\/admin\/orders\?status=pending/);
+  await expect(page.locator('tbody tr')).toHaveCount(Number(count));
+
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect(sidebar).toHaveClass(/compact/);
+  await sidebar.hover();
+  await expect(sidebar).not.toHaveClass(/compact/);
+  await page.mouse.move(900, 400);
+  await expect(sidebar).toHaveClass(/compact/);
+});

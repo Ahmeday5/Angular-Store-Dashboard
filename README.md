@@ -25,6 +25,7 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 - Sales overview for 7, 30, or 90 days: key figures compared with the previous period, a daily revenue chart, latest orders, and best sellers
 - Live alert when an order is placed, even from another tab
 - Quick search with Ctrl+K for pages, orders, and products
+- Sidebar with live counts, shortcuts to filtered lists, and today's sales. While collapsed, it opens on hover or keyboard focus
 - Orders: search, status filter, pagination, details, and status changes from pending to delivered
 - Sortable product table with server-side pagination and a quick preview
 - Full product records, category figures, and stock alerts
@@ -34,6 +35,7 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 - English and Arabic, with a full right-to-left layout
 - Light and dark themes
 - "Try it in your brand color": pick any color and the whole site follows, darkened if needed to stay readable
+- Pagination with real links, a page field, and a choice of page size, all kept in the URL
 - Loading, empty, and error states with retry
 - Responsive layouts, keyboard support, and reduced-motion support
 

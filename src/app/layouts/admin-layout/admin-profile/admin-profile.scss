@@ -1,0 +1,61 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background: none;
+  color: inherit;
+  text-align: start;
+  transition: background-color var(--app-duration) var(--app-ease);
+
+  &:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: #13201b;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.role {
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.8125rem;
+}
+
+.menu {
+  position: fixed;
+  inset-block: auto 5rem;
+  inset-inline: 0.75rem auto;
+  width: 15rem;
+
+  &:popover-open {
+    display: block;
+    animation: menu-up 260ms var(--app-ease-spring);
+  }
+}
+
+@keyframes menu-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}

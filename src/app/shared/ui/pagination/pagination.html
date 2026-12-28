@@ -1,58 +1,92 @@
 @if (total() > 0) {
-  <nav
-    class="d-flex flex-wrap align-items-center justify-content-between gap-3"
-    [attr.aria-label]="'pagination.label' | transloco"
-  >
-    <p class="small text-secondary tabular mb-0">
-      {{
-        'pagination.showing'
-          | transloco: { from: from() | num, to: to() | num, total: total() | num }
-      }}
-    </p>
+  <nav class="bar" [attr.aria-label]="'pagination.label' | transloco">
+    <div class="summary">
+      <p class="small text-secondary tabular mb-0" role="status">
+        {{
+          'pagination.showing'
+            | transloco: { from: from() | num, to: to() | num, total: total() | num }
+        }}
+      </p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" [style.--shown]="to() / total()"></div>
+      </div>
+    </div>
+
     @if (pageCount() > 1) {
-      <ul class="pagination tabular mb-0">
-        <li class="page-item" [class.disabled]="page() === 1">
-          <button
-            type="button"
-            class="page-link rounded"
-            [attr.aria-label]="'pagination.previous' | transloco"
-            [attr.aria-disabled]="page() === 1"
-            (click)="goTo(page() - 1)"
-          >
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-          </button>
-        </li>
-        @for (slot of slots(); track $index) {
-          @if ('page' in slot) {
-            <li class="page-item" [class.active]="slot.page === page()">
-              <button
-                type="button"
-                class="page-link rounded"
-                [attr.aria-label]="'pagination.page' | transloco: { page: slot.page }"
-                [attr.aria-current]="slot.page === page() ? 'page' : null"
-                (click)="goTo(slot.page)"
+      <div class="pager">
+        <a
+          class="step"
+          queryParamsHandling="merge"
+          [routerLink]="linkTo(page() - 1)"
+          [queryParams]="paramsFor(page() - 1)"
+          [attr.aria-label]="'pagination.previous' | transloco"
+          [attr.aria-disabled]="page() === 1"
+        >
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </a>
+
+        <ol class="numbers tabular" [style.--active]="activeSlot()">
+          @for (slot of slots(); track $index) {
+            <li>
+              <a
+                class="number"
+                queryParamsHandling="merge"
+                [class.gap]="slot.gap"
+                [routerLink]="[]"
+                [queryParams]="paramsFor(slot.page)"
+                [attr.aria-label]="'pagination.page' | transloco: { page: slot.page | num }"
+                [attr.aria-current]="$index === activeSlot() ? 'page' : null"
               >
-                {{ slot.page | num }}
-              </button>
-            </li>
-          } @else {
-            <li class="page-item disabled" aria-hidden="true">
-              <span class="page-link px-1">…</span>
+                <span class="dots" aria-hidden="true">…</span>
+                <span class="value">{{ slot.page | num }}</span>
+              </a>
             </li>
           }
-        }
-        <li class="page-item" [class.disabled]="page() === pageCount()">
-          <button
-            type="button"
-            class="page-link rounded"
-            [attr.aria-label]="'pagination.next' | transloco"
-            [attr.aria-disabled]="page() === pageCount()"
-            (click)="goTo(page() + 1)"
-          >
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-          </button>
-        </li>
-      </ul>
+        </ol>
+
+        <div class="jump small text-secondary tabular" [class.folded]="folded()">
+          <label for="page-field">{{ 'pagination.goTo' | transloco }}</label>
+          <input
+            #field
+            id="page-field"
+            type="number"
+            inputmode="numeric"
+            class="form-control form-control-sm"
+            min="1"
+            [max]="pageCount()"
+            [value]="page()"
+            (focus)="field.select()"
+            (change)="jump(field)"
+          />
+          <span>{{ 'pagination.of' | transloco: { total: pageCount() | num } }}</span>
+        </div>
+
+        <a
+          class="step"
+          queryParamsHandling="merge"
+          [routerLink]="linkTo(page() + 1)"
+          [queryParams]="paramsFor(page() + 1)"
+          [attr.aria-label]="'pagination.next' | transloco"
+          [attr.aria-disabled]="page() === pageCount()"
+        >
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    }
+
+    @if (total() > pageSizes()[0]) {
+      <label class="size small text-secondary">
+        {{ 'pagination.perPage' | transloco }}
+        <select
+          #sizeSelect
+          class="form-select form-select-sm tabular"
+          (change)="resize(+sizeSelect.value)"
+        >
+          @for (size of pageSizes(); track size) {
+            <option [value]="size" [selected]="size === pageSize()">{{ size | num }}</option>
+          }
+        </select>
+      </label>
     }
   </nav>
 }

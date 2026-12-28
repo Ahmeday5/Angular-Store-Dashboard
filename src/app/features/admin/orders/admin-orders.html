@@ -52,7 +52,7 @@
   @let state = store.state();
   @switch (state.status) {
     @case ('loading') {
-      <app-skeleton class="border-top p-3" [count]="pageSize" />
+      <app-skeleton class="border-top p-3" [count]="pageSize()" />
     }
     @case ('error') {
       <app-error-state
@@ -123,9 +123,9 @@
         <app-pagination
           class="d-block border-top p-3"
           [page]="currentPage()"
-          [pageSize]="pageSize"
+          [pageSize]="pageSize()"
+          [pageSizes]="pageSizes"
           [total]="total()"
-          (pageChange)="goToPage($event)"
         />
       } @else {
         <app-empty-state

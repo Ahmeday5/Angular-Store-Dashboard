@@ -1,0 +1,14 @@
+@if (sales(); as sales) {
+  <div class="box">
+    <div>
+      <p class="label">{{ 'admin.salesToday' | transloco }}</p>
+      <p class="amount"><app-animated-number kind="money" [value]="sales.today.revenue" /></p>
+      <p class="label">{{ 'count.orders' | plural: sales.today.orders }}</p>
+    </div>
+    <div class="bars" aria-hidden="true">
+      @for (bar of sales.bars; track bar.day) {
+        <span [class.now]="$last" [style.--share]="bar.share" [style.--order]="$index"></span>
+      }
+    </div>
+  </div>
+}

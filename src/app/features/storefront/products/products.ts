@@ -36,6 +36,6 @@ const SORT_OPTIONS: readonly { value: ProductSort; label: string }[] = [
   templateUrl: './products.html',
 })
 export class Products extends ProductListPage {
-  protected override readonly pageSize = 12;
+  protected override readonly pageSizes = [12, 24, 48];
   protected readonly sortOptions = SORT_OPTIONS;
 }
