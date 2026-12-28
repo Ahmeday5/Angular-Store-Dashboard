@@ -1,0 +1,11 @@
+<a
+  [routerLink]="link()"
+  [attr.aria-label]="suffix() ? 'Halden ' + suffix() : 'Halden'"
+  class="d-inline-flex align-items-center gap-2 text-reset text-decoration-none"
+>
+  <img src="favicon.svg" alt="" width="32" height="32" />
+  <span class="h4 mb-0" [class.d-lg-none]="compact()">Halden</span>
+  @if (suffix()) {
+    <span class="small opacity-75" [class.d-lg-none]="compact()">{{ suffix() }}</span>
+  }
+</a>

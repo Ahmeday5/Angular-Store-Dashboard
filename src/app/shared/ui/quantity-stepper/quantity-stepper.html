@@ -1,0 +1,21 @@
+<button
+  type="button"
+  class="btn btn-icon border-0"
+  aria-label="Decrease quantity"
+  [class.disabled]="value() <= 1"
+  [attr.aria-disabled]="value() <= 1"
+  (click)="step(-1)"
+>
+  <i class="bi bi-dash" aria-hidden="true"></i>
+</button>
+<output class="value text-center fw-semibold tabular" aria-live="polite">{{ value() }}</output>
+<button
+  type="button"
+  class="btn btn-icon border-0"
+  aria-label="Increase quantity"
+  [class.disabled]="value() >= max()"
+  [attr.aria-disabled]="value() >= max()"
+  (click)="step(1)"
+>
+  <i class="bi bi-plus" aria-hidden="true"></i>
+</button>

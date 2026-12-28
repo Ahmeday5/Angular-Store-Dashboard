@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { ProductSummary } from '../../core/models/product.model';
-import { ToastService } from '../../core/services/toast.service';
-import { CartStore } from '../../core/state/cart.store';
-import { WishlistStore } from '../../core/state/wishlist.store';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { ToastService } from '@core/feedback/toast.service';
+import { CartStore } from '@domain/cart/cart.store';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
 
 /** Cart and wishlist changes with the feedback shoppers see. */
 @Injectable({ providedIn: 'root' })

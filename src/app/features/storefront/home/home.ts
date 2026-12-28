@@ -7,20 +7,20 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductSummary } from '../../../core/models/product.model';
-import { ProductsService } from '../../../core/services/products.service';
-import { CartStore } from '../../../core/state/cart.store';
-import { WishlistStore } from '../../../core/state/wishlist.store';
-import { loadable } from '../../../core/utils/loadable';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { ProductsService } from '@domain/catalog/products.service';
+import { CartStore } from '@domain/cart/cart.store';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { loadable } from '@core/http/loadable';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
 import {
   byDiscount,
   byRating,
   inStock,
   onePerCategory,
   summarizeCategories,
-} from '../catalog-selections';
+} from '@domain/catalog/catalog-selections';
 import { CategoryTile } from '../components/category-tile/category-tile';
 import { ProductGrid } from '../components/product-grid/product-grid';
 import { HomeHero } from './home-hero/home-hero';

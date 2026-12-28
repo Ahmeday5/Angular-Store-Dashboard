@@ -7,10 +7,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { NavItem } from '../../../core/models/nav-item.model';
-import { CartStore } from '../../../core/state/cart.store';
-import { WishlistStore } from '../../../core/state/wishlist.store';
-import { Brand } from '../../../shared/components/brand/brand';
+import { NavItem } from '@layouts/nav-item.model';
+import { CartStore } from '@domain/cart/cart.store';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { Brand } from '@shared/ui/brand/brand';
 
 @Component({
   selector: 'app-storefront-header',

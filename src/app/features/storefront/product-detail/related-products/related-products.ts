@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ProductsService } from '../../../../core/services/products.service';
-import { loadable } from '../../../../core/utils/loadable';
-import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
 import { ProductGrid } from '../../components/product-grid/product-grid';
 
 const COUNT = 4;
@@ -11,16 +11,7 @@ const COUNT = 4;
   selector: 'app-related-products',
   imports: [ProductGrid, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (state().status === 'loading') {
-      <app-skeleton class="mt-6" variant="products" [count]="4" />
-    } @else if (products().length > 0) {
-      <section class="mt-6" aria-labelledby="related-title">
-        <h2 id="related-title" class="mb-4">More like this</h2>
-        <app-product-grid [products]="products()" />
-      </section>
-    }
-  `,
+  templateUrl: './related-products.html',
 })
 export class RelatedProducts {
   private readonly catalog = inject(ProductsService);

@@ -1,0 +1,8 @@
+@if (state().status === 'loading') {
+  <app-skeleton class="mt-6" variant="products" [count]="4" />
+} @else if (products().length > 0) {
+  <section class="mt-6" aria-labelledby="related-title">
+    <h2 id="related-title" class="mb-4">More like this</h2>
+    <app-product-grid [products]="products()" />
+  </section>
+}

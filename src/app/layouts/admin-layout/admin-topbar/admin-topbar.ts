@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AdminPreferences } from '../../../core/state/admin-preferences.store';
-import { AuthStore } from '../../../core/state/auth.store';
+import { AdminPreferences } from '../admin-preferences.store';
+import { AuthStore } from '@domain/auth/auth.store';
 import { AdminBreadcrumbs } from '../admin-breadcrumbs/admin-breadcrumbs';
 import { AdminNotifications } from '../admin-notifications/admin-notifications';
 
@@ -10,19 +10,7 @@ import { AdminNotifications } from '../admin-notifications/admin-notifications';
   imports: [AdminBreadcrumbs, AdminNotifications, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-topbar.html',
-  styles: `
-    :host {
-      height: var(--app-header-height);
-      z-index: 1020;
-    }
-
-    .avatar {
-      display: inline-grid;
-      place-items: center;
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-  `,
+  styleUrl: './admin-topbar.scss',
   host: { class: 'd-block sticky-top bg-body border-bottom' },
 })
 export class AdminTopbar {

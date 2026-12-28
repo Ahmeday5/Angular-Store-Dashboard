@@ -1,11 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConfirmService } from '../../../core/services/confirm.service';
-import { CartStore } from '../../../core/state/cart.store';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { QuantityStepper } from '../../../shared/components/quantity-stepper/quantity-stepper';
+import { ConfirmService } from '@core/feedback/confirm.service';
+import { CartStore } from '@domain/cart/cart.store';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { QuantityStepper } from '@shared/ui/quantity-stepper/quantity-stepper';
 import { CartTotals } from '../components/cart-totals/cart-totals';
 import { ProductLine } from '../components/product-line/product-line';
 import { ShopActions } from '../shop-actions';

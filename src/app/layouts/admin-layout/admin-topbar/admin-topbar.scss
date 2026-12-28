@@ -1,0 +1,11 @@
+:host {
+  height: var(--app-header-height);
+  z-index: 1020;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+}

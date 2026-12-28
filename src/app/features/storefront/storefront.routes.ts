@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
-import { CartStore } from '../../core/state/cart.store';
-import { StorefrontLayout } from '../../layouts/storefront-layout/storefront-layout';
+import { CartStore } from '@domain/cart/cart.store';
+import { StorefrontLayout } from '@layouts/storefront-layout/storefront-layout';
 
 const routes: Routes = [
   {

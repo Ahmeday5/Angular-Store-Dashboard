@@ -1,16 +1,16 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SortDirection, SortField } from '../../../core/models/product.model';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Pagination } from '../../../shared/components/pagination/pagination';
-import { Rating } from '../../../shared/components/rating/rating';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { ImageFallback } from '../../../shared/directives/image-fallback';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
-import { ProductListPage, sortParam } from '../../products/product-list-page';
+import { SortDirection, SortField } from '@domain/catalog/product.model';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Pagination } from '@shared/ui/pagination/pagination';
+import { Rating } from '@shared/ui/rating/rating';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { ImageFallback } from '@shared/directives/image-fallback';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { ProductListPage, sortParam } from '@shared/catalog/product-list-page';
 import { StockBadge } from '../components/stock-badge/stock-badge';
 import { ProductPreview } from './product-preview/product-preview';
 

@@ -2,14 +2,14 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
-import { ProductsService } from '../../../core/services/products.service';
-import { loadable } from '../../../core/utils/loadable';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Rating } from '../../../shared/components/rating/rating';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
-import { categoryStats } from '../catalog-stats';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Rating } from '@shared/ui/rating/rating';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { categoryStats } from '@domain/catalog/catalog-stats';
 
 @Component({
   selector: 'app-admin-categories',

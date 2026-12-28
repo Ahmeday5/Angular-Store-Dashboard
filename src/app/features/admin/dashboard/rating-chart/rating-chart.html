@@ -1,0 +1,17 @@
+<div class="card-body p-4">
+  <h2 class="h5 mb-1">Ratings</h2>
+  <p class="small text-secondary mb-3">Products by average star rating</p>
+  <ul class="chart list-unstyled mb-0">
+    @for (band of bands(); track band.label) {
+      <li class="column">
+        <span class="plot">
+          <span class="small fw-semibold tabular">{{ band.count }}</span>
+          <span class="bar" [style.height.%]="(band.count / largest()) * 80"></span>
+        </span>
+        <span class="axis small text-secondary tabular pt-2">
+          {{ band.label }}<span class="visually-hidden"> stars</span>
+        </span>
+      </li>
+    }
+  </ul>
+</div>

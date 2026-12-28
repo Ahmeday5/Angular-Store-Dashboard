@@ -1,0 +1,6 @@
+<span class="fw-semibold tabular">{{ amount() | currency }}</span>
+@if (original(); as original) {
+  <s class="small text-secondary tabular">
+    <span class="visually-hidden">Was </span>{{ original | currency }}
+  </s>
+}

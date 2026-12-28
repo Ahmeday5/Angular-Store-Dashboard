@@ -8,17 +8,17 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PageMetadata } from '../../../core/services/page-metadata.service';
-import { ProductsService } from '../../../core/services/products.service';
-import { loadable } from '../../../core/utils/loadable';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Price } from '../../../shared/components/price/price';
-import { Rating } from '../../../shared/components/rating/rating';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
-import { ProductGallery } from '../../storefront/product-detail/product-gallery/product-gallery';
+import { PageMetadata } from '@core/seo/page-metadata.service';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Price } from '@shared/catalog/price/price';
+import { Rating } from '@shared/ui/rating/rating';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { ProductGallery } from '@shared/catalog/product-gallery/product-gallery';
 import { StockBadge } from '../components/stock-badge/stock-badge';
 
 @Component({

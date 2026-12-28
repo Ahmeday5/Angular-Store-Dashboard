@@ -2,11 +2,11 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Customer } from '../../../core/models/order.model';
-import { ToastService } from '../../../core/services/toast.service';
-import { CartStore } from '../../../core/state/cart.store';
-import { OrdersStore } from '../../../core/state/orders.store';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { Customer } from '@domain/orders/order.model';
+import { ToastService } from '@core/feedback/toast.service';
+import { CartStore } from '@domain/cart/cart.store';
+import { OrdersStore } from '@domain/orders/orders.store';
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import { CartTotals } from '../components/cart-totals/cart-totals';
 
 interface Field {
@@ -64,12 +64,7 @@ const PHONE = Validators.pattern(/^\s*\+?(?:[\s()-]*\d){7,15}\s*$/);
   imports: [CartTotals, CurrencyPipe, PageHeader, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './checkout.html',
-  styles: `
-    /* Keeps a field focused after a failed submit clear of the sticky header. */
-    .form-control {
-      scroll-margin-top: calc(var(--app-header-height) + 3rem);
-    }
-  `,
+  styleUrl: './checkout.scss',
 })
 export class Checkout {
   protected readonly cart = inject(CartStore);

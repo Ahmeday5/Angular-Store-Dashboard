@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductSummary } from '../../../../core/models/product.model';
-import { ImageFallback } from '../../../../shared/directives/image-fallback';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { ImageFallback } from '@shared/directives/image-fallback';
 
 @Component({
   selector: 'app-home-hero',

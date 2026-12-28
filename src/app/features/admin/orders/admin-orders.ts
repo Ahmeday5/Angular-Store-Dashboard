@@ -1,18 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
-import {
-  isOrderStatus,
-  ORDER_STATUS_LABELS,
-  ORDER_STATUSES,
-} from '../../../core/models/order.model';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { OrderStatusBadge } from '../../../shared/components/order-status-badge/order-status-badge';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Pagination } from '../../../shared/components/pagination/pagination';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { AdminOrdersStore } from './admin-orders.store';
+import { isOrderStatus, ORDER_STATUS_LABELS, ORDER_STATUSES } from '@domain/orders/order.model';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { OrderStatusBadge } from '@shared/orders/order-status-badge/order-status-badge';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Pagination } from '@shared/ui/pagination/pagination';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { AdminOrdersStore } from '@domain/orders/admin-orders.store';
 
 const PAGE_SIZE = 10;
 

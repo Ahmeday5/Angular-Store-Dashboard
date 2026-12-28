@@ -8,8 +8,8 @@ import {
 } from '@angular/router';
 
 import { routes } from './app.routes';
-import { apiErrorInterceptor } from './core/interceptors/api-error.interceptor';
-import { AppTitleStrategy } from './core/services/app-title-strategy';
+import { apiErrorInterceptor } from '@core/http/api-error.interceptor';
+import { AppTitleStrategy } from '@core/seo/app-title-strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [

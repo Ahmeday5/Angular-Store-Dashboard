@@ -1,0 +1,12 @@
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+  @for (product of products(); track product.id) {
+    <div class="col">
+      <app-product-card
+        [product]="product"
+        [wishlisted]="wishlist.has(product.id)"
+        (addToCart)="actions.addToCart($event)"
+        (toggleWishlist)="actions.toggleWishlist($event)"
+      />
+    </div>
+  }
+</div>

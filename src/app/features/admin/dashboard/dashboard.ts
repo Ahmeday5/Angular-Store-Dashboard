@@ -1,14 +1,14 @@
 import { DecimalPipe, formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, LOCALE_ID, signal } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
-import { ProductsService } from '../../../core/services/products.service';
-import { loadable } from '../../../core/utils/loadable';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
-import { byRating, inStock, onePerCategory } from '../../storefront/catalog-selections';
-import { catalogStats } from '../catalog-stats';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { byRating, inStock, onePerCategory } from '@domain/catalog/catalog-selections';
+import { catalogStats } from '@domain/catalog/catalog-stats';
 import {
   ProductListCard,
   ProductListItem,

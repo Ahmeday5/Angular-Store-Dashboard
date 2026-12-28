@@ -9,18 +9,18 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PageMetadata } from '../../../core/services/page-metadata.service';
-import { ProductsService } from '../../../core/services/products.service';
-import { WishlistStore } from '../../../core/state/wishlist.store';
-import { loadable } from '../../../core/utils/loadable';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { Price } from '../../../shared/components/price/price';
-import { QuantityStepper } from '../../../shared/components/quantity-stepper/quantity-stepper';
-import { Rating } from '../../../shared/components/rating/rating';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
+import { PageMetadata } from '@core/seo/page-metadata.service';
+import { ProductsService } from '@domain/catalog/products.service';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { loadable } from '@core/http/loadable';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { Price } from '@shared/catalog/price/price';
+import { QuantityStepper } from '@shared/ui/quantity-stepper/quantity-stepper';
+import { Rating } from '@shared/ui/rating/rating';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
 import { ShopActions } from '../shop-actions';
-import { ProductGallery } from './product-gallery/product-gallery';
+import { ProductGallery } from '@shared/catalog/product-gallery/product-gallery';
 import { RelatedProducts } from './related-products/related-products';
 
 const LOW_STOCK = 10;

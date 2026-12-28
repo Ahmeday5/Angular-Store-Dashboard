@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ProductSummary } from '../../../../core/models/product.model';
-import { WishlistStore } from '../../../../core/state/wishlist.store';
-import { ProductCard } from '../../../../shared/components/product-card/product-card';
+import { ProductSummary } from '@domain/catalog/product.model';
+import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { ProductCard } from '../product-card/product-card';
 import { ShopActions } from '../../shop-actions';
 
 @Component({
@@ -9,20 +9,7 @@ import { ShopActions } from '../../shop-actions';
   imports: [ProductCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'd-block' },
-  template: `
-    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
-      @for (product of products(); track product.id) {
-        <div class="col">
-          <app-product-card
-            [product]="product"
-            [wishlisted]="wishlist.has(product.id)"
-            (addToCart)="actions.addToCart($event)"
-            (toggleWishlist)="actions.toggleWishlist($event)"
-          />
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './product-grid.html',
 })
 export class ProductGrid {
   readonly products = input.required<readonly ProductSummary[]>();

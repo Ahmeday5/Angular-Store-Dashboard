@@ -8,9 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NavItem } from '../../core/models/nav-item.model';
-import { AdminPreferences } from '../../core/state/admin-preferences.store';
-import { Brand } from '../../shared/components/brand/brand';
+import { NavItem } from '@layouts/nav-item.model';
+import { AdminPreferences } from './admin-preferences.store';
+import { Brand } from '@shared/ui/brand/brand';
 import { AdminTopbar } from './admin-topbar/admin-topbar';
 
 /** Bootstrap's `lg` breakpoint. */

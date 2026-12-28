@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { Brand } from '../../shared/components/brand/brand';
+import { Brand } from '@shared/ui/brand/brand';
 import { StorefrontHeader } from './storefront-header/storefront-header';
 
 @Component({

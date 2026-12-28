@@ -1,0 +1,18 @@
+<app-page-header heading="Categories" summary="Pick a department to start browsing" />
+@let state = categories.state();
+@switch (state.status) {
+  @case ('loading') {
+    <app-skeleton variant="products" [count]="8" />
+  }
+  @case ('error') {
+    <app-error-state [message]="state.message" (retry)="categories.reload()" />
+  }
+  @case ('ready') {
+    <h2 class="visually-hidden">All categories</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+      @for (category of state.data; track category.slug) {
+        <div class="col"><app-category-tile [category]="category" /></div>
+      }
+    </div>
+  }
+}

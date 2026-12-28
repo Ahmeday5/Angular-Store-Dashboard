@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AdminLayout } from '../../layouts/admin-layout/admin-layout';
+import { AdminLayout } from '@layouts/admin-layout/admin-layout';
 
 const routes: Routes = [
   {

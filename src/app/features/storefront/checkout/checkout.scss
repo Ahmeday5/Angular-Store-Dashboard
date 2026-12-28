@@ -1,0 +1,4 @@
+/* Keeps a field focused after a failed submit clear of the sticky header. */
+.form-control {
+  scroll-margin-top: calc(var(--app-header-height) + 3rem);
+}

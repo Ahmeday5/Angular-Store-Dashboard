@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ProductSort } from '../../../core/models/product.model';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Pagination } from '../../../shared/components/pagination/pagination';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { CategoryNamePipe } from '../../../shared/pipes/category-name.pipe';
-import { ProductListPage } from '../../products/product-list-page';
+import { ProductSort } from '@domain/catalog/product.model';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Pagination } from '@shared/ui/pagination/pagination';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { CategoryNamePipe } from '@shared/catalog/category-name.pipe';
+import { ProductListPage } from '@shared/catalog/product-list-page';
 import { ProductGrid } from '../components/product-grid/product-grid';
 
 const SORT_OPTIONS: readonly { value: ProductSort; label: string }[] = [

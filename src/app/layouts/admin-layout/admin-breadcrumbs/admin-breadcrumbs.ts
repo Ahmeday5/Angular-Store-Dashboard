@@ -13,23 +13,7 @@ interface Breadcrumb {
   selector: 'app-admin-breadcrumbs',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <nav aria-label="Breadcrumb">
-      <ol class="breadcrumb flex-nowrap text-nowrap mb-0">
-        @for (crumb of breadcrumbs(); track crumb.url) {
-          @if ($last) {
-            <li class="breadcrumb-item active text-truncate" aria-current="page">
-              {{ crumb.label }}
-            </li>
-          } @else {
-            <li class="breadcrumb-item">
-              <a [routerLink]="crumb.url">{{ crumb.label }}</a>
-            </li>
-          }
-        }
-      </ol>
-    </nav>
-  `,
+  templateUrl: './admin-breadcrumbs.html',
 })
 export class AdminBreadcrumbs {
   private readonly router = inject(Router);

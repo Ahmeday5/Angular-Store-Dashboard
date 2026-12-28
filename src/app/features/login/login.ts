@@ -9,9 +9,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ApiError } from '../../core/models/api-error.model';
-import { AuthStore, Credentials } from '../../core/state/auth.store';
-import { Brand } from '../../shared/components/brand/brand';
+import { ApiError } from '@core/http/api-error';
+import { AuthStore, Credentials } from '@domain/auth/auth.store';
+import { Brand } from '@shared/ui/brand/brand';
 
 /** Public DummyJSON test account, shown on the page so visitors can look around. */
 const DEMO_ADMIN: Credentials = { username: 'emilys', password: 'emilyspass' };

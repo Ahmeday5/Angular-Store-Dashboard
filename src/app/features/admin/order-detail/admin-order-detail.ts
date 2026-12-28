@@ -1,17 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ORDER_STATUS_LABELS, OrderStatus } from '../../../core/models/order.model';
-import { ConfirmService } from '../../../core/services/confirm.service';
-import { ToastService } from '../../../core/services/toast.service';
-import { CustomerDetails } from '../../../shared/components/customer-details/customer-details';
-import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { ErrorState } from '../../../shared/components/error-state/error-state';
-import { OrderItems } from '../../../shared/components/order-items/order-items';
-import { OrderStatusBadge } from '../../../shared/components/order-status-badge/order-status-badge';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { Skeleton } from '../../../shared/components/skeleton/skeleton';
-import { AdminOrder, AdminOrdersStore } from '../orders/admin-orders.store';
+import { ORDER_STATUS_LABELS, OrderStatus } from '@domain/orders/order.model';
+import { ConfirmService } from '@core/feedback/confirm.service';
+import { ToastService } from '@core/feedback/toast.service';
+import { CustomerDetails } from '@shared/orders/customer-details/customer-details';
+import { EmptyState } from '@shared/ui/empty-state/empty-state';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { OrderItems } from '@shared/orders/order-items/order-items';
+import { OrderStatusBadge } from '@shared/orders/order-status-badge/order-status-badge';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { AdminOrder, AdminOrdersStore } from '@domain/orders/admin-orders.store';
 
 /** The next step for each status. Delivered and cancelled orders are final. */
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {

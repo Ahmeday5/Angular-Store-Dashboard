@@ -1,0 +1,18 @@
+.main-image {
+  animation: image-in 260ms var(--app-ease);
+}
+
+.thumb {
+  width: 4.75rem;
+  border: 2px solid transparent;
+
+  &.selected {
+    border-color: var(--bs-primary);
+  }
+}
+
+@keyframes image-in {
+  from {
+    opacity: 0;
+  }
+}

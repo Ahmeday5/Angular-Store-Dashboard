@@ -9,13 +9,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductsService } from '../../../../core/services/products.service';
-import { loadable } from '../../../../core/utils/loadable';
-import { ErrorState } from '../../../../shared/components/error-state/error-state';
-import { Price } from '../../../../shared/components/price/price';
-import { Rating } from '../../../../shared/components/rating/rating';
-import { Skeleton } from '../../../../shared/components/skeleton/skeleton';
-import { ImageFallback } from '../../../../shared/directives/image-fallback';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { ErrorState } from '@shared/ui/error-state/error-state';
+import { Price } from '@shared/catalog/price/price';
+import { Rating } from '@shared/ui/rating/rating';
+import { Skeleton } from '@shared/ui/skeleton/skeleton';
+import { ImageFallback } from '@shared/directives/image-fallback';
 import { StockBadge } from '../../components/stock-badge/stock-badge';
 
 /** Side panel that opens as soon as it is rendered. Remove it when `closed` fires. */
@@ -25,6 +25,7 @@ import { StockBadge } from '../../components/stock-badge/stock-badge';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-preview.html',
   styleUrl: './product-preview.scss',
+  host: { '(click)': 'closeOnBackdrop($event)' },
 })
 export class ProductPreview {
   private readonly catalog = inject(ProductsService);
@@ -37,5 +38,10 @@ export class ProductPreview {
 
   constructor() {
     afterNextRender(() => this.dialog().nativeElement.showModal());
+  }
+
+  protected closeOnBackdrop(event: Event): void {
+    const dialog = this.dialog().nativeElement;
+    if (event.target === dialog) dialog.close();
   }
 }

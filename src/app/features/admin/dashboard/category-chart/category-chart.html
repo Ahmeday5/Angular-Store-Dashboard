@@ -1,0 +1,28 @@
+<div class="card-body p-4">
+  <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+    <div>
+      <h2 class="h5 mb-1">Category distribution</h2>
+      <p class="small text-secondary mb-0">
+        Products per category, {{ shown().length }} largest of {{ categories().length }}
+      </p>
+    </div>
+    <a class="small fw-semibold flex-shrink-0" routerLink="/admin/categories">See all</a>
+  </div>
+  <ul class="list-unstyled mb-0">
+    @for (category of shown(); track category.slug) {
+      <li>
+        <a
+          class="bar-row rounded px-2 text-reset text-decoration-none"
+          routerLink="/admin/products"
+          [queryParams]="{ category: category.slug }"
+        >
+          <span class="text-truncate">{{ category.slug | categoryName }}</span>
+          <span class="d-flex align-items-center gap-2">
+            <span class="bar" [style.width.%]="(category.products / largest()) * 88"></span>
+            <span class="small fw-semibold tabular">{{ category.products }}</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

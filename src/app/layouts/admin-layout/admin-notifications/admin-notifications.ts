@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductsService } from '../../../core/services/products.service';
-import { loadable } from '../../../core/utils/loadable';
-import { stockLevel } from '../../../core/utils/stock';
-import { ImageFallback } from '../../../shared/directives/image-fallback';
+import { ProductsService } from '@domain/catalog/products.service';
+import { loadable } from '@core/http/loadable';
+import { stockLevel } from '@domain/catalog/stock';
+import { ImageFallback } from '@shared/directives/image-fallback';
 
 const LISTED = 5;
 
@@ -13,17 +13,7 @@ const LISTED = 5;
   imports: [ImageFallback, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-notifications.html',
-  styles: `
-    .thumb {
-      width: 2.75rem;
-    }
-
-    .count {
-      top: 0;
-      right: -0.25rem;
-      font-size: 0.625rem;
-    }
-  `,
+  styleUrl: './admin-notifications.scss',
 })
 export class AdminNotifications {
   private readonly catalog = inject(ProductsService);

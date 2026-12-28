@@ -1,0 +1,17 @@
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.25rem;
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+}
+
+.bar {
+  height: 0.875rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--app-chart);
+}

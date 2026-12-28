@@ -1,0 +1,28 @@
+.chart {
+  display: flex;
+}
+
+.column {
+  flex: 1;
+  text-align: center;
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  height: 9rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bar {
+  width: 1.5rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--app-chart);
+}
+
+.axis {
+  display: block;
+}

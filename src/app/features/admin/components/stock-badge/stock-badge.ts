@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { StockLevel, stockLevel } from '../../../../core/utils/stock';
+import { StockLevel, stockLevel } from '@domain/catalog/stock';
 
 const DISPLAY: Record<StockLevel, { label: string; icon: string; tone: string }> = {
   healthy: {
@@ -22,11 +22,7 @@ const DISPLAY: Record<StockLevel, { label: string; icon: string; tone: string }>
 @Component({
   selector: 'app-stock-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <span class="badge {{ display().tone }}">
-      <i class="bi {{ display().icon }} me-1" aria-hidden="true"></i>{{ display().label }}
-    </span>
-  `,
+  templateUrl: './stock-badge.html',
 })
 export class StockBadge {
   readonly stock = input.required<number>();

@@ -5,6 +5,6 @@
   "assets": {
     "directory": "./dist/halden/browser",
     // Send every route to the app, so refreshing a nested page works.
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+  },
 }
