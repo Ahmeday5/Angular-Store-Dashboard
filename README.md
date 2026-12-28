@@ -12,8 +12,9 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 
 **Storefront**
 
-- Homepage with top-rated products, categories, deals, and suggestions based on your cart and wishlist
+- Animated homepage: a hero that follows the pointer, a moving category ribbon, top-rated products, deals, and suggestions based on your cart and wishlist
 - Product search, category filter, sorting, and pagination, all kept in the URL
+- Quantity controls on the product card itself, with the photo flying to the cart
 - Product pages with a gallery, stock-aware quantity, reviews, and related products
 - Cart and wishlist saved in the browser
 - Demo checkout with form validation, an order page, and an order history
@@ -21,14 +22,18 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 **Admin dashboard**
 
 - Sign-in page and route guards, with a one-click demo account
+- Sales overview for 7, 30, or 90 days: key figures compared with the previous period, a daily revenue chart, latest orders, and best sellers
+- Live alert when an order is placed, even from another tab
+- Quick search with Ctrl+K for pages, orders, and products
 - Orders: search, status filter, pagination, details, and status changes from pending to delivered
-- Catalogue overview: totals, category and rating distribution, stock health, and newest products
 - Sortable product table with server-side pagination and a quick preview
-- Full product records and category figures
-- Stock alerts, light and dark themes, and a collapsible sidebar
+- Full product records, category figures, and stock alerts
 
 **Both**
 
+- English and Arabic, with a full right-to-left layout
+- Light and dark themes
+- "Try it in your brand color": pick any color and the whole site follows, darkened if needed to stay readable
 - Loading, empty, and error states with retry
 - Responsive layouts, keyboard support, and reduced-motion support
 
@@ -38,8 +43,10 @@ An e-commerce storefront and an admin dashboard in one Angular project, built as
 - TypeScript in strict mode
 - RxJS for HTTP requests and search
 - Bootstrap 5.3, Bootstrap Icons, and SCSS
+- Transloco for translations, and the browser's `Intl` for numbers, dates, and plurals
+- Vitest and Playwright
 
-The charts are plain HTML and CSS, with no chart library.
+The charts and animations are written for this project with SVG, CSS, and the View Transitions API. There is no chart or animation library.
 
 ## Getting started
 
@@ -59,6 +66,17 @@ npm run build
 ```
 
 The static site is written to `dist/halden/browser`.
+
+## Checks
+
+| Command                | What it does                                                               |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `npm run lint`         | Code rules, layer boundaries, and matching translations                    |
+| `npm run format:check` | Formatting                                                                 |
+| `npm test`             | Unit tests: totals, cart, orders, sales report, chart, sign-in, saved data |
+| `npm run e2e`          | Browser tests against the production build (run `npm run build` first)     |
+
+GitHub Actions runs all of them on every push. The browser tests use a stand-in for DummyJSON and Microsoft Edge on Windows. On other systems, run `npx playwright install chromium` once.
 
 ## Routes
 
@@ -90,23 +108,29 @@ Any other address shows a not-found page.
 ## Architecture
 
 ```text
+e2e/               Browser tests
+tools/             Build and lint helpers
 src/
-  styles/          Bootstrap theme, design tokens, shared styles
+  i18n/            English and Arabic texts
+  styles/          Bootstrap theme, design tokens, global styles
   app/
-    core/          Models, API service, cart and wishlist stores, utilities
+    core/          App-wide services with no business rules: HTTP, i18n, theme, motion, storage, SEO
+    domain/        Business rules and data: catalog, cart, wishlist, orders, auth
     shared/        Reusable components, directives, and pipes
     layouts/       Storefront and admin shells
-    features/
-      products/    List behavior shared by both apps
-      storefront/  Customer pages
-      admin/       Dashboard pages
+    features/      Pages: storefront, admin, login, not-found
 ```
+
+Imports point one way: features and layouts use `shared`, which uses `domain`, which uses `core`. ESLint fails the build when a file breaks this, and when a component has an inline template or inline styles.
 
 - `ProductsService` is the only place that calls the API. It shares and caches requests that several pages need.
 - `loadable()` turns a request into a signal with loading, error, and ready states. It cancels outdated requests.
 - `CartStore`, `WishlistStore`, and `OrdersStore` hold their state in signals and save it to `localStorage`.
 - `AdminOrdersStore` combines orders placed in the browser with the sample orders.
 - `AuthStore` holds the admin session in `sessionStorage`, and `authGuard` checks it on every admin navigation.
+- `salesReport()` turns orders into the figures on the overview. It is a plain function, so it is tested without Angular.
+- `ThemeStore` sets one color, `--app-brand`. Every other brand shade is mixed from it in CSS.
+- `public/boot.js` applies the saved language, theme, and brand color before the first paint.
 - `ProductListPage` holds the search, filter, sort, and paging logic used by both product lists.
 
 ## API
@@ -123,11 +147,20 @@ Products and the demo sign-in come from [DummyJSON](https://dummyjson.com/docs).
 | `POST /auth/login`              | Admin sign-in                       |
 | `GET /auth/me`                  | Name and role of the signed-in user |
 
+## Security
+
+- `public/_headers` sends a strict Content Security Policy with no inline scripts and with Trusted Types, along with HSTS, `nosniff`, and framing protection.
+- Fonts are served from the site itself. The only outside host is DummyJSON.
+- Everything read from `localStorage` and the URL is checked before use.
+- `e2e/security.spec.ts` covers script injection, edited saved data, bypassing sign-in, and redirects to other sites.
+
+These protect the visitor's browser. They do not replace a server: see the limitations below.
+
 ## Deployment
 
 The build is a static site, so any static host works. The live demo runs on Cloudflare Workers, configured in `wrangler.jsonc`.
 
-On any other host, send unknown paths to `index.html`; otherwise refreshing a nested page returns a 404. If the site lives in a subfolder, build with `npm run build -- --base-href /your-folder/`.
+On any other host, set the headers from `public/_headers` in that host's own format if it does not read the file, and send unknown paths to `index.html`; otherwise refreshing a nested page returns a 404. If the site lives in a subfolder, build with `npm run build -- --base-href /your-folder/`.
 
 If you deploy to another domain, update the `og:image` URL in `src/index.html`.
 
@@ -137,6 +170,7 @@ If you deploy to another domain, update the `og:image` URL in `src/index.html`.
 - Checkout places a test order. Nothing is charged or delivered, and it never asks for card details.
 - Orders marked Sample, and their customers, are made up. DummyJSON provides the products.
 - Sign-in uses a public DummyJSON test account (`emilys` / `emilyspass`). The guard only controls what the app shows; a real product would also check access on the server.
+- Product names, descriptions, and reviews stay in English, because DummyJSON has no Arabic. Categories and delivery terms are translated.
 - Products are read-only, because DummyJSON does not save changes.
 - DummyJSON cannot search inside a category, so that combination is filtered in the browser.
 - Pages depend on DummyJSON being available.
