@@ -26,6 +26,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
       { label: 'nav.wishlist', path: '/shop/wishlist' },
       { label: 'nav.cart', path: '/shop/cart' },
       { label: 'nav.orders', path: '/shop/orders' },
+      { label: 'nav.account', path: '/shop/account' },
     ],
   },
 ];

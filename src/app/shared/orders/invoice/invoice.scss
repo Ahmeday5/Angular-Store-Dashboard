@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.sheet {
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+.totals {
+  max-width: 20rem;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+@media print {
+  :host {
+    max-width: none;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  .sheet {
+    padding: 0;
+    box-shadow: none !important;
+  }
+}

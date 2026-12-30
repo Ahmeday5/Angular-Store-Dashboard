@@ -1,0 +1,89 @@
+<app-page-header
+  [heading]="'admin.board.title' | transloco"
+  [summary]="'admin.board.summary' | transloco"
+>
+  <app-order-views />
+</app-page-header>
+
+@let state = board.state();
+@if (state.status === 'loading') {
+  <div class="card card-body p-4"><app-skeleton [count]="6" /></div>
+} @else if (state.status === 'error') {
+  <div class="card">
+    <app-error-state [messageKey]="state.messageKey" (retry)="board.reload()" />
+  </div>
+} @else {
+  <div class="board" cdkDropListGroup cdkScrollable>
+    @for (column of columns(); track column.status) {
+      <section class="column" [attr.aria-label]="'orders.status.' + column.status | transloco">
+        <h2 class="d-flex align-items-center justify-content-between fs-6 px-2 mb-2">
+          <app-order-status-badge [status]="column.status" />
+          <span class="small text-secondary tabular">{{ column.total | num }}</span>
+        </h2>
+        <ul
+          class="cards list-unstyled"
+          cdkDropList
+          cdkDropListSortingDisabled
+          [cdkDropListData]="column.status"
+          [cdkDropListEnterPredicate]="canEnter"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (order of column.orders; track order.id) {
+            @let targets = moves(order);
+            <li
+              class="card card-body p-3"
+              cdkDrag
+              [class.fixed]="targets.length === 0"
+              [cdkDragData]="order"
+              [cdkDragDisabled]="busy() || targets.length === 0"
+              [cdkDragStartDelay]="dragDelay"
+            >
+              <span class="d-flex justify-content-between gap-2">
+                <a
+                  class="fw-semibold text-reset"
+                  draggable="false"
+                  [routerLink]="['/admin/orders', order.id]"
+                  >{{ order.id }}</a
+                >
+                <span class="tabular">{{ order.total | money }}</span>
+              </span>
+              <bdi class="text-truncate">{{ order.customer.name }}</bdi>
+              <span class="small text-secondary"
+                >{{ order.placedAt | day: 'day' }} ·
+                {{ 'count.items' | plural: order.lines.length }}
+                @if (order.paymentMethod === 'card' && order.paymentStatus === 'unpaid') {
+                  · {{ 'orders.paymentStatuses.unpaid' | transloco }}
+                }
+              </span>
+              @for (target of targets; track target) {
+                @if (nextLabels[target]; as label) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary mt-2"
+                    [disabled]="busy()"
+                    [attr.aria-label]="(label | transloco) + ', ' + order.id"
+                    (click)="move(order, target)"
+                  >
+                    {{ label | transloco }}
+                  </button>
+                }
+              }
+            </li>
+          } @empty {
+            <li class="small text-secondary text-center p-3">
+              {{ 'admin.board.empty' | transloco }}
+            </li>
+          }
+        </ul>
+        @if (column.total > column.orders.length) {
+          <a
+            class="small fw-semibold d-block text-center py-2"
+            routerLink="/admin/orders"
+            [queryParams]="{ status: column.status }"
+            >{{ 'common.seeAll' | transloco }}</a
+          >
+        }
+      </section>
+    }
+  </div>
+}

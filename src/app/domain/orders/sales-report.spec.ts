@@ -1,79 +1,44 @@
-import { Order } from './order.model';
-import { changeRatio, salesReport } from './sales-report';
+import { changeRatio, lastDays, toRange, toSalesReport } from './sales-report';
 
-describe('salesReport', () => {
-  const today = new Date(2026, 2, 31, 15);
-
-  function order(day: Date, total: number, changes: Partial<Order> = {}): Order {
-    return {
-      id: `HLD-${total}`,
-      placedAt: day.toISOString(),
-      status: 'delivered',
-      customer: { name: '', email: '', phone: '', address: '', city: '' },
-      lines: [{ productId: 1, title: 'Lamp', thumbnail: '', price: total, quantity: 1 }],
-      subtotal: total,
-      total,
-      ...changes,
-    };
-  }
-
-  it('covers every day of both periods, today last', () => {
-    const { days, previousDays } = salesReport([], 30, today);
-    expect(days).toHaveLength(30);
-    expect(previousDays).toHaveLength(30);
-    expect(days.at(-1)?.date).toEqual(new Date(2026, 2, 31));
-    expect(previousDays.at(-1)?.date).toEqual(new Date(2026, 2, 1));
-    const dates = [...previousDays, ...days].map((day) => day.date.toDateString());
-    expect(new Set(dates).size).toBe(60);
+describe('sales report', () => {
+  it('counts back from today, over the end of a month and a year', () => {
+    expect(lastDays(7, new Date(2026, 0, 3))).toEqual({ from: '2025-12-28', to: '2026-01-03' });
+    expect(lastDays(1, new Date(2026, 2, 9, 23, 59))).toEqual({
+      from: '2026-03-09',
+      to: '2026-03-09',
+    });
   });
 
-  it('puts orders in the right period, by local date', () => {
-    const report = salesReport(
-      [
-        order(new Date(2026, 2, 31, 0, 1), 100),
-        order(new Date(2026, 2, 25, 23, 59), 50),
-        order(new Date(2026, 2, 24, 23, 59), 30),
-        order(new Date(2026, 1, 1), 999),
-      ],
-      7,
-      today,
-    );
-    expect(report.totals).toEqual({ revenue: 150, orders: 2, averageOrder: 75 });
-    expect(report.previousTotals).toEqual({ revenue: 30, orders: 1, averageOrder: 30 });
+  it('keeps the calendar day in every time zone', () => {
+    const totals = { revenue: 0, orders: 0, units: 0, averageOrder: 0 };
+    const { days } = toSalesReport({
+      totals,
+      previous: totals,
+      days: [{ date: '2026-01-31', revenue: 5, orders: 1 }],
+      previousDays: [],
+      categories: [],
+      products: [],
+    });
+    expect(days).toEqual([{ date: new Date(2026, 0, 31), revenue: 5, orders: 1 }]);
   });
 
-  it('leaves out cancelled orders', () => {
-    const { totals, products } = salesReport([order(today, 80, { status: 'cancelled' })], 7, today);
-    expect(totals).toEqual({ revenue: 0, orders: 0, averageOrder: 0 });
-    expect(products).toEqual([]);
-  });
-
-  it('ranks products by revenue in the current period only', () => {
-    const line = { title: '', thumbnail: '' };
-    const lines = [
-      { ...line, productId: 1, price: 5, quantity: 4 },
-      { ...line, productId: 2, price: 30, quantity: 1 },
-    ];
-    const { products } = salesReport(
-      [
-        order(today, 50, { lines }),
-        order(today, 20, { lines: [lines[0]] }),
-        order(new Date(2026, 2, 20), 500, { lines: [{ ...lines[1], quantity: 9 }] }),
-      ],
-      7,
-      today,
-    );
-    expect(products.map(({ productId, units, revenue }) => [productId, units, revenue])).toEqual([
-      [1, 8, 40],
-      [2, 1, 30],
-    ]);
+  it('compares with the period before, when there was one', () => {
+    expect(changeRatio(150, 100)).toBe(0.5);
+    expect(changeRatio(150, 0)).toBeNull();
   });
 });
 
-describe('changeRatio', () => {
-  it('compares with the previous period, when there is one', () => {
-    expect(changeRatio(150, 100)).toBe(0.5);
-    expect(changeRatio(50, 100)).toBe(-0.5);
-    expect(changeRatio(50, 0)).toBeNull();
+describe('toRange', () => {
+  it('takes two days in order, up to a year apart', () => {
+    expect(toRange('2026-01-31', '2026-01-31')).toEqual({ from: '2026-01-31', to: '2026-01-31' });
+    expect(toRange('2025-01-01', '2026-01-01')).not.toBeNull();
+    expect(toRange('2025-01-01', '2026-01-02')).toBeNull();
+    expect(toRange('2026-02-02', '2026-02-01')).toBeNull();
+  });
+
+  it('refuses days that do not exist and anything else from the address', () => {
+    expect(toRange('2026-02-30', '2026-03-01')).toBeNull();
+    expect(toRange(undefined, '2026-03-01')).toBeNull();
+    expect(toRange('yesterday', '2026-03-01')).toBeNull();
   });
 });

@@ -13,6 +13,15 @@
   background: var(--app-brand-deep);
 }
 
+.tour-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 main:focus {
   outline: none;
 }

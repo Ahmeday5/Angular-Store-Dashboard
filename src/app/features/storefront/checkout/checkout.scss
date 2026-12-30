@@ -1,18 +1,109 @@
-/* Keeps a field focused after a failed submit clear of the sticky header. */
-.form-control {
-  scroll-margin-top: calc(var(--app-header-height) + 3rem);
+.steps {
+  display: flex;
+  scroll-margin-top: calc(var(--app-header-height) + 1rem);
 }
 
-.invalid-feedback {
-  animation: nudge 360ms var(--app-ease);
-}
+.step {
+  position: relative;
+  flex: 1;
 
-@keyframes nudge {
-  25% {
-    transform: translateX(-5px);
+  button {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bs-secondary-color);
   }
 
-  60% {
-    transform: translateX(4px);
+  // The line to the next step.
+  &:not(:last-child)::before,
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    inset-inline: calc(50% + 1.5rem) calc(-50% + 1.5rem);
+    height: 2px;
+    background: var(--bs-border-color);
+  }
+
+  &:not(:last-child)::after {
+    background: var(--app-brand-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--app-ease);
+  }
+
+  &.done::after {
+    transform: none !important;
+  }
+
+  &.done button,
+  &.current button {
+    color: var(--bs-body-color);
+    font-weight: 600;
+  }
+}
+
+:host-context([dir='rtl']) .step::after {
+  transform-origin: right;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 50%;
+  background: var(--bs-body-bg);
+  transition:
+    background-color 300ms var(--app-ease),
+    border-color 300ms var(--app-ease);
+
+  .done &,
+  .current & {
+    border-color: var(--app-brand);
+    background: var(--app-brand);
+    color: #fff;
+  }
+}
+
+.name {
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.pane {
+  animation: pane-in 360ms var(--app-ease);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  cursor: pointer;
+  transition: border-color var(--app-duration) var(--app-ease);
+
+  &:has(:checked) {
+    border-color: var(--app-brand-ink);
+    background: var(--bs-primary-bg-subtle);
+  }
+
+  .form-check-input {
+    flex-shrink: 0;
+    margin: 0;
+  }
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }

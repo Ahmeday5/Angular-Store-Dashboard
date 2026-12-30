@@ -1,0 +1,131 @@
+@let filter = filters();
+<app-page-header
+  [heading]="'admin.customers.title' | transloco"
+  [summary]="'admin.customers.summary' | transloco"
+>
+  <app-export-button name="customers" [rows]="csv" />
+</app-page-header>
+
+<div class="card overflow-hidden">
+  <div class="row g-2 p-3" role="search" [attr.aria-label]="'admin.customers.filter' | transloco">
+    <div class="col-12 col-md">
+      <div class="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          #search
+          type="search"
+          class="form-control"
+          [attr.placeholder]="'admin.customers.searchHint' | transloco"
+          [attr.aria-label]="'admin.customers.search' | transloco"
+          [value]="q() ?? ''"
+          (input)="updateFilters({ q: search.value || null }, true)"
+        />
+      </div>
+    </div>
+    <div class="col-12 col-md-4 col-xl-3">
+      <select
+        #sortSelect
+        class="form-select"
+        [attr.aria-label]="'products.sort' | transloco"
+        (change)="updateFilters({ sort: sortSelect.value === sorts[0] ? null : sortSelect.value })"
+      >
+        @for (option of sorts; track option) {
+          <option [value]="option" [selected]="option === filter.sort">
+            {{ 'admin.customers.sorts.' + option | transloco }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @let state = results.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton class="border-top p-3" [count]="pageSize()" />
+    }
+    @case ('error') {
+      <app-error-state
+        class="border-top"
+        [messageKey]="state.messageKey"
+        (retry)="results.reload()"
+      />
+    }
+    @case ('ready') {
+      @if (state.data.customers.length > 0) {
+        <div
+          class="refreshable table-responsive border-top"
+          [class.refreshing]="state.refreshing"
+          [attr.aria-busy]="state.refreshing"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'admin.customers.title' | transloco"
+        >
+          <table class="table table-hover align-middle text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.customers.customer' | transloco }}</th>
+                <th scope="col">{{ 'admin.customers.city' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.customers.orders' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.customers.spent' | transloco }}</th>
+                <th scope="col">{{ 'admin.customers.lastOrder' | transloco }}</th>
+                <th scope="col">
+                  <span class="visually-hidden">{{ 'admin.orders.actions' | transloco }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (customer of state.data.customers; track customer.email) {
+                <tr>
+                  <td>
+                    <bdi class="fw-semibold">{{ customer.name }}</bdi>
+                    <div class="small text-secondary">{{ customer.email }}</div>
+                  </td>
+                  <td>
+                    <bdi>{{ customer.city }}</bdi>
+                  </td>
+                  <td class="text-end tabular">{{ customer.orders | num }}</td>
+                  <td class="text-end tabular">{{ customer.spent | money }}</td>
+                  <td class="tabular">{{ customer.lastOrderAt | day }}</td>
+                  <td class="text-end">
+                    <button
+                      type="button"
+                      class="btn btn-icon"
+                      [attr.aria-label]="
+                        'admin.customers.open' | transloco: { name: customer.name }
+                      "
+                      (click)="opened.set(customer)"
+                    >
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          class="d-block border-top p-3"
+          [page]="currentPage()"
+          [pageSize]="pageSize()"
+          [pageSizes]="pageSizes"
+          [total]="state.data.total"
+        />
+      } @else {
+        <app-empty-state
+          class="border-top"
+          icon="bi-people"
+          [title]="'admin.customers.empty' | transloco"
+          [message]="'admin.customers.emptyBody' | transloco"
+        >
+          <button type="button" class="btn btn-primary" (click)="updateFilters({ q: null })">
+            {{ 'admin.customers.showAll' | transloco }}
+          </button>
+        </app-empty-state>
+      }
+    }
+  }
+</div>
+
+@if (opened(); as customer) {
+  <app-customer-panel [customer]="customer" (closed)="opened.set(null)" />
+}

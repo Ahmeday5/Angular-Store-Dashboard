@@ -23,10 +23,24 @@
 
   <app-admin-breadcrumbs class="me-auto overflow-hidden" />
 
-  <app-quick-search />
+  <app-quick-search data-tour="search" />
   <app-language-toggle class="d-none d-md-inline" />
   <app-theme-toggle class="d-none d-md-inline" />
-  <app-preferences-menu />
+  <app-preferences-menu data-tour="preferences" />
+  <button
+    type="button"
+    class="btn btn-icon d-none d-md-inline-grid"
+    [attr.aria-label]="'tour.start' | transloco"
+    (click)="touring.set(true)"
+  >
+    <i class="bi bi-question-circle" aria-hidden="true"></i>
+  </button>
 
-  <app-admin-notifications />
+  @if (auth.isAdmin()) {
+    <app-admin-notifications data-tour="stock" />
+  }
 </div>
+
+@if (touring()) {
+  <app-tour [steps]="tour" (closed)="touring.set(false)" />
+}

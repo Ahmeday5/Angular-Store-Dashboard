@@ -1,0 +1,39 @@
+// Covers the page without hiding it: the shade is the shadow around the lit element.
+dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+
+  &::backdrop {
+    background: none;
+  }
+}
+
+.light {
+  position: absolute;
+  border-radius: var(--bs-border-radius);
+  outline: 3px solid var(--app-accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 200vmax rgb(5 15 12 / 0.6);
+  transition: all 320ms var(--app-ease);
+  pointer-events: none;
+}
+
+.step {
+  position: absolute;
+  transition:
+    top 320ms var(--app-ease),
+    left 320ms var(--app-ease);
+  animation: step-in 320ms var(--app-ease);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+  }
+}

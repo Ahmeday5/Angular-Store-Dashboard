@@ -1,0 +1,78 @@
+@let state = addresses.state();
+<section aria-labelledby="addresses-title">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 id="addresses-title" class="h4 mb-0">{{ 'account.addresses' | transloco }}</h2>
+    @if (editing() === null && state.status === 'ready' && state.data.length < max) {
+      <button type="button" class="btn btn-outline-primary" (click)="edit()">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{{ 'account.addAddress' | transloco }}
+      </button>
+    }
+  </div>
+  @if (editing() !== null) {
+    <form class="card card-body p-4 mb-3" novalidate [formGroup]="form" (ngSubmit)="save()">
+      @for (field of fields; track field.name) {
+        <app-form-field
+          [name]="field.name"
+          [type]="field.type"
+          [autocomplete]="field.autocomplete"
+          [control]="form.controls[field.name]"
+          [submitted]="submitted()"
+        />
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ 'account.saveAddress' | transloco }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="editing.set(null)">
+          {{ 'common.cancel' | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton [count]="2" />
+    }
+    @case ('error') {
+      <app-error-state [messageKey]="state.messageKey" (retry)="addresses.reload()" />
+    }
+    @case ('ready') {
+      <ul class="list-unstyled vstack gap-3 mb-0">
+        @for (item of state.data; track item.id) {
+          <li class="card card-body flex-row gap-3 p-4" animate.leave="row-leave">
+            <div class="me-auto text-break">
+              <h3 class="h6">
+                <bdi>{{ item.label }}</bdi>
+              </h3>
+              <bdi class="d-block">{{ item.name }}</bdi>
+              <bdi class="d-block">{{ item.address }}, {{ item.city }}</bdi>
+              <bdi class="d-block text-secondary" dir="ltr">{{ item.phone }}</bdi>
+            </div>
+            <div class="d-flex flex-shrink-0">
+              <button
+                type="button"
+                class="btn btn-icon"
+                [attr.aria-label]="'account.editNamed' | transloco: { label: item.label }"
+                (click)="edit(item)"
+              >
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-icon text-danger"
+                [attr.aria-label]="'account.deleteNamed' | transloco: { label: item.label }"
+                (click)="delete(item)"
+              >
+                <i class="bi bi-trash3" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+        } @empty {
+          @if (editing() === null) {
+            <li class="text-secondary">{{ 'account.noAddresses' | transloco }}</li>
+          }
+        }
+      </ul>
+    }
+  }
+</section>

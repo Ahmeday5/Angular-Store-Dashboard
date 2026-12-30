@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { loadable } from '@core/http/loadable';
 import { PluralPipe } from '@core/i18n/format.pipes';
-import { AdminOrdersStore } from '@domain/orders/admin-orders.store';
-import { salesReport } from '@domain/orders/sales-report';
+import { AdminOrdersService } from '@domain/orders/admin-orders.service';
+import { lastDays } from '@domain/orders/sales-report';
 import { AnimatedNumber } from '@shared/ui/animated-number/animated-number';
 
 const DAYS = 7;
@@ -17,12 +18,17 @@ const DAYS = 7;
   host: { class: 'd-block' },
 })
 export class SalesToday {
-  private readonly orders = inject(AdminOrdersStore);
+  private readonly orders = inject(AdminOrdersService);
+  private readonly report = loadable(
+    this.orders.version,
+    () => this.orders.report(lastDays(DAYS)),
+    { keepPrevious: true },
+  );
 
   protected readonly sales = computed(() => {
-    const state = this.orders.state();
+    const state = this.report.state();
     if (state.status !== 'ready') return null;
-    const { days } = salesReport(state.data, DAYS);
+    const { days } = state.data;
     const best = Math.max(1, ...days.map(({ revenue }) => revenue));
     return {
       today: days[DAYS - 1],

@@ -79,3 +79,10 @@ main router-outlet + * {
     }
   }
 }
+
+// Paper is white, also when the dark theme is on.
+@media print {
+  body {
+    background: #fff !important;
+  }
+}

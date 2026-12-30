@@ -52,6 +52,8 @@
       <app-product-grid [products]="featured()" />
     </section>
 
+    <app-recently-viewed />
+
     <app-home-promos class="mt-6" [deal]="bestDeal()" [fragrance]="topFragrance()" />
 
     @let suggested = suggestions();

@@ -1,0 +1,58 @@
+@let person = customer();
+<app-drawer [heading]="person.name" (closed)="closed.emit()">
+  <address class="mb-4 text-break">
+    <a class="d-block" [href]="'mailto:' + person.email">{{ person.email }}</a>
+    <bdi class="d-block" dir="ltr">{{ person.phone }}</bdi>
+    <bdi class="d-block">{{ person.city }}</bdi>
+  </address>
+
+  <dl class="row g-2 mb-4 text-center">
+    <div class="col">
+      <div class="bg-body-tertiary rounded-3 p-3 h-100">
+        <dt class="small fw-normal text-secondary">{{ 'admin.customers.orders' | transloco }}</dt>
+        <dd class="h5 tabular mb-0">{{ person.orders | num }}</dd>
+      </div>
+    </div>
+    <div class="col">
+      <div class="bg-body-tertiary rounded-3 p-3 h-100">
+        <dt class="small fw-normal text-secondary">{{ 'admin.customers.spent' | transloco }}</dt>
+        <dd class="h5 tabular mb-0">{{ person.spent | money }}</dd>
+      </div>
+    </div>
+  </dl>
+
+  <h3 class="h6">{{ 'admin.overview.recentOrders' | transloco }}</h3>
+  @let state = latest.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton />
+    }
+    @case ('error') {
+      <app-error-state [messageKey]="state.messageKey" (retry)="latest.reload()" />
+    }
+    @case ('ready') {
+      <ul class="list-unstyled mb-3">
+        @for (order of state.data.orders; track order.id) {
+          <li class="border-bottom">
+            <a
+              class="d-flex align-items-center gap-3 py-2 text-body text-decoration-none"
+              [routerLink]="['/admin/orders', order.id]"
+            >
+              <span class="me-auto">
+                <span class="d-block fw-semibold">{{ order.id }}</span>
+                <span class="small text-secondary">{{ order.placedAt | day }}</span>
+              </span>
+              <app-order-status-badge [status]="order.status" />
+              <span class="tabular">{{ order.total | money }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+      @if (state.data.total > listed) {
+        <a class="fw-semibold" routerLink="/admin/orders" [queryParams]="{ q: person.email }">{{
+          'common.seeAll' | transloco
+        }}</a>
+      }
+    }
+  }
+</app-drawer>

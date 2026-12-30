@@ -1,9 +1,24 @@
-<div class="stage product-media ratio ratio-1x1 rounded-4 overflow-hidden">
+<button
+  type="button"
+  class="stage product-media ratio ratio-1x1 rounded-4 overflow-hidden"
+  [class.morph]="morph()"
+  [attr.aria-label]="'product.zoom' | transloco"
+  (click)="viewing.set(true)"
+  (pointermove)="follow($event)"
+>
   <!-- A new element per image replays the fade and resets the fallback. -->
   @for (source of [current()]; track source) {
-    <img #image class="main-image" appImageFallback [src]="source" [alt]="title()" />
+    <img
+      #image
+      class="main-image"
+      appImageFallback
+      [src]="source"
+      [alt]="title()"
+      [style.transform-origin]="origin()"
+    />
   }
-</div>
+  <span class="hint" aria-hidden="true"><i class="bi bi-arrows-fullscreen"></i></span>
+</button>
 @if (images().length > 1) {
   <div class="d-flex flex-wrap gap-2 mt-3">
     @for (image of images(); track image) {
@@ -23,4 +38,12 @@
       </button>
     }
   </div>
+}
+@if (viewing()) {
+  <app-image-viewer
+    [images]="images()"
+    [title]="title()"
+    [start]="selected()"
+    (closed)="selected.set($event); viewing.set(false)"
+  />
 }

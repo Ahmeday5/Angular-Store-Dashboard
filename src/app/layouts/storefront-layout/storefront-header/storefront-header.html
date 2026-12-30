@@ -14,24 +14,27 @@
     }
   </nav>
 
-  <form
-    class="search d-none d-lg-block ms-auto me-lg-2"
-    role="search"
-    (submit)="search($event, desktopSearch)"
-  >
-    <i class="bi bi-search" aria-hidden="true"></i>
-    <input
-      #desktopSearch
-      type="search"
-      class="form-control bg-body-tertiary border-0"
-      [attr.placeholder]="'nav.search' | transloco"
-      [attr.aria-label]="'nav.search' | transloco"
-    />
-  </form>
+  <app-search-box
+    data-tour="search"
+    class="desktop-search d-none d-lg-block ms-auto me-lg-2"
+    name="search"
+  />
 
   <app-language-toggle class="d-none d-md-inline ms-auto ms-lg-0" />
   <app-theme-toggle class="d-none d-md-inline" />
-  <app-preferences-menu />
+  <app-preferences-menu data-tour="preferences" />
+  <a
+    class="btn btn-icon d-none d-md-inline-grid"
+    routerLink="/shop/account"
+    [attr.aria-label]="'nav.account' | transloco"
+  >
+    <i
+      class="bi"
+      [class.bi-person]="!auth.account()"
+      [class.bi-person-check-fill]="auth.account()"
+      aria-hidden="true"
+    ></i>
+  </a>
   <app-count-link
     label="nav.wishlist"
     path="/shop/wishlist"
@@ -41,11 +44,11 @@
   />
   <app-count-link
     appCartTarget
+    data-tour="cart"
     label="nav.cart"
-    path="/shop/cart"
     icon="bi-bag"
     [count]="cart.count()"
-    (click)="menuOpen.set(false)"
+    (click)="menuOpen.set(false); drawer.open()"
   />
 
   <button
@@ -71,18 +74,9 @@
   class="mobile-menu d-lg-none bg-body border-bottom shadow position-absolute w-100 p-3"
   [hidden]="!menuOpen()"
 >
-  <form class="search mb-3" role="search" (submit)="search($event, mobileSearch)">
-    <i class="bi bi-search" aria-hidden="true"></i>
-    <input
-      #mobileSearch
-      type="search"
-      class="form-control bg-body-tertiary border-0"
-      [attr.placeholder]="'nav.search' | transloco"
-      [attr.aria-label]="'nav.search' | transloco"
-    />
-  </form>
+  <app-search-box class="mb-3" name="mobile-search" (done)="menuOpen.set(false)" />
   <nav class="d-md-none" [attr.aria-label]="'nav.mobile' | transloco">
-    @for (item of links; track item.path) {
+    @for (item of mobileLinks; track item.path) {
       <a
         class="nav-item d-flex align-items-center gap-3 rounded p-3"
         [routerLink]="item.path"

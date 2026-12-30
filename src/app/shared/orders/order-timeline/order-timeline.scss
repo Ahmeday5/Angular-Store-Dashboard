@@ -1,0 +1,58 @@
+.step {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+
+  // The line down to the next step, filled once that step is reached.
+  &:not(:last-child)::before,
+  &:not(:last-child):has(+ .done)::after {
+    content: '';
+    position: absolute;
+    inset-block: 2.5rem 0;
+    inset-inline-start: calc(1.25rem - 1px);
+    width: 2px;
+    background: var(--bs-border-color);
+  }
+
+  &:not(:last-child):has(+ .done)::after {
+    background: var(--app-brand-ink);
+    transform-origin: top;
+    animation: fill 500ms calc(var(--order) * 300ms + 200ms) var(--app-ease) backwards;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  &:not(.done) {
+    color: var(--bs-secondary-color);
+  }
+}
+
+.dot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--bs-border-color);
+  border-radius: 50%;
+
+  .done & {
+    border-color: var(--app-brand);
+    background: var(--app-brand);
+    color: #fff;
+  }
+
+  .cancelled & {
+    border-color: var(--bs-danger);
+    background: var(--bs-danger);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}

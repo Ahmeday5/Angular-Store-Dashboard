@@ -1,0 +1,6 @@
+@if (products().length > 0) {
+  <section class="mt-6" aria-labelledby="recent-title">
+    <h2 id="recent-title" class="mb-4">{{ 'product.recentlyViewed' | transloco }}</h2>
+    <app-product-grid [products]="products()" />
+  </section>
+}

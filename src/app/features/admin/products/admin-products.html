@@ -2,7 +2,14 @@
 <app-page-header
   [heading]="'admin.products.title' | transloco"
   [summary]="'admin.products.summary' | transloco"
-/>
+>
+  <div class="d-flex flex-wrap gap-2">
+    <app-export-button name="products" [rows]="csv" />
+    <a class="btn btn-primary" routerLink="/admin/products/new" queryParamsHandling="preserve">
+      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{{ 'admin.products.add' | transloco }}
+    </a>
+  </div>
+</app-page-header>
 
 <div class="card overflow-hidden">
   <div class="row g-2 p-3" role="search" [attr.aria-label]="'products.filter' | transloco">
@@ -142,6 +149,16 @@
                     >
                       <i class="bi bi-eye" aria-hidden="true"></i>
                     </button>
+                    <a
+                      class="btn btn-icon"
+                      [attr.aria-label]="
+                        'admin.products.editNamed' | transloco: { title: product.title }
+                      "
+                      [routerLink]="['/admin/products', product.id, 'edit']"
+                      queryParamsHandling="preserve"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
                     <a
                       class="btn btn-icon"
                       [attr.aria-label]="

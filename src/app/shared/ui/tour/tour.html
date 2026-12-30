@@ -1,0 +1,44 @@
+<dialog #dialog aria-labelledby="tour-title" (close)="closed.emit()">
+  @if (step(); as step) {
+    <div
+      class="light"
+      [style.top.px]="box().top"
+      [style.left.px]="box().left"
+      [style.width.px]="box().width"
+      [style.height.px]="box().height"
+    ></div>
+    <div
+      class="step bg-body text-body rounded-4 shadow-lg p-4"
+      [style.top.px]="card().top"
+      [style.left.px]="card().left"
+      [style.width.px]="card().width"
+    >
+      <div aria-live="polite">
+        <p class="small text-secondary mb-1 tabular">
+          {{
+            'tour.progress' | transloco: { step: index() + 1 | num, total: shown().length | num }
+          }}
+        </p>
+        <h2 id="tour-title" class="h5">{{ step.title | transloco }}</h2>
+        <p class="small">{{ step.body | transloco }}</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-link px-0 me-auto" (click)="dialog.close()">
+          {{ 'tour.skip' | transloco }}
+        </button>
+        @if (index() > 0) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="goTo(index() - 1)"
+          >
+            {{ 'checkout.back' | transloco }}
+          </button>
+        }
+        <button type="button" class="btn btn-sm btn-primary" (click)="goTo(index() + 1)">
+          {{ (isLast() ? 'tour.done' : 'tour.next') | transloco }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

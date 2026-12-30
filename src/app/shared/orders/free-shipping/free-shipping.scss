@@ -1,0 +1,13 @@
+.track {
+  height: 0.5rem;
+  background: var(--bs-secondary-bg);
+}
+
+.fill {
+  background: var(--app-brand-ink);
+  transition: width 600ms var(--app-ease);
+
+  &.full {
+    background: var(--bs-success);
+  }
+}

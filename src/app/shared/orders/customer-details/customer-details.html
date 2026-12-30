@@ -2,29 +2,38 @@
   <div>
     <dt class="small fw-normal text-secondary">{{ 'orders.name' | transloco }}</dt>
     <dd class="mb-0">
-      <bdi>{{ customer().name }}</bdi>
+      <bdi>{{ order().customer.name }}</bdi>
     </dd>
   </div>
   <div>
     <dt class="small fw-normal text-secondary">{{ 'orders.contact' | transloco }}</dt>
     <dd class="mb-0">
-      <bdi>{{ customer().email }}</bdi>
+      <bdi>{{ order().customer.email }}</bdi>
     </dd>
     <dd class="tabular mb-0">
-      <bdi dir="ltr">{{ customer().phone }}</bdi>
+      <bdi dir="ltr">{{ order().customer.phone }}</bdi>
     </dd>
   </div>
   <div>
     <dt class="small fw-normal text-secondary">{{ 'orders.deliveryAddress' | transloco }}</dt>
     <dd class="mb-0">
-      <bdi>{{ customer().address }}</bdi>
+      <bdi>{{ order().customer.address }}</bdi>
     </dd>
     <dd class="mb-0">
-      <bdi>{{ customer().city }}</bdi>
+      <bdi>{{ order().customer.city }}</bdi>
     </dd>
   </div>
   <div>
     <dt class="small fw-normal text-secondary">{{ 'orders.payment' | transloco }}</dt>
-    <dd class="mb-0">{{ 'orders.cash' | transloco }}</dd>
+    <dd class="mb-0">
+      {{ 'orders.paymentMethods.' + order().paymentMethod | transloco }}
+      <span class="text-secondary"
+        >({{ 'orders.paymentStatuses.' + order().paymentStatus | transloco }})</span
+      >
+    </dd>
+  </div>
+  <div>
+    <dt class="small fw-normal text-secondary">{{ 'cart.shipping' | transloco }}</dt>
+    <dd class="mb-0">{{ 'checkout.methods.' + order().shippingMethod | transloco }}</dd>
   </div>
 </dl>

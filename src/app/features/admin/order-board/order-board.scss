@@ -1,0 +1,66 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(15rem, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0.5rem;
+  border-radius: var(--bs-border-radius-lg);
+  background: color-mix(in srgb, var(--bs-secondary-color) 9%, transparent);
+  scroll-snap-align: start;
+}
+
+.cards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 10rem;
+  max-height: max(24rem, calc(100dvh - 21rem));
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border-radius: var(--bs-border-radius);
+  outline: 2px dashed transparent;
+  outline-offset: -2px;
+  transition:
+    background-color var(--app-duration) var(--app-ease),
+    outline-color var(--app-duration) var(--app-ease);
+
+  // Where the card in the hand may go.
+  &.cdk-drop-list-receiving {
+    outline-color: var(--app-focus);
+  }
+
+  &.cdk-drop-list-dragging {
+    background: color-mix(in oklab, var(--app-brand) 12%, transparent);
+  }
+}
+
+.card {
+  flex-shrink: 0;
+  cursor: grab;
+
+  &.fixed {
+    cursor: default;
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--bs-box-shadow-lg);
+  cursor: grabbing;
+  rotate: 2deg;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating {
+  transition: transform 220ms var(--app-ease);
+}

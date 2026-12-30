@@ -1,0 +1,15 @@
+<p class="small mb-2" role="status">
+  <i class="bi bi-truck me-2" aria-hidden="true"></i>
+  @if (missing() > 0) {
+    {{ 'cart.untilFreeShipping' | transloco: { amount: missing() | money } }}
+  } @else {
+    <span class="fw-semibold text-success">{{ 'cart.freeShippingReached' | transloco }}</span>
+  }
+</p>
+<div class="track rounded-pill overflow-hidden" aria-hidden="true">
+  <div
+    class="fill h-100 rounded-pill"
+    [class.full]="missing() <= 0"
+    [style.width.%]="percent()"
+  ></div>
+</div>

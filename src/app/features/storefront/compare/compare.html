@@ -1,0 +1,146 @@
+<app-page-header [heading]="'compare.title' | transloco" [summary]="'compare.summary' | transloco">
+  @if (compare.ids().length > 0) {
+    <button type="button" class="btn btn-link link-danger p-0" (click)="compare.clear()">
+      {{ 'compare.clear' | transloco }}
+    </button>
+  }
+</app-page-header>
+
+@let state = products.state();
+@switch (state.status) {
+  @case ('loading') {
+    <app-skeleton variant="products" [count]="4" />
+  }
+  @case ('error') {
+    <app-error-state [messageKey]="state.messageKey" (retry)="products.reload()" />
+  }
+  @case ('ready') {
+    @if (state.data.length > 0) {
+      <!-- Focusable, so the keyboard can scroll it sideways. -->
+      <div
+        class="table-responsive"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'compare.title' | transloco"
+      >
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="visually-hidden">{{ 'compare.feature' | transloco }}</span>
+              </th>
+              @for (item of state.data; track item.id) {
+                <th scope="col" class="product fw-normal align-top">
+                  <div class="product-media ratio ratio-1x1 rounded-3 overflow-hidden mb-3">
+                    <img appImageFallback [src]="item.thumbnail" alt="" />
+                  </div>
+                  <a
+                    class="d-block fw-semibold text-reset"
+                    [routerLink]="['/shop/product', item.id]"
+                    ><bdi>{{ item.title }}</bdi></a
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-link link-danger btn-sm p-0 mt-1"
+                    [attr.aria-label]="'compare.removeNamed' | transloco: { title: item.title }"
+                    (click)="compare.remove(item.id)"
+                  >
+                    {{ 'compare.remove' | transloco }}
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{{ 'compare.price' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>
+                  <app-price [amount]="item.price" [discountPercentage]="item.discountPercentage" />
+                </td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'compare.rating' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td><app-rating [value]="item.rating" /></td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'compare.stock' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td [class.text-danger]="item.stock === 0">
+                  {{
+                    item.stock > 0
+                      ? ('product.inStock' | transloco: { stock: item.stock | num })
+                      : ('product.outOfStock' | transloco)
+                  }}
+                </td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'compare.brand' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>
+                  <bdi>{{ item.brand || '—' }}</bdi>
+                </td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'compare.category' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>{{ item.category | term: 'category' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'product.shipping' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>{{ item.shippingInformation | term: 'policy' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'product.returns' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>{{ item.returnPolicy | term: 'policy' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">{{ 'product.warranty' | transloco }}</th>
+              @for (item of state.data; track item.id) {
+                <td>{{ item.warrantyInformation | term: 'policy' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="visually-hidden">{{ 'product.add' | transloco }}</span>
+              </th>
+              @for (item of state.data; track item.id) {
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-primary w-100"
+                    [disabled]="item.stock === 0"
+                    [attr.aria-label]="'product.addNamed' | transloco: { title: item.title }"
+                    (click)="actions.addToCart(item)"
+                  >
+                    {{ (item.stock === 0 ? 'product.soldOut' : 'product.add') | transloco }}
+                  </button>
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <app-empty-state
+        icon="bi-layout-split"
+        [title]="'compare.empty' | transloco"
+        [message]="'compare.emptyBody' | transloco"
+      >
+        <a class="btn btn-primary" routerLink="/shop/products">{{
+          'products.browse' | transloco
+        }}</a>
+      </app-empty-state>
+    }
+  }
+}

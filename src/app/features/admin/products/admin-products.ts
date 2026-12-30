@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { map, Observable } from 'rxjs';
+import { CsvRow } from '@core/files/csv';
 import { MoneyPipe, NumberPipe } from '@core/i18n/format.pipes';
 import { SortDirection, SortField } from '@domain/catalog/product.model';
 import { ProductListPage, sortParam } from '@shared/catalog/product-list-page';
@@ -8,6 +10,7 @@ import { TermPipe } from '@shared/catalog/term.pipe';
 import { ImageFallback } from '@shared/directives/image-fallback';
 import { EmptyState } from '@shared/ui/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/error-state/error-state';
+import { ExportButton } from '@shared/ui/export-button/export-button';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Pagination } from '@shared/ui/pagination/pagination';
 import { Rating } from '@shared/ui/rating/rating';
@@ -36,6 +39,7 @@ const COLUMNS: readonly Column[] = [
   imports: [
     EmptyState,
     ErrorState,
+    ExportButton,
     ImageFallback,
     MoneyPipe,
     NumberPipe,
@@ -63,6 +67,35 @@ export class AdminProducts extends ProductListPage {
       direction: active?.field === column.field ? active.direction : null,
     }));
   });
+
+  private readonly transloco = inject(TranslocoService);
+
+  /** Every product that matches the filters, on all pages. */
+  protected readonly csv = (): Observable<CsvRow[]> =>
+    this.matching().pipe(
+      map((products) => [
+        [
+          'admin.product.id',
+          'admin.products.product',
+          'admin.product.brand',
+          'admin.products.category',
+          'admin.form.price',
+          'admin.form.discount',
+          'admin.products.stock',
+          'admin.products.rating',
+        ].map((key) => this.transloco.translate(key)),
+        ...products.map((product) => [
+          product.id,
+          product.title,
+          product.brand,
+          this.transloco.translate(`terms.category.${product.category}`),
+          product.price,
+          product.discountPercentage,
+          product.stock,
+          product.rating,
+        ]),
+      ]),
+    );
 
   protected readonly previewId = signal<number | null>(null);
 

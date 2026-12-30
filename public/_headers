@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.dummyjson.com; font-src 'self'; connect-src 'self' https://dummyjson.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular angular#bundler; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.dummyjson.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular angular#bundler halden#worker; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -7,14 +7,13 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
-/chunk-*
-  Cache-Control: public, max-age=31536000, immutable
+# Once it runs, photos are fetched through the worker, so it needs their host.
+/ngsw-worker.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://cdn.dummyjson.com
+  Cache-Control: no-cache
 
-/main-*
-  Cache-Control: public, max-age=31536000, immutable
-
-/styles-*
-  Cache-Control: public, max-age=31536000, immutable
-
+# Scripts and styles keep the default, which asks the server each time. A missing file is answered
+# with the page itself, so a long cache could keep that wrong answer while a new version spreads.
 /media/*
   Cache-Control: public, max-age=31536000, immutable

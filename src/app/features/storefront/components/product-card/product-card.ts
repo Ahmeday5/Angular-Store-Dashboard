@@ -28,6 +28,7 @@ import { Rating } from '@shared/ui/rating/rating';
 export class ProductCard {
   readonly product = input.required<ProductSummary>();
   readonly wishlisted = input(false);
+  readonly compared = input(false);
   /** How many are in the cart. Above zero, the add button becomes a stepper. */
   readonly quantity = input(0);
 
@@ -36,6 +37,8 @@ export class ProductCard {
   readonly opened = output<HTMLImageElement>();
   readonly quantityChange = output<number>();
   readonly toggleWishlist = output<void>();
+  readonly quickView = output<void>();
+  readonly toggleCompare = output<void>();
 
   protected readonly soldOut = computed(() => this.product().stock === 0);
 }

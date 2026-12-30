@@ -1,0 +1,19 @@
+<label class="form-label" [for]="name()">{{ 'checkout.fields.' + name() | transloco }}</label>
+<input
+  class="form-control"
+  [id]="name()"
+  [type]="type()"
+  [formControl]="control()"
+  [autocomplete]="autocomplete()"
+  [class.is-invalid]="showError()"
+  [attr.aria-invalid]="showError()"
+  [attr.aria-describedby]="showError() ? name() + '-error' : null"
+  maxlength="100"
+  dir="auto"
+  required
+/>
+@if (showError()) {
+  <div class="invalid-feedback" [id]="name() + '-error'">
+    {{ 'checkout.fields.' + name() + 'Error' | transloco }}
+  </div>
+}

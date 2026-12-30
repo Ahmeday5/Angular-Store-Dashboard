@@ -8,13 +8,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { debounceTime } from 'rxjs';
 import { loadable } from '@core/http/loadable';
 import { LanguageStore } from '@core/i18n/language.store';
+import { AuthStore } from '@domain/auth/auth.store';
 import { ProductsService } from '@domain/catalog/products.service';
-import { AdminOrdersStore } from '@domain/orders/admin-orders.store';
-import { ADMIN_LINKS } from '../admin-links';
+import { AdminOrdersService } from '@domain/orders/admin-orders.service';
+import { sectionsFor } from '../admin-links';
 
 interface Result {
   label: string;
@@ -44,34 +47,48 @@ export class QuickSearch {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly language = inject(LanguageStore);
-  private readonly orders = inject(AdminOrdersStore);
+  private readonly orders = inject(AdminOrdersService);
   private readonly catalog = inject(ProductsService);
+  private readonly auth = inject(AuthStore);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  private readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
-
   protected readonly term = signal('');
+
+  private readonly products = loadable(this.catalog.version, () => this.catalog.getAllProducts());
+  /** Orders are searched on the server, once typing pauses. */
+  private readonly orderTerm = toSignal(toObservable(this.term).pipe(debounceTime(200)), {
+    initialValue: '',
+  });
+  private readonly foundOrders = loadable(
+    computed(() => ({ search: this.orderTerm().trim(), version: this.orders.version() })),
+    ({ search }) => this.orders.list({ search, page: 1, pageSize: PER_GROUP }),
+    { keepPrevious: true },
+  );
 
   protected readonly groups = computed<Group[]>(() => {
     this.language.language(); // Page names change with the language.
     const term = this.term().trim().toLowerCase();
     const matches = (...texts: string[]) => texts.some((text) => text.toLowerCase().includes(term));
 
-    const pages = ADMIN_LINKS.map(({ label, path, icon }): Result => ({
-      label: this.transloco.translate(label),
-      path,
-      icon,
-    })).filter(({ label }) => matches(label));
+    const isAdmin = this.auth.isAdmin();
+    const pages = sectionsFor(isAdmin)
+      .flatMap(({ links }) => links)
+      .map(({ label, path, icon }): Result => ({
+        label: this.transloco.translate(label),
+        path,
+        icon,
+      }))
+      .filter(({ label }) => matches(label));
 
-    const orders = this.orders.state();
+    const orders = this.foundOrders.state();
     const products = this.products.state();
     const found: { label: string; results: Result[] }[] = [
       { label: 'admin.search.pages', results: pages },
       {
         label: 'admin.search.orders',
-        results: (term && orders.status === 'ready' ? orders.data : [])
+        results: (term && orders.status === 'ready' ? orders.data.orders : [])
+          // The answer can still be the one for an earlier term.
           .filter(({ id, customer }) => matches(id, customer.name, customer.email))
-          .slice(0, PER_GROUP)
           .map(({ id, customer }) => ({
             label: id,
             note: customer.name,
@@ -81,7 +98,7 @@ export class QuickSearch {
       },
       {
         label: 'admin.search.products',
-        results: (term && products.status === 'ready' ? products.data : [])
+        results: (term && isAdmin && products.status === 'ready' ? products.data : [])
           .filter(({ title, brand }) => matches(title, brand ?? ''))
           .slice(0, PER_GROUP)
           .map(({ id, title, brand }) => ({

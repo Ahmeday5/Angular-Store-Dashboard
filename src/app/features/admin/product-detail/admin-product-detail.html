@@ -28,10 +28,23 @@
   @case ('ready') {
     @let item = state.data;
     <app-page-header [heading]="item.title" [summary]="item.sku">
-      <a class="btn btn-outline-secondary" [routerLink]="['/shop/product', item.id]">
-        <i class="bi bi-shop me-2" aria-hidden="true"></i
-        >{{ 'admin.product.viewInStore' | transloco }}
-      </a>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-danger" (click)="delete(item)">
+          <i class="bi bi-trash3 me-2" aria-hidden="true"></i
+          >{{ 'admin.product.delete' | transloco }}
+        </button>
+        <a class="btn btn-outline-secondary" [routerLink]="['/shop/product', item.id]">
+          <i class="bi bi-shop me-2" aria-hidden="true"></i
+          >{{ 'admin.product.viewInStore' | transloco }}
+        </a>
+        <a
+          class="btn btn-primary"
+          [routerLink]="['/admin/products', item.id, 'edit']"
+          queryParamsHandling="preserve"
+        >
+          <i class="bi bi-pencil me-2" aria-hidden="true"></i>{{ 'admin.product.edit' | transloco }}
+        </a>
+      </div>
     </app-page-header>
 
     <div class="row g-3">
@@ -102,10 +115,6 @@
                   value: item.brand ?? ('admin.product.notListed' | transloco),
                 },
                 { label: 'admin.product.id', value: item.id },
-                {
-                  label: 'admin.product.availability',
-                  value: item.availabilityStatus | term: 'policy',
-                },
                 { label: 'admin.product.minimumOrder', value: item.minimumOrderQuantity },
                 { label: 'admin.product.weight', value: item.weight },
                 {
@@ -146,22 +155,24 @@
                 }
               </dd>
             </div>
-            <div class="col">
-              <dt class="small fw-normal text-secondary">
-                {{ 'admin.product.barcode' | transloco }}
-              </dt>
-              <dd class="d-flex align-items-center gap-3 mt-1 mb-0">
-                <span class="tabular">{{ item.meta.barcode }}</span>
-                <img
-                  class="bg-white rounded p-1"
-                  [src]="item.meta.qrCode"
-                  [alt]="'admin.product.qrCode' | transloco"
-                  width="72"
-                  height="72"
-                  loading="lazy"
-                />
-              </dd>
-            </div>
+            @if (item.meta.barcode) {
+              <div class="col">
+                <dt class="small fw-normal text-secondary">
+                  {{ 'admin.product.barcode' | transloco }}
+                </dt>
+                <dd class="d-flex align-items-center gap-3 mt-1 mb-0">
+                  <span class="tabular">{{ item.meta.barcode }}</span>
+                  <img
+                    class="bg-white rounded p-1"
+                    [src]="item.meta.qrCode"
+                    [alt]="'admin.product.qrCode' | transloco"
+                    width="72"
+                    height="72"
+                    loading="lazy"
+                  />
+                </dd>
+              </div>
+            }
           </dl>
         </section>
       </div>
@@ -192,7 +203,9 @@
                 <tr>
                   <td class="ps-4">
                     {{ review.reviewerName }}
-                    <div class="small text-secondary">{{ review.reviewerEmail }}</div>
+                    @if (review.verified) {
+                      <div class="small text-success">{{ 'product.verified' | transloco }}</div>
+                    }
                   </td>
                   <td class="text-nowrap"><app-rating [value]="review.rating" /></td>
                   <td dir="auto">{{ review.comment }}</td>

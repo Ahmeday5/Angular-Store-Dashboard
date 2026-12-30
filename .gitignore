@@ -46,3 +46,7 @@ Thumbs.db
 # Playwright
 /playwright-report
 /test-results
+
+# Local API data
+/.wrangler
+.dev.vars

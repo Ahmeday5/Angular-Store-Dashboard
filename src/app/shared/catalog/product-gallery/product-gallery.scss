@@ -1,14 +1,34 @@
 .stage {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+
   // The product card's photo grows into this one when the page opens.
-  view-transition-name: product-photo;
+  &.morph {
+    view-transition-name: product-photo;
+  }
+
+  .hint {
+    inset: auto 0.75rem 0.75rem auto;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+  }
 }
 
 .main-image {
   animation: image-in 420ms var(--app-ease);
-  transition: transform 500ms var(--app-ease);
+  transition: transform 350ms var(--app-ease);
 
-  &:hover {
-    transform: scale(1.08);
+  @media (hover: hover) {
+    .stage:hover & {
+      transform: scale(2);
+    }
   }
 }
 

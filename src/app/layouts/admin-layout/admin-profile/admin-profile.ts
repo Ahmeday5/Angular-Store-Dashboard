@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ToastService } from '@core/feedback/toast.service';
+import { messageKeyOf } from '@core/http/api-error';
 import { AuthStore } from '@domain/auth/auth.store';
 
 /** Who is signed in, with a menu to sign out. Its text hides itself in the narrow sidebar. */
@@ -15,6 +17,8 @@ import { AuthStore } from '@domain/auth/auth.store';
 export class AdminProfile {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthStore);
+  private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly initials = computed(() =>
     this.auth
@@ -25,7 +29,10 @@ export class AdminProfile {
   );
 
   protected signOut(): void {
-    this.auth.logout();
-    void this.router.navigate(['/login']);
+    this.auth.logout().subscribe({
+      next: () => void this.router.navigate(['/login']),
+      error: (error: unknown) =>
+        this.toasts.show(this.transloco.translate(messageKeyOf(error)), 'danger'),
+    });
   }
 }

@@ -1,50 +1,269 @@
 <app-page-header [heading]="'checkout.title' | transloco" />
 
-<div class="row g-4 g-lg-5">
-  <form class="col-lg-7" novalidate [formGroup]="form" (ngSubmit)="placeOrder()">
-    <p class="alert alert-warning">
-      <strong>{{ 'checkout.demo' | transloco }}</strong> {{ 'checkout.demoBody' | transloco }}
-    </p>
-
-    <h2 class="h4 mt-4 mb-3">{{ 'checkout.details' | transloco }}</h2>
-    @for (field of fields; track field.name) {
-      <div class="mb-3" [appReveal]="$index">
-        <label class="form-label" [for]="field.name">{{
-          'checkout.fields.' + field.name | transloco
-        }}</label>
-        <input
-          class="form-control"
-          [id]="field.name"
-          [type]="field.type"
-          [formControlName]="field.name"
-          [autocomplete]="field.autocomplete"
-          [class.is-invalid]="showError(field.name)"
-          [attr.aria-invalid]="showError(field.name)"
-          [attr.aria-describedby]="showError(field.name) ? field.name + '-error' : null"
-          maxlength="120"
-          dir="auto"
-          required
-        />
-        @if (showError(field.name)) {
-          <div class="invalid-feedback" [id]="field.name + '-error'">
-            {{ 'checkout.fields.' + field.name + 'Error' | transloco }}
-          </div>
-        }
-      </div>
-    }
-
-    <h2 class="h4 mt-4 mb-3">{{ 'checkout.payment' | transloco }}</h2>
-    <p class="card card-body bg-body-tertiary border-0 mb-4">
-      {{ 'checkout.paymentBody' | transloco }}
-    </p>
-
-    <div class="d-flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-primary" [disabled]="placing()">
-        {{ 'checkout.place' | transloco }}
+<ol class="steps list-unstyled mb-4" [attr.aria-label]="'checkout.steps.label' | transloco">
+  @for (name of steps; track name) {
+    <li
+      class="step"
+      [class.done]="$index < position()"
+      [class.current]="$index === position()"
+      [attr.aria-current]="$index === position() ? 'step' : null"
+    >
+      <button type="button" [disabled]="$index >= position()" (click)="goTo(name)">
+        <span class="dot tabular">
+          @if ($index < position()) {
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+          } @else {
+            {{ $index + 1 | num }}
+          }
+        </span>
+        <span class="name">{{ 'checkout.steps.' + name | transloco }}</span>
       </button>
-      <a class="btn btn-link" routerLink="/shop/cart">{{ 'checkout.backToCart' | transloco }}</a>
-    </div>
-  </form>
+    </li>
+  }
+</ol>
+
+<div class="row g-4 g-lg-5">
+  <div class="col-lg-7">
+    @switch (current()) {
+      @case ('address') {
+        <form class="pane" novalidate [formGroup]="form" (ngSubmit)="submitAddress()">
+          <p class="alert alert-warning">
+            <strong>{{ 'checkout.demo' | transloco }}</strong>
+            {{ 'checkout.demoBody' | transloco }}
+          </p>
+          <h2 class="h4 mt-4 mb-3">{{ 'checkout.details' | transloco }}</h2>
+          @if (saved().length > 0) {
+            <fieldset class="mb-4">
+              <legend class="form-label fs-6">{{ 'checkout.savedAddresses' | transloco }}</legend>
+              <div class="vstack gap-2">
+                @for (address of saved(); track address.id) {
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      class="form-check-input"
+                      name="saved-address"
+                      [checked]="savedId() === address.id"
+                      (change)="useSaved(address)"
+                    />
+                    <span>
+                      <bdi class="d-block fw-semibold">{{ address.label }}</bdi>
+                      <bdi class="small text-secondary"
+                        >{{ address.name }}, {{ address.address }}, {{ address.city }}</bdi
+                      >
+                    </span>
+                  </label>
+                }
+                <label class="choice">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    name="saved-address"
+                    [checked]="savedId() === null"
+                    (change)="useNew()"
+                  />
+                  <span class="fw-semibold">{{ 'checkout.newAddress' | transloco }}</span>
+                </label>
+              </div>
+            </fieldset>
+          }
+          @for (field of fields; track field.name) {
+            <app-form-field
+              [name]="field.name"
+              [type]="field.type"
+              [autocomplete]="field.autocomplete"
+              [control]="form.controls[field.name]"
+              [submitted]="submitted()"
+            />
+          }
+          @if (savedId() === null) {
+            <label class="form-check mb-4">
+              <input
+                #save
+                type="checkbox"
+                class="form-check-input"
+                [checked]="saveAddress()"
+                (change)="saveAddress.set(save.checked)"
+              />
+              {{ 'checkout.saveAddress' | transloco }}
+            </label>
+          }
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">
+              {{ 'checkout.continue' | transloco }}
+            </button>
+            <a class="btn btn-link" routerLink="/shop/cart">{{
+              'checkout.backToCart' | transloco
+            }}</a>
+          </div>
+        </form>
+      }
+      @case ('shipping') {
+        <section class="pane" aria-labelledby="shipping-title">
+          <h2 id="shipping-title" class="h4 mb-3">{{ 'checkout.steps.shipping' | transloco }}</h2>
+          <div class="vstack gap-2 mb-4" role="radiogroup" aria-labelledby="shipping-title">
+            @for (method of shippingMethods; track method) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  class="form-check-input"
+                  name="shipping-method"
+                  [checked]="checkout.shippingMethod() === method"
+                  (change)="checkout.shippingMethod.set(method)"
+                />
+                <span class="me-auto">
+                  <span class="d-block fw-semibold">{{
+                    'checkout.methods.' + method | transloco
+                  }}</span>
+                  <span class="small text-secondary">{{
+                    'checkout.methodTimes.' + method | transloco
+                  }}</span>
+                </span>
+                @if (shop.config(); as config) {
+                  <span class="tabular">{{ config.shipping[method] | money }}</span>
+                }
+              </label>
+            }
+          </div>
+          @if (shop.config(); as config) {
+            <p class="small text-secondary">
+              {{ 'checkout.freeFrom' | transloco: { amount: config.freeShippingFrom | money } }}
+            </p>
+          }
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" (click)="goTo('payment')">
+              {{ 'checkout.continue' | transloco }}
+            </button>
+            <button type="button" class="btn btn-link" (click)="goTo('address')">
+              {{ 'checkout.back' | transloco }}
+            </button>
+          </div>
+        </section>
+      }
+      @case ('payment') {
+        <section class="pane" aria-labelledby="payment-title">
+          <h2 id="payment-title" class="h4 mb-3">{{ 'checkout.steps.payment' | transloco }}</h2>
+          <div class="vstack gap-2 mb-4" role="radiogroup" aria-labelledby="payment-title">
+            <label class="choice">
+              <input
+                type="radio"
+                class="form-check-input"
+                name="payment-method"
+                [checked]="payment() === 'cash'"
+                (change)="payment.set('cash')"
+              />
+              <span>
+                <span class="d-block fw-semibold">{{
+                  'orders.paymentMethods.cash' | transloco
+                }}</span>
+                <span class="small text-secondary">{{ 'checkout.cashBody' | transloco }}</span>
+              </span>
+            </label>
+            <label class="choice">
+              <input
+                type="radio"
+                class="form-check-input"
+                name="payment-method"
+                [checked]="payment() === 'card'"
+                (change)="payment.set('card')"
+              />
+              <span>
+                <span class="d-block fw-semibold">{{
+                  'orders.paymentMethods.card' | transloco
+                }}</span>
+                <span class="small text-secondary">{{ 'checkout.cardBody' | transloco }}</span>
+              </span>
+            </label>
+          </div>
+          @if (payment() === 'card') {
+            <fieldset class="card card-body bg-body-tertiary border-0 mb-4">
+              <legend class="h6">{{ 'checkout.outcome' | transloco }}</legend>
+              @for (outcome of outcomes; track outcome) {
+                <label class="form-check">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    name="card-outcome"
+                    [checked]="cardOutcome() === outcome"
+                    (change)="cardOutcome.set(outcome)"
+                  />
+                  {{ 'checkout.outcomes.' + outcome | transloco }}
+                </label>
+              }
+            </fieldset>
+          }
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" (click)="goTo('review')">
+              {{ 'checkout.continue' | transloco }}
+            </button>
+            <button type="button" class="btn btn-link" (click)="goTo('shipping')">
+              {{ 'checkout.back' | transloco }}
+            </button>
+          </div>
+        </section>
+      }
+      @case ('review') {
+        <section class="pane" aria-labelledby="review-title">
+          <h2 id="review-title" class="h4 mb-3">{{ 'checkout.steps.review' | transloco }}</h2>
+          @let customer = form.getRawValue();
+          <dl class="vstack mb-4">
+            <div class="d-flex gap-3 border-bottom py-3">
+              <div class="me-auto text-break">
+                <dt class="small fw-normal text-secondary">
+                  {{ 'orders.deliveryAddress' | transloco }}
+                </dt>
+                <dd class="mb-0">
+                  <bdi class="d-block">{{ customer.name }}</bdi>
+                  <bdi class="d-block">{{ customer.address }}, {{ customer.city }}</bdi>
+                  <bdi class="d-block" dir="ltr">{{ customer.phone }}</bdi>
+                  <bdi class="d-block">{{ customer.email }}</bdi>
+                </dd>
+              </div>
+              <button type="button" class="btn btn-link p-0" (click)="goTo('address')">
+                {{ 'checkout.change' | transloco }}
+              </button>
+            </div>
+            <div class="d-flex gap-3 border-bottom py-3">
+              <div class="me-auto">
+                <dt class="small fw-normal text-secondary">
+                  {{ 'checkout.steps.shipping' | transloco }}
+                </dt>
+                <dd class="mb-0">
+                  {{ 'checkout.methods.' + checkout.shippingMethod() | transloco }}
+                </dd>
+              </div>
+              <button type="button" class="btn btn-link p-0" (click)="goTo('shipping')">
+                {{ 'checkout.change' | transloco }}
+              </button>
+            </div>
+            <div class="d-flex gap-3 border-bottom py-3">
+              <div class="me-auto">
+                <dt class="small fw-normal text-secondary">
+                  {{ 'checkout.steps.payment' | transloco }}
+                </dt>
+                <dd class="mb-0">{{ 'orders.paymentMethods.' + payment() | transloco }}</dd>
+              </div>
+              <button type="button" class="btn btn-link p-0" (click)="goTo('payment')">
+                {{ 'checkout.change' | transloco }}
+              </button>
+            </div>
+          </dl>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="placing() || total() === undefined"
+              (click)="placeOrder()"
+            >
+              {{ 'checkout.place' | transloco }}
+            </button>
+            <button type="button" class="btn btn-link" (click)="goTo('payment')">
+              {{ 'checkout.back' | transloco }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
 
   <div class="col-lg-5">
     <section class="card bg-body-tertiary border-0 p-4" aria-labelledby="summary-title">
@@ -59,7 +278,7 @@
           </li>
         }
       </ul>
-      <app-cart-totals />
+      <app-cart-totals [quote]="quote" />
     </section>
   </div>
 </div>

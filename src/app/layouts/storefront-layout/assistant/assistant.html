@@ -1,0 +1,117 @@
+@if (open()) {
+  <section
+    id="assistant"
+    class="panel bg-body border rounded-4 shadow-lg"
+    animate.leave="leave"
+    [attr.aria-label]="'assistant.title' | transloco"
+  >
+    <header class="d-flex align-items-center gap-2 border-bottom ps-3 pe-1 py-1">
+      <i class="bi bi-stars text-primary" aria-hidden="true"></i>
+      <h2 class="h6 mb-0 me-auto">{{ 'assistant.title' | transloco }}</h2>
+      <button
+        type="button"
+        class="btn btn-icon"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div
+      #log
+      class="log p-3"
+      role="log"
+      tabindex="0"
+      [attr.aria-label]="'assistant.messages' | transloco"
+    >
+      <p class="message">{{ 'assistant.hello' | transloco }}</p>
+      @if (chat.isEmpty()) {
+        <div class="d-flex flex-wrap gap-2">
+          @for (idea of ideas; track idea) {
+            <button
+              #button
+              type="button"
+              class="btn btn-sm btn-outline-primary text-start"
+              (click)="chat.ask(button.innerText)"
+            >
+              {{ idea | transloco }}
+            </button>
+          }
+        </div>
+      }
+      @for (message of chat.messages(); track message.id) {
+        <p class="message" dir="auto" [class.mine]="message.role === 'user'">
+          {{ message.content }}
+        </p>
+        @for (product of message.products; track product.id) {
+          <a
+            class="product d-flex align-items-center gap-3 border rounded-3 p-2 text-body text-decoration-none"
+            [routerLink]="['/shop/product', product.id]"
+          >
+            <span class="thumb product-media ratio ratio-1x1 rounded overflow-hidden flex-shrink-0">
+              <img appImageFallback [src]="product.thumbnail" alt="" />
+            </span>
+            <span class="overflow-hidden">
+              <bdi class="d-block text-truncate fw-semibold">{{ product.title }}</bdi>
+              <app-price
+                class="small"
+                [amount]="product.price"
+                [discountPercentage]="product.discountPercentage"
+              />
+            </span>
+          </a>
+        }
+      }
+      @if (chat.waiting()) {
+        <p class="message typing" role="status">
+          <span class="visually-hidden">{{ 'assistant.thinking' | transloco }}</span>
+          <span></span><span></span><span></span>
+        </p>
+      }
+      @if (chat.problem(); as problem) {
+        <div class="message" role="alert">
+          <p class="mb-2">{{ problem | transloco }}</p>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="chat.send()">
+            {{ 'common.tryAgain' | transloco }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <form class="d-flex gap-2 border-top p-2" (submit)="ask($event, field)">
+      <input
+        #field
+        class="form-control"
+        dir="auto"
+        autocomplete="off"
+        [maxLength]="maxLength"
+        [attr.aria-label]="'assistant.question' | transloco"
+        [attr.placeholder]="'assistant.question' | transloco"
+      />
+      <button
+        type="submit"
+        class="btn btn-primary btn-icon flex-shrink-0"
+        [disabled]="chat.waiting()"
+        [attr.aria-label]="'assistant.send' | transloco"
+      >
+        <i class="bi bi-send" aria-hidden="true"></i>
+      </button>
+    </form>
+    <p class="small text-secondary px-3 pb-2 mb-0">{{ 'assistant.note' | transloco }}</p>
+  </section>
+}
+
+<button
+  #opener
+  type="button"
+  class="opener btn btn-primary rounded-pill shadow-lg"
+  data-tour="assistant"
+  aria-controls="assistant"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'assistant.title' | transloco"
+  (click)="open.set(!open())"
+>
+  <i class="bi" [class.bi-stars]="!open()" [class.bi-chevron-down]="open()" aria-hidden="true"></i>
+  <span class="d-none d-md-inline ms-2">{{ 'assistant.open' | transloco }}</span>
+</button>

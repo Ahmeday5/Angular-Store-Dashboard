@@ -12,7 +12,10 @@
     "seeAll": "See all",
     "skipToContent": "Skip to content",
     "tryAgain": "Try again",
-    "was": "Was"
+    "was": "Was",
+    "close": "Close",
+    "delete": "Delete",
+    "export": "Export for Excel"
   },
   "count": {
     "days": {
@@ -41,14 +44,33 @@
     }
   },
   "errors": {
-    "forbidden": "This account does not have access to the admin area.",
+    "forbidden": "Your role does not allow this.",
     "generic": "Something went wrong. Try again.",
     "notFound": "We could not find what you were looking for.",
     "offline": "Could not reach the server. Check your connection and try again.",
     "request": "The request could not be completed.",
-    "server": "The product service is having trouble. Try again shortly.",
+    "server": "The server is having trouble. Try again shortly.",
     "title": "This did not load",
-    "tooMany": "Too many requests. Wait a moment and try again."
+    "tooMany": "Too many requests. Wait a moment and try again.",
+    "accountsUnavailable": "Accounts are not available right now.",
+    "alreadyReviewed": "You have already reviewed this product.",
+    "cartEmpty": "Your cart is empty.",
+    "couponBelowMinimum": "Your cart is below the minimum for this coupon.",
+    "couponExpired": "This coupon has expired.",
+    "couponUnknown": "There is no such coupon.",
+    "couponUsedUp": "This coupon has been used up.",
+    "emailTaken": "There is already an account with this email.",
+    "imageExpected": "That file is not a picture we can use.",
+    "imageTooLarge": "This picture is too large.",
+    "limitReached": "You have reached the limit of this demo.",
+    "outOfStock": "Something in your cart has just sold out. Check it and try again.",
+    "paymentDeclined": "The payment was declined. Your order is saved, and you can try again.",
+    "priceChanged": "A price has changed. Check the new total and try again.",
+    "statusNotAllowed": "This order can no longer be changed that way.",
+    "wrongCredentials": "Those details are not right. Check them and try again.",
+    "codeTaken": "There is already a coupon with this code.",
+    "assistantUnavailable": "The assistant is not available right now. Try again later.",
+    "assistantUnclear": "The assistant could not answer that. Try asking in another way."
   },
   "preferences": {
     "brand": "Try it in your brand color",
@@ -70,7 +92,10 @@
     "switchLanguage": "التبديل إلى العربية",
     "theme": "Theme",
     "useDark": "Use dark theme",
-    "useLight": "Use light theme"
+    "useLight": "Use light theme",
+    "currency": "Currency",
+    "rates": "You pay in US dollars. Rates of {{ date }} by",
+    "install": "Install as an app"
   },
   "pagination": {
     "label": "Pagination",
@@ -84,7 +109,7 @@
   },
   "seo": {
     "categories": "Browse the Halden demo store by category.",
-    "default": "Halden is a portfolio demo: an e-commerce storefront and admin dashboard built with Angular.",
+    "default": "Halden is a portfolio demo: an e-commerce storefront and admin dashboard with its own API.",
     "home": "Furniture, fashion, tech and groceries in one demo store. See top-rated products and current deals.",
     "products": "Search, filter and sort every product in the Halden demo store."
   },
@@ -105,7 +130,15 @@
     "overview": "Overview",
     "product": "Product",
     "products": "Products",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "newProduct": "Add product",
+    "editProduct": "Edit product",
+    "invoice": "Invoice",
+    "compare": "Compare products",
+    "account": "Your account",
+    "manageCustomers": "Manage customers",
+    "manageCoupons": "Manage coupons",
+    "orderBoard": "Order board"
   },
   "nav": {
     "browse": "Browse",
@@ -119,13 +152,14 @@
     "products": "Products",
     "search": "Search products",
     "withCount": "{{ label }}, {{ count }}",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "account": "Account"
   },
   "footer": {
-    "about": "A demo store built with Angular and Bootstrap. There is no database: your cart, wishlist and orders are saved in this browser only, using localStorage.",
+    "about": "A demo store built with Angular, Bootstrap and a small API of its own. Every visitor gets a private copy of the store to try, which is deleted after 30 days without a visit.",
     "allProducts": "All products",
     "biggestDiscount": "Biggest discount",
-    "data": "Product data and images from",
+    "data": "Products and images are based on",
     "demo": "Portfolio demo: sample data, no real orders or payments",
     "lowestPrice": "Lowest price",
     "shopBy": "Shop by",
@@ -178,7 +212,18 @@
     "shipping": "Shipping",
     "sku": "SKU",
     "soldOut": "Sold out",
-    "warranty": "Warranty"
+    "warranty": "Warranty",
+    "verified": "Verified buyer",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "zoom": "View full screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "quickViewNamed": "Quick view of {{ title }}",
+    "fullDetails": "Full details",
+    "recentlyViewed": "Recently viewed"
   },
   "products": {
     "all": "All products",
@@ -186,7 +231,7 @@
     "browse": "Browse products",
     "category": "Category",
     "empty": "No products found",
-    "emptyBody": "Try a shorter search or a different category.",
+    "emptyBody": "Try a shorter search or fewer filters.",
     "filter": "Filter products",
     "matching": "matching “{{ term }}”",
     "searchHint": "Search by name or description",
@@ -198,6 +243,27 @@
       "priceDown": "Price: high to low",
       "priceUp": "Price: low to high",
       "rating": "Top rated"
+    },
+    "filters": "Filters",
+    "active": "Filters in use",
+    "removeFilter": "Remove filter: {{ name }}",
+    "price": "Price",
+    "priceFrom": "From",
+    "priceTo": "To",
+    "rating": "Rating",
+    "anyRating": "Any",
+    "brand": "Brand",
+    "searchBrands": "Search brands",
+    "noBrands": "No brand matches.",
+    "showCount": "Show {{ count }}",
+    "suggestions": "Suggestions",
+    "allResults": "See all {{ count }} results",
+    "chips": {
+      "from": "From {{ value }}",
+      "to": "Up to {{ value }}",
+      "rating": "{{ value }} stars or more",
+      "inStock": "In stock",
+      "onSale": "On sale"
     }
   },
   "categories": {
@@ -205,7 +271,6 @@
     "title": "Categories"
   },
   "cart": {
-    "added": "{{ title }} added to cart",
     "addedSome": "Only {{ count }} more in stock, so we added that many",
     "checkout": "Checkout",
     "clear": "Empty cart",
@@ -222,7 +287,20 @@
     "subtotalOf": "Subtotal ({{ items }})",
     "summary": "Summary",
     "title": "Your cart",
-    "total": "Total"
+    "total": "Total",
+    "view": "View cart",
+    "unavailable": "No longer available",
+    "untilFreeShipping": "Add {{ amount }} more for free shipping",
+    "freeShippingReached": "You have free shipping",
+    "couponLine": "Coupon {{ code }}",
+    "freeShipping": "Free shipping",
+    "shipping": "Shipping",
+    "free": "Free",
+    "coupon": "Coupon code",
+    "apply": "Apply",
+    "removeCoupon": "Remove coupon {{ code }}",
+    "couponHint": "Try WELCOME10, SAVE20 or FREESHIP",
+    "inDollars": "Amounts are converted as a guide. You pay {{ amount }}."
   },
   "wishlist": {
     "added": "{{ title }} saved to wishlist",
@@ -235,7 +313,7 @@
   "checkout": {
     "backToCart": "Back to cart",
     "demo": "This is a demo.",
-    "demoBody": "Nothing is charged or delivered. There is no database: the order is saved only in this browser, so please use made-up details.",
+    "demoBody": "Nothing is charged or delivered. Please use made-up details.",
     "details": "Delivery details",
     "fields": {
       "address": "Street address",
@@ -247,22 +325,52 @@
       "name": "Full name",
       "nameError": "Enter a name.",
       "phone": "Phone",
-      "phoneError": "Enter a phone number with 7 to 15 digits."
+      "phoneError": "Enter a phone number with 7 to 15 digits.",
+      "label": "Address name, such as Home",
+      "labelError": "Enter a name for this address.",
+      "password": "Password",
+      "passwordError": "Enter at least 8 characters."
     },
-    "payment": "Payment",
-    "paymentBody": "Cash on delivery. This demo never asks for card details.",
     "place": "Place demo order",
     "placed": "Order placed",
     "title": "Checkout",
-    "yourOrder": "Your order"
+    "yourOrder": "Your order",
+    "steps": {
+      "label": "Checkout steps",
+      "address": "Address",
+      "shipping": "Shipping",
+      "payment": "Payment",
+      "review": "Review"
+    },
+    "savedAddresses": "Saved addresses",
+    "newAddress": "Use another address",
+    "saveAddress": "Save this address for next time",
+    "continue": "Continue",
+    "back": "Back",
+    "change": "Change",
+    "methods": {
+      "standard": "Standard shipping",
+      "express": "Express shipping"
+    },
+    "methodTimes": {
+      "standard": "3 to 5 working days",
+      "express": "1 to 2 working days"
+    },
+    "freeFrom": "Standard shipping is free from {{ amount }}.",
+    "cashBody": "Pay when the order arrives.",
+    "cardBody": "A pretend payment. No card details are asked for.",
+    "outcome": "What should the bank say?",
+    "outcomes": {
+      "approve": "Approve the payment",
+      "decline": "Decline it, to see what happens"
+    }
   },
   "orders": {
-    "cash": "Cash on delivery",
     "contact": "Contact",
     "delivery": "Delivery",
     "deliveryAddress": "Delivery address",
     "demo": "This is a demo order.",
-    "demoBody": "Nothing will be charged or delivered. It is saved only in this browser, and you can change its status in the",
+    "demoBody": "Nothing will be charged or delivered. You can change its status in the",
     "demoLink": "admin dashboard",
     "empty": "No orders yet",
     "emptyBody": "Place a demo order and it will show up here.",
@@ -270,7 +378,7 @@
     "items": "Items",
     "name": "Name",
     "notFound": "Order not found",
-    "notFoundBody": "Demo orders are saved only in the browser they were placed in.",
+    "notFoundBody": "Orders can only be opened by the visitor who placed them.",
     "payment": "Payment",
     "placedAt": "Placed {{ date }}",
     "seeAll": "See your orders",
@@ -280,15 +388,39 @@
       "pending": "Pending",
       "shipped": "Shipped"
     },
-    "summary": "Demo orders saved in this browser. They will not appear on other devices, and clearing the site data removes them.",
+    "summary": "Everything you have ordered in this demo store",
     "thanks": "Thank you, your order is in",
-    "title": "Your orders"
+    "title": "Your orders",
+    "paymentMethods": {
+      "cash": "Cash on delivery",
+      "card": "Test card"
+    },
+    "paymentStatuses": {
+      "unpaid": "not paid yet",
+      "paid": "paid",
+      "refunded": "refunded"
+    },
+    "steps": {
+      "placed": "Order placed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "waiting": "Not yet"
+    },
+    "tracking": "Tracking",
+    "reorder": "Order again",
+    "unpaid": "This order has not been paid for yet.",
+    "payNow": "Pay now",
+    "paid": "Payment received",
+    "cancelled": "Order cancelled",
+    "cancelBody": "The products go back in stock. This cannot be undone.",
+    "cancelPaidBody": "Your payment is refunded and the products go back in stock. This cannot be undone."
   },
   "login": {
     "back": "Back to storefront",
     "demoAccount": "Demo account:",
     "demoButton": "Sign in as demo admin",
-    "intro": "This is a portfolio demo with sample data and no database. Use the demo account to look around.",
+    "intro": "This is a portfolio demo with sample data. Use the demo account to look around: your changes are only visible to you.",
     "manual": "or type the details",
     "missing": "Enter a username and password.",
     "password": "Password",
@@ -296,7 +428,6 @@
     "signingIn": "Signing in…",
     "title": "Admin sign in",
     "username": "Username",
-    "wrong": "Wrong username or password.",
     "demoNote": "One click, nothing to type",
     "showPassword": "Show password",
     "capsLock": "Caps Lock is on",
@@ -305,7 +436,8 @@
       "body": "Follow sales, ship orders and spot low stock without leaving the page.",
       "newOrder": "New order",
       "note": "Preview with sample data"
-    }
+    },
+    "demoStaff": "Or as staff, who only see orders and customers"
   },
   "notFound": {
     "body": "The link may be out of date, or the address may have a typo.",
@@ -327,7 +459,6 @@
     "backToStore": "Back to storefront",
     "collapse": "Collapse sidebar",
     "dataSource": "Data source documentation",
-    "demoAccount": "Demo account",
     "expand": "Expand sidebar",
     "resize": "Resize sidebar",
     "resizeHint": "Drag to resize, double click to collapse or expand",
@@ -344,7 +475,12 @@
       "sales": "Sales",
       "catalogue": "Catalogue",
       "lowStock": "Low stock",
-      "shortcuts": "{{ page }} shortcuts"
+      "shortcuts": "{{ page }} shortcuts",
+      "newProduct": "Add product",
+      "editProduct": "Edit product",
+      "customers": "Customers",
+      "coupons": "Coupons",
+      "board": "Board"
     },
     "search": {
       "empty": "Nothing matches “{{ term }}”",
@@ -367,8 +503,8 @@
       "change": "{{ change }} vs the previous period",
       "currentPeriod": "This period",
       "day": "Day",
-      "demo": "Sample sales, no database.",
-      "demoBody": "Orders are made up from the DummyJSON catalogue. Place an order in the storefront and these figures update straight away.",
+      "demo": "Sample sales.",
+      "demoBody": "Most orders are made up, so there is something to look at. Place an order in the storefront and these figures update straight away.",
       "lowestFirst": "Lowest first",
       "noSales": "No sales in this period",
       "noChange": "No earlier sales to compare",
@@ -391,7 +527,11 @@
         "out": "Out of stock"
       },
       "summary": "Sales for the last {{ days }}",
-      "title": "Overview"
+      "title": "Overview",
+      "custom": "Custom",
+      "rangeError": "Pick two dates in order, up to a year apart.",
+      "rangeSummary": "Sales from {{ from }} to {{ to }}",
+      "categorySales": "Sales by category"
     },
     "orders": {
       "actions": "Actions",
@@ -403,17 +543,16 @@
       "customer": "Customer",
       "date": "Date",
       "deliver": "Mark as delivered",
-      "demo": "Demo data, no database.",
-      "demoBody": "Orders marked Sample are made up. Orders you place in the storefront appear here too. Orders and status changes are saved only in this browser, using localStorage.",
+      "demo": "Demo data.",
+      "demoBody": "Orders marked Sample are made up. Orders you place in the storefront appear here too. Changes are saved on the server, and only you see them.",
       "empty": "No orders found",
       "emptyBody": "Try a shorter search or a different status.",
       "filter": "Filter orders",
-      "notSample": "Placed in this browser. The storefront shows the same status.",
+      "notSample": "Placed by you in the storefront, which shows the same status.",
       "open": "Open {{ id }}",
       "order": "Order",
       "sample": "Sample",
       "sampleBody": "Sample order with a made-up customer.",
-      "saved": "Changes are saved in localStorage, not in a database.",
       "search": "Search orders",
       "searchHint": "Search by order, name or email",
       "ship": "Mark as shipped",
@@ -422,13 +561,21 @@
       "statusChanged": "{{ id }}: {{ status }}",
       "summary": "Orders from the storefront, with their delivery status",
       "title": "Orders",
-      "total": "Total"
+      "total": "Total",
+      "table": "Table",
+      "view": "View",
+      "totalUsd": "Total (USD)",
+      "selected": "Selected",
+      "select": "Select {{ id }}",
+      "selectAll": "Select every order on this page",
+      "cancelMany": "Cancel orders",
+      "cancelManyTitle": "Cancel these orders?",
+      "skipped": "{{ count }} could not be moved to this status"
     },
     "products": {
       "actions": "Actions",
       "back": "Back to products",
       "category": "Category",
-      "closePreview": "Close preview",
       "image": "Image",
       "noBrand": "No brand",
       "open": "Open {{ title }}",
@@ -439,11 +586,12 @@
       "quickPreview": "Quick preview",
       "rating": "Rating",
       "stock": "Stock",
-      "summary": "A read-only view of the DummyJSON catalogue",
-      "title": "Products"
+      "summary": "Add, change and delete products. Only you see your changes.",
+      "title": "Products",
+      "add": "Add product",
+      "editNamed": "Edit {{ title }}"
     },
     "product": {
-      "availability": "Availability",
       "barcode": "Barcode and QR code",
       "brand": "Brand",
       "comment": "Comment",
@@ -467,7 +615,12 @@
       "updated": "Last updated",
       "viewInStore": "View in storefront",
       "warranty": "Warranty",
-      "weight": "Weight"
+      "weight": "Weight",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete this product?",
+      "deleteBody": "{{ title }} will no longer be in the store. Earlier orders keep it.",
+      "deleted": "{{ title }} deleted"
     },
     "categories": {
       "averageRating": "Average rating",
@@ -483,7 +636,118 @@
       "low": "Low",
       "out": "Out of stock"
     },
-    "salesToday": "Sales today"
+    "salesToday": "Sales today",
+    "form": {
+      "addTitle": "Add product",
+      "editTitle": "Edit product",
+      "summary": "Changes show in the storefront straight away",
+      "basics": "Basics",
+      "name": "Name",
+      "nameError": "Enter a name.",
+      "description": "Description",
+      "descriptionError": "Enter a description.",
+      "chooseCategory": "Choose a category",
+      "categoryError": "Choose a category.",
+      "brand": "Brand (optional)",
+      "tags": "Tags (optional)",
+      "tagsHelp": "Separate tags with commas.",
+      "price": "Price ($)",
+      "priceError": "Enter a price above zero.",
+      "discount": "Discount (%)",
+      "discountError": "Enter 0 to 95.",
+      "stockError": "Enter a whole number.",
+      "sku": "SKU (optional)",
+      "customersSee": "Customers see",
+      "delivery": "Delivery and returns",
+      "width": "Width",
+      "height": "Height",
+      "depth": "Depth",
+      "images": "Pictures",
+      "imagesHelp": "Up to {{ max }}. The first is the cover. Large ones are made smaller for you.",
+      "image": "Picture {{ index }}",
+      "cover": "Cover",
+      "useAsCover": "Use picture {{ index }} as the cover",
+      "removeImage": "Remove picture {{ index }}",
+      "uploading": "Uploading…",
+      "addImages": "Choose or drop pictures",
+      "imagesError": "Add at least one picture.",
+      "saveChanges": "Save changes",
+      "changed": "{{ title }} saved",
+      "added": "{{ title }} added"
+    },
+    "roles": {
+      "admin": "Demo admin",
+      "staff": "Demo staff"
+    },
+    "board": {
+      "title": "Order board",
+      "summary": "Drag an order to the next column to change its status",
+      "empty": "Nothing here"
+    },
+    "customers": {
+      "title": "Customers",
+      "summary": "Everyone who has ordered, with what they spent",
+      "filter": "Filter customers",
+      "search": "Search customers",
+      "searchHint": "Search by name, email or city",
+      "customer": "Customer",
+      "email": "Email",
+      "phone": "Phone",
+      "city": "City",
+      "orders": "Orders",
+      "spent": "Spent ($)",
+      "lastOrder": "Last order",
+      "open": "Open {{ name }}",
+      "empty": "No customers found",
+      "emptyBody": "Try a shorter search.",
+      "showAll": "Show all customers",
+      "sorts": {
+        "recent": "Latest order first",
+        "spent": "Highest spending first",
+        "orders": "Most orders first",
+        "name": "By name"
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "summary": "Codes customers can use at checkout",
+      "add": "Add coupon",
+      "editTitle": "Edit coupon",
+      "code": "Code",
+      "codeError": "Enter 3 to 20 letters or digits.",
+      "gives": "What it gives",
+      "kinds": {
+        "percent": "Percent off",
+        "fixed": "Amount off",
+        "shipping": "Free shipping"
+      },
+      "percent": "Percent (%)",
+      "percentError": "Enter a whole number from 1 to 100.",
+      "amount": "Amount ($)",
+      "amountError": "Enter an amount above zero.",
+      "minTotal": "Minimum order",
+      "minTotalField": "Minimum order in $ (optional)",
+      "minTotalError": "Enter zero or more.",
+      "maxUses": "How many times it can be used (optional)",
+      "lastDay": "Last day (optional)",
+      "uses": "Used",
+      "expires": "Expires",
+      "activeField": "Customers can use it",
+      "use": "Customers can use {{ code }}",
+      "states": {
+        "active": "Active",
+        "paused": "Paused",
+        "expired": "Expired",
+        "usedUp": "Used up"
+      },
+      "empty": "No coupons yet",
+      "emptyBody": "Add one and customers can use it at once.",
+      "saved": "{{ code }} saved",
+      "deleteTitle": "Delete this coupon?",
+      "deleteBody": "{{ code }} will stop working. Orders that used it keep their discount.",
+      "deleted": "{{ code }} deleted",
+      "off": "{{ amount }} off"
+    }
   },
   "terms": {
     "category": {
@@ -537,6 +801,142 @@
       "ships-in-2-weeks": "Ships in 2 weeks",
       "ships-in-3-5-business-days": "Ships in 3-5 business days",
       "ships-overnight": "Ships overnight"
+    }
+  },
+  "review": {
+    "title": "Write a review",
+    "rating": "Your rating",
+    "ratingError": "Choose from one to five stars.",
+    "name": "Your name",
+    "comment": "Your review",
+    "commentError": "Write a few words.",
+    "send": "Post review",
+    "thanks": "Thank you for your review",
+    "as": "Posting as {{ name }}",
+    "first": "No reviews yet. Be the first to write one."
+  },
+  "compare": {
+    "title": "Compare products",
+    "summary": "Up to four products side by side",
+    "addNamed": "Compare {{ title }}",
+    "removeNamed": "Remove {{ title }} from the comparison",
+    "remove": "Remove",
+    "clear": "Clear list",
+    "open": "Compare",
+    "addMore": "Pick one more to compare",
+    "full": "You can compare up to {{ count }} products",
+    "empty": "Nothing to compare yet",
+    "emptyBody": "Use the compare button on a product to add it here.",
+    "feature": "Feature",
+    "price": "Price",
+    "rating": "Rating",
+    "stock": "Stock",
+    "brand": "Brand",
+    "category": "Category"
+  },
+  "invoice": {
+    "title": "Invoice",
+    "print": "Print or save as PDF",
+    "seller": "Demo store, not a real company",
+    "billTo": "Bill to",
+    "payment": "Payment",
+    "item": "Item",
+    "quantity": "Quantity",
+    "price": "Price",
+    "amount": "Amount",
+    "note": "This is a demo invoice for an order that was never charged or delivered.",
+    "back": "Back to the order"
+  },
+  "account": {
+    "title": "Your account",
+    "summary": "Shopping works without one. An account brings your cart, orders and addresses to other devices.",
+    "signIn": "Sign in",
+    "register": "New account",
+    "create": "Create account",
+    "why": "This is a demo, so do not use a password you use elsewhere.",
+    "welcome": "Welcome, {{ name }}",
+    "signedOut": "Signed out",
+    "data": "Your data",
+    "dataBody": "Deletes your cart, wishlist, orders, addresses and account from the server.",
+    "forgetButton": "Delete my data",
+    "forgetTitle": "Delete all your data?",
+    "forgetConfirm": "Your cart, wishlist, orders, addresses and account will be deleted. This cannot be undone.",
+    "forgotten": "Your data has been deleted",
+    "addresses": "Address book",
+    "addAddress": "Add address",
+    "saveAddress": "Save address",
+    "addressSaved": "Address saved",
+    "addressDeleted": "Address deleted",
+    "deleteAddress": "Delete this address?",
+    "deleteAddressBody": "“{{ label }}” will be removed from your address book.",
+    "editNamed": "Edit {{ label }}",
+    "deleteNamed": "Delete {{ label }}",
+    "noAddresses": "No saved addresses yet."
+  },
+  "assistant": {
+    "title": "Shopping assistant",
+    "open": "Need help choosing?",
+    "hello": "Tell me what you are looking for and your budget, in English or Arabic, and I will suggest something from the store.",
+    "messages": "Conversation",
+    "question": "Ask about a product…",
+    "send": "Send",
+    "thinking": "Looking through the store",
+    "note": "Answers are written by AI and can be wrong.",
+    "ideas": {
+      "gift": "A gift for my mother under $50",
+      "skin": "Something for dry skin",
+      "phone": "A good phone that is not expensive"
+    }
+  },
+  "tour": {
+    "start": "Take a tour",
+    "progress": "{{ step }} of {{ total }}",
+    "skip": "Skip the tour",
+    "next": "Next",
+    "done": "Done",
+    "store": {
+      "search": {
+        "title": "Search with suggestions",
+        "body": "Type a few letters and products appear as you go."
+      },
+      "preferences": {
+        "title": "Make it yours",
+        "body": "Change the color, theme, language and currency. The whole site follows."
+      },
+      "cart": {
+        "title": "Your cart",
+        "body": "Add a product and the cart slides in. Try the coupon WELCOME10 at checkout; nothing is really charged."
+      },
+      "assistant": {
+        "title": "Shopping assistant",
+        "body": "Not sure what to buy? Describe it, and it picks from the store."
+      },
+      "admin": {
+        "title": "The other side of the store",
+        "body": "Open the admin dashboard with one click. Orders you place here show up there."
+      }
+    },
+    "admin": {
+      "sections": {
+        "title": "Everything in the store",
+        "body": "Orders, customers, coupons and products. Arrows open ready-made filters."
+      },
+      "search": {
+        "title": "Find anything",
+        "body": "Press Ctrl+K anywhere to jump to a page, an order or a product."
+      },
+      "preferences": {
+        "title": "Make it yours",
+        "body": "Change the color, theme and language."
+      },
+      "stock": {
+        "title": "Stock alerts",
+        "body": "Products about to run out are listed here."
+      },
+      "store": {
+        "title": "Back to the storefront",
+        "body": "Place an order there, and it shows up here straight away."
+      }
     }
   }
 }

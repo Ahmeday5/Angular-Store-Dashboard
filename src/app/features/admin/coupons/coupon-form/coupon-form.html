@@ -1,0 +1,123 @@
+<app-drawer
+  [heading]="(coupon() ? 'admin.coupons.editTitle' : 'admin.coupons.add') | transloco"
+  (closed)="closed.emit()"
+>
+  <form id="coupon-form" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <div class="mb-3">
+      <label class="form-label" for="coupon-code">{{ 'admin.coupons.code' | transloco }}</label>
+      <input
+        id="coupon-code"
+        class="form-control text-uppercase"
+        dir="ltr"
+        formControlName="code"
+        maxlength="20"
+        autocomplete="off"
+        autocapitalize="characters"
+        [class.is-invalid]="showError('code')"
+        [attr.aria-invalid]="showError('code')"
+        aria-describedby="coupon-code-error"
+      />
+      <div id="coupon-code-error" class="invalid-feedback">
+        {{ 'admin.coupons.codeError' | transloco }}
+      </div>
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">{{ 'admin.coupons.gives' | transloco }}</legend>
+      @for (kind of kinds; track kind) {
+        <label class="form-check">
+          <input type="radio" class="form-check-input" formControlName="kind" [value]="kind" />
+          {{ 'admin.coupons.kinds.' + kind | transloco }}
+        </label>
+      }
+    </fieldset>
+
+    @let kind = form.controls.kind.value;
+    @if (kind !== 'shipping') {
+      <div class="mb-3">
+        <label class="form-label" for="coupon-value">{{
+          (kind === 'percent' ? 'admin.coupons.percent' : 'admin.coupons.amount') | transloco
+        }}</label>
+        <input
+          id="coupon-value"
+          type="number"
+          class="form-control"
+          formControlName="value"
+          min="0"
+          [step]="kind === 'percent' ? 1 : 0.01"
+          inputmode="decimal"
+          [class.is-invalid]="showValueError()"
+          [attr.aria-invalid]="showValueError()"
+          aria-describedby="coupon-value-error"
+        />
+        <div id="coupon-value-error" class="invalid-feedback">
+          {{
+            (kind === 'percent' ? 'admin.coupons.percentError' : 'admin.coupons.amountError')
+              | transloco
+          }}
+        </div>
+      </div>
+    }
+
+    <div class="mb-3">
+      <label class="form-label" for="coupon-min">{{
+        'admin.coupons.minTotalField' | transloco
+      }}</label>
+      <input
+        id="coupon-min"
+        type="number"
+        class="form-control"
+        formControlName="minTotal"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+        [class.is-invalid]="showError('minTotal')"
+        [attr.aria-invalid]="showError('minTotal')"
+        aria-describedby="coupon-min-error"
+      />
+      <div id="coupon-min-error" class="invalid-feedback">
+        {{ 'admin.coupons.minTotalError' | transloco }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="coupon-uses">{{ 'admin.coupons.maxUses' | transloco }}</label>
+      <input
+        id="coupon-uses"
+        type="number"
+        class="form-control"
+        formControlName="maxUses"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        [class.is-invalid]="showError('maxUses')"
+        [attr.aria-invalid]="showError('maxUses')"
+        aria-describedby="coupon-uses-error"
+      />
+      <div id="coupon-uses-error" class="invalid-feedback">
+        {{ 'admin.form.stockError' | transloco }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="coupon-expires">{{
+        'admin.coupons.lastDay' | transloco
+      }}</label>
+      <input id="coupon-expires" type="date" class="form-control" formControlName="expires" />
+    </div>
+
+    <label class="form-check form-switch">
+      <input type="checkbox" role="switch" class="form-check-input" formControlName="active" />
+      {{ 'admin.coupons.activeField' | transloco }}
+    </label>
+
+    @if (problem(); as problem) {
+      <p class="text-danger mt-3 mb-0" role="alert">{{ problem | transloco }}</p>
+    }
+  </form>
+  <div drawerFooter class="border-top p-4">
+    <button type="submit" form="coupon-form" class="btn btn-primary w-100" [disabled]="sending()">
+      {{ (coupon() ? 'admin.form.saveChanges' : 'admin.coupons.add') | transloco }}
+    </button>
+  </div>
+</app-drawer>

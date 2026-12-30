@@ -11,6 +11,16 @@
     }
   }
 
+  // Earlier versions kept orders and contact details here. The server holds them now.
+  try {
+    ['cart', 'wishlist', 'orders', 'sample-orders'].forEach(function (key) {
+      localStorage.removeItem('halden.' + key);
+    });
+    sessionStorage.removeItem('halden.session');
+  } catch {
+    // Storage is blocked, so there is nothing to remove.
+  }
+
   var language = saved('language');
   if (language !== 'en' && language !== 'ar') {
     language = /^ar\b/i.test(navigator.language) ? 'ar' : 'en';

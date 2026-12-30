@@ -7,7 +7,9 @@
   <span class="avatar" aria-hidden="true">{{ initials() }}</span>
   <span class="who">
     <bdi class="d-block text-truncate fw-semibold">{{ auth.userName() }}</bdi>
-    <span class="role d-block text-truncate">{{ 'admin.demoAccount' | transloco }}</span>
+    <span class="role d-block text-truncate">{{
+      (auth.isAdmin() ? 'admin.roles.admin' : 'admin.roles.staff') | transloco
+    }}</span>
   </span>
   <i class="bi bi-chevron-expand" aria-hidden="true"></i>
 </button>

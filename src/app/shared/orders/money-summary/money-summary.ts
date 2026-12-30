@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { MoneyPipe } from '@core/i18n/format.pipes';
+import { OrderAmounts } from '@domain/orders/order.model';
 
-/** Subtotal, discounts and total, for a cart or a placed order. */
+/** Every step from the subtotal to the total, for a cart or a placed order. */
 @Component({
   selector: 'app-money-summary',
   imports: [MoneyPipe, TranslocoPipe],
@@ -10,11 +11,11 @@ import { MoneyPipe } from '@core/i18n/format.pipes';
   templateUrl: './money-summary.html',
 })
 export class MoneySummary {
-  /** Before discounts. */
-  readonly subtotal = input.required<number>();
-  readonly total = input.required<number>();
+  readonly amounts = input.required<OrderAmounts & { couponCode: string | null }>();
   /** Replaces the word "Subtotal". */
   readonly label = input<string>();
 
-  protected readonly savings = computed(() => this.subtotal() - this.total());
+  protected readonly discounts = computed(
+    () => this.amounts().subtotal - this.amounts().itemsTotal,
+  );
 }

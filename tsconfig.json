@@ -18,6 +18,7 @@
     "module": "preserve",
     "resolveJsonModule": true,
     "paths": {
+      "@contract/*": ["./contract/*"],
       "@core/*": ["./src/app/core/*"],
       "@domain/*": ["./src/app/domain/*"],
       "@features/*": ["./src/app/features/*"],

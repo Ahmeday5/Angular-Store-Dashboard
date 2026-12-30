@@ -1,0 +1,18 @@
+<main class="container py-4">
+  @let state = order.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton [count]="6" />
+    }
+    @case ('error') {
+      <app-error-state [messageKey]="state.messageKey" (retry)="order.reload()" />
+    }
+    @case ('ready') {
+      <app-invoice [order]="state.data">
+        <a class="fw-semibold" [routerLink]="['/shop/orders', state.data.id]">
+          <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'invoice.back' | transloco }}
+        </a>
+      </app-invoice>
+    }
+  }
+</main>

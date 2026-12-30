@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { forkJoin, map } from 'rxjs';
@@ -31,7 +31,7 @@ export class AdminCategories {
   private readonly catalog = inject(ProductsService);
 
   /** The API's category list, joined with figures from the full catalogue. */
-  protected readonly categories = loadable(signal(null), () =>
+  protected readonly categories = loadable(this.catalog.version, () =>
     forkJoin([this.catalog.getCategories(), this.catalog.getAllProducts()]).pipe(
       map(([categories, products]) => {
         const stats = new Map(categoryStats(products).map((item) => [item.slug, item]));

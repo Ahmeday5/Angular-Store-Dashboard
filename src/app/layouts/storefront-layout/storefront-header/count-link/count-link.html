@@ -1,13 +1,4 @@
-<a
-  class="btn btn-icon position-relative"
-  [routerLink]="path()"
-  routerLinkActive="active"
-  ariaCurrentWhenActive="page"
-  [attr.aria-label]="
-    'nav.withCount'
-      | transloco: { label: label() | transloco, count: 'count.items' | plural: count() }
-  "
->
+<ng-template #content>
   <i class="bi {{ icon() }}" aria-hidden="true"></i>
   <!-- Tracking the number re-creates the badge, which replays its animation. -->
   @for (number of [count()]; track number) {
@@ -17,4 +8,28 @@
       }}</span>
     }
   }
-</a>
+</ng-template>
+
+@let name =
+  'nav.withCount'
+    | transloco: { label: label() | transloco, count: 'count.items' | plural: count() };
+@if (path(); as path) {
+  <a
+    class="btn btn-icon position-relative"
+    [routerLink]="path"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [attr.aria-label]="name"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button
+    type="button"
+    class="btn btn-icon position-relative"
+    aria-haspopup="dialog"
+    [attr.aria-label]="name"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}

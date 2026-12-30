@@ -8,9 +8,14 @@
 <div class="demo-bar text-white small">
   <div class="container d-flex justify-content-between gap-3 py-2">
     <span>{{ 'footer.demo' | transloco }}</span>
-    <a class="link-light fw-semibold flex-shrink-0" routerLink="/admin">{{
-      'nav.openAdmin' | transloco
-    }}</a>
+    <span class="d-flex gap-3 flex-shrink-0">
+      <button type="button" class="tour-link" (click)="touring.set(true)">
+        {{ 'tour.start' | transloco }}
+      </button>
+      <a class="link-light fw-semibold" data-tour="admin" routerLink="/admin">{{
+        'nav.openAdmin' | transloco
+      }}</a>
+    </span>
   </div>
 </div>
 
@@ -19,6 +24,13 @@
 <main #content id="content" class="container flex-grow-1 py-4 py-lg-5" tabindex="-1">
   <router-outlet />
 </main>
+
+<app-cart-drawer />
+<app-compare-bar />
+<app-assistant [raised]="compare.ids().length > 0" />
+@if (touring()) {
+  <app-tour [steps]="tour" (closed)="touring.set(false)" />
+}
 
 <footer class="footer mt-5">
   <div class="container py-5">

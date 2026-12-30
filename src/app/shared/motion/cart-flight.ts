@@ -10,7 +10,8 @@ export class CartFlight {
     this.target = target;
   }
 
-  launch(image: HTMLImageElement): void {
+  /** Resolves when the copy lands. */
+  async launch(image: HTMLImageElement): Promise<void> {
     if (!this.target || prefersReducedMotion()) return;
     const from = image.getBoundingClientRect();
     const to = this.target.getBoundingClientRect();
@@ -37,10 +38,10 @@ export class CartFlight {
       ],
       { duration: 750, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)' },
     );
-    flight.onfinish = flight.oncancel = () => {
-      copy.remove();
-      this.bump();
-    };
+    // Rejects when the animation is cancelled, which is as good as landing.
+    await flight.finished.catch(() => undefined);
+    copy.remove();
+    this.bump();
   }
 
   private bump(): void {

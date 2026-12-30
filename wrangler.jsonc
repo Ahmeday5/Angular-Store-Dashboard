@@ -1,10 +1,31 @@
 {
+  "$schema": "./node_modules/wrangler/config-schema.json",
   // The name must match the Worker's name in the Cloudflare dashboard.
   "name": "halden",
-  "compatibility_date": "2026-12-01",
+  "main": "./server/src/index.ts",
+  // The newest date the installed Wrangler can run locally.
+  "compatibility_date": "2026-04-26",
   "assets": {
     "directory": "./dist/halden/browser",
     // Send every route to the app, so refreshing a nested page works.
     "not_found_handling": "single-page-application",
+    // Only the API runs code. Everything else is served as files.
+    "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "halden",
+      "database_id": "6949303c-778d-4e3c-b902-1a13a71529b8",
+      "migrations_dir": "./server/migrations",
+    },
+  ],
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } },
+    { "name": "ASSISTANT_LIMIT", "namespace_id": "4103", "simple": { "limit": 8, "period": 60 } },
+  ],
+  "triggers": { "crons": ["15 1 * * *"] },
+  "observability": { "enabled": true },
 }

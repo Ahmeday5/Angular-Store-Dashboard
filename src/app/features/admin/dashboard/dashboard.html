@@ -1,38 +1,47 @@
 <app-page-header
   [heading]="'admin.overview.title' | transloco"
-  [summary]="'admin.overview.summary' | transloco: { days: ('count.days' | plural: period()) }"
+  [summary]="
+    period() === null
+      ? ('admin.overview.rangeSummary'
+        | transloco: { from: rangeDates().from | day, to: rangeDates().to | day })
+      : ('admin.overview.summary' | transloco: { days: ('count.days' | plural: period() ?? 0) })
+  "
 >
-  <div class="segmented" role="group" [attr.aria-label]="'admin.overview.period' | transloco">
-    @for (days of periods; track days) {
-      <button type="button" [attr.aria-pressed]="days === period()" (click)="showPeriod(days)">
-        {{ 'count.days' | plural: days }}
-      </button>
-    }
+  <div class="d-flex flex-wrap align-items-start gap-2">
+    <app-period-picker
+      [periods]="periods"
+      [period]="period()"
+      [range]="range()"
+      (periodPicked)="showPeriod($event)"
+      (rangePicked)="showRange($event)"
+    />
+    <app-export-button name="sales" [rows]="csv" />
   </div>
 </app-page-header>
 
-@let state = orders.state();
+@let state = sales.state();
 @if (state.status === 'error') {
   <div class="card">
-    <app-error-state [messageKey]="state.messageKey" (retry)="orders.reload(); stock.reload()" />
+    <app-error-state [messageKey]="state.messageKey" (retry)="sales.reload(); stock.reload()" />
   </div>
-} @else if (sales(); as sales) {
+} @else if (state.status === 'ready') {
+  @let report = state.data;
   <div class="row g-3 mb-3">
     <div class="col-sm-6 col-xxl-3" appReveal>
       <app-kpi-card
         icon="bi-cash-stack"
         kind="money"
         [label]="'admin.overview.revenue' | transloco"
-        [value]="sales.totals.revenue"
-        [change]="sales.changes.revenue"
+        [value]="report.totals.revenue"
+        [change]="report.changes.revenue"
       />
     </div>
     <div class="col-sm-6 col-xxl-3" [appReveal]="1">
       <app-kpi-card
         icon="bi-receipt"
         [label]="'admin.overview.orders' | transloco"
-        [value]="sales.totals.orders"
-        [change]="sales.changes.orders"
+        [value]="report.totals.orders"
+        [change]="report.changes.orders"
       />
     </div>
     <div class="col-sm-6 col-xxl-3" [appReveal]="2">
@@ -40,15 +49,15 @@
         icon="bi-basket"
         kind="money"
         [label]="'admin.overview.averageOrder' | transloco"
-        [value]="sales.totals.averageOrder"
-        [change]="sales.changes.averageOrder"
+        [value]="report.totals.averageOrder"
+        [change]="report.changes.averageOrder"
       />
     </div>
     <div class="col-sm-6 col-xxl-3" [appReveal]="3">
       <app-kpi-card
         icon="bi-truck"
         [label]="'admin.overview.awaiting' | transloco"
-        [value]="sales.awaiting"
+        [value]="report.awaiting"
         [note]="'admin.overview.awaitingBody' | transloco"
       />
     </div>
@@ -61,29 +70,32 @@
         <strong>{{ 'admin.overview.demo' | transloco }}</strong>
         {{ 'admin.overview.demoBody' | transloco }}
       </p>
-      <app-sales-chart [days]="sales.days" [previousDays]="sales.previousDays" />
+      <app-sales-chart [days]="report.days" [previousDays]="report.previousDays" />
     </div>
   </section>
 
   <div class="row g-3 mb-3">
-    <div class="col-xl-6" appReveal><app-recent-orders [orders]="sales.recent" /></div>
-    <div class="col-xl-6" [appReveal]="1"><app-best-sellers [products]="sales.bestSellers" /></div>
+    <div class="col-xl-6" appReveal><app-best-sellers [products]="report.bestSellers" /></div>
+    <div class="col-xl-6" [appReveal]="1">
+      <app-category-sales [categories]="report.categories" />
+    </div>
   </div>
 
-  @let catalog = stock.state();
-  @if (catalog.status === 'ready') {
-    <div class="row g-3">
-      <div class="col-md-6 col-xl-4" appReveal>
+  <div class="row g-3">
+    <div class="col-xl-6" appReveal><app-recent-orders [orders]="report.recent" /></div>
+    @let catalog = stock.state();
+    @if (catalog.status === 'ready') {
+      <div class="col-xl-6" [appReveal]="1">
         <app-category-chart [categories]="catalog.data.categories" />
       </div>
-      <div class="col-md-6 col-xl-4" [appReveal]="1">
+      <div class="col-md-6" appReveal>
         <app-rating-chart [bands]="catalog.data.ratingBands" />
       </div>
-      <div class="col-md-6 col-xl-4" [appReveal]="2">
+      <div class="col-md-6" [appReveal]="1">
         <app-stock-health [levels]="catalog.data.stockLevels" />
       </div>
-    </div>
-  }
+    }
+  </div>
 } @else {
   <app-skeleton variant="dashboard" />
 }

@@ -1,6 +1,35 @@
-<app-money-summary
-  class="d-block mb-4"
-  [subtotal]="cart.subtotal()"
-  [total]="cart.total()"
-  [label]="'cart.subtotalOf' | transloco: { items: 'count.items' | plural: cart.count() }"
-/>
+@let state = quote().state();
+@switch (state.status) {
+  @case ('loading') {
+    <app-skeleton [count]="3" />
+  }
+  @case ('error') {
+    <app-error-state [messageKey]="state.messageKey" (retry)="quote().reload()" />
+  }
+  @case ('ready') {
+    @if (state.data; as amounts) {
+      @if (freeFrom(); as goal) {
+        @if (checkout.shippingMethod() === 'standard') {
+          <app-free-shipping
+            class="mb-4"
+            [goal]="goal"
+            [missing]="amounts.shippingFee === 0 ? 0 : amounts.untilFreeShipping"
+          />
+        }
+      }
+      <app-coupon-field class="d-block mb-4" [applied]="amounts.couponCode" />
+      <app-money-summary
+        class="refreshable d-block mb-4"
+        [class.refreshing]="state.refreshing"
+        [attr.aria-busy]="state.refreshing"
+        [label]="'cart.subtotalOf' | transloco: { items: 'count.items' | plural: cart.count() }"
+        [amounts]="amounts"
+      />
+      @if (currency.currency() !== 'USD') {
+        <p class="small text-secondary">
+          {{ 'cart.inDollars' | transloco: { amount: format.money(amounts.total) } }}
+        </p>
+      }
+    }
+  }
+}

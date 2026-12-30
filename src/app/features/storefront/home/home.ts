@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
@@ -27,6 +20,7 @@ import { ErrorState } from '@shared/ui/error-state/error-state';
 import { Skeleton } from '@shared/ui/skeleton/skeleton';
 import { CategoryTile } from '../components/category-tile/category-tile';
 import { ProductGrid } from '../components/product-grid/product-grid';
+import { RecentlyViewed } from '../components/recently-viewed/recently-viewed';
 import { ProductPhotoTransition } from '../product-photo-transition';
 import { CategoryRibbon } from './category-ribbon/category-ribbon';
 import { HomeHero } from './home-hero/home-hero';
@@ -47,6 +41,7 @@ const SUGGESTED_COUNT = 4;
     HomeHero,
     HomePromos,
     ProductGrid,
+    RecentlyViewed,
     Reveal,
     RouterLink,
     Skeleton,
@@ -61,7 +56,11 @@ export class Home {
   private readonly wishlist = inject(WishlistStore);
   private readonly transition = inject(ProductPhotoTransition);
 
-  protected readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
+  protected readonly products = loadable(
+    this.catalog.version,
+    () => this.catalog.getAllProducts(),
+    { keepPrevious: true },
+  );
 
   private readonly all = computed<readonly ProductSummary[]>(() => {
     const state = this.products.state();

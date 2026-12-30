@@ -1,0 +1,42 @@
+<app-page-header
+  [heading]="'account.title' | transloco"
+  [summary]="'account.summary' | transloco"
+/>
+
+<div class="row g-4 g-lg-5">
+  <div class="col-lg-5 vstack gap-3">
+    @if (auth.account(); as account) {
+      <section class="card card-body flex-grow-0 p-4" aria-labelledby="profile-title">
+        <h2 id="profile-title" class="h4">
+          <bdi>{{ account.name }}</bdi>
+        </h2>
+        <p class="text-secondary text-break">
+          <bdi>{{ account.email }}</bdi>
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" routerLink="/shop/orders">{{ 'orders.title' | transloco }}</a>
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="busy()"
+            (click)="signOut()"
+          >
+            {{ 'admin.signOut' | transloco }}
+          </button>
+        </div>
+      </section>
+    } @else {
+      <app-sign-in />
+    }
+    <section class="card card-body flex-grow-0 p-4" aria-labelledby="forget-title">
+      <h2 id="forget-title" class="h5">{{ 'account.data' | transloco }}</h2>
+      <p class="small text-secondary">{{ 'account.dataBody' | transloco }}</p>
+      <div>
+        <button type="button" class="btn btn-outline-danger" [disabled]="busy()" (click)="forget()">
+          {{ 'account.forgetButton' | transloco }}
+        </button>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7"><app-address-book /></div>
+</div>

@@ -65,4 +65,34 @@
       </button>
     }
   </div>
+
+  @if (localPrices) {
+    <label for="currency" class="h6 mt-4 mb-2">{{ 'preferences.currency' | transloco }}</label>
+    <select
+      #currencySelect
+      id="currency"
+      class="form-select"
+      (change)="currency.use(currencies()[currencySelect.selectedIndex].value)"
+    >
+      @for (option of currencies(); track option.value) {
+        <option [value]="option.value" [selected]="option.value === currency.currency()">
+          {{ option.value }} · {{ option.name }}
+        </option>
+      }
+    </select>
+    @if (shop.config(); as config) {
+      <p class="small text-secondary mt-2 mb-0">
+        {{ 'preferences.rates' | transloco: { date: config.ratesUpdatedAt | day } }}
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener"
+          >ExchangeRate-API</a
+        >
+      </p>
+    }
+  }
+
+  @if (install.available()) {
+    <button type="button" class="btn btn-outline-primary w-100 mt-4" (click)="install.install()">
+      <i class="bi bi-download me-2" aria-hidden="true"></i>{{ 'preferences.install' | transloco }}
+    </button>
+  }
 </div>

@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ApiError } from '@core/http/api-error';
+import { messageKeyOf } from '@core/http/api-error';
 import { AuthStore, Credentials } from '@domain/auth/auth.store';
 import { Brand } from '@shared/ui/brand/brand';
 import { LanguageToggle } from '@shared/ui/language-toggle/language-toggle';
@@ -18,8 +18,10 @@ import { PreferencesMenu } from '@shared/ui/preferences-menu/preferences-menu';
 import { ThemeToggle } from '@shared/ui/theme-toggle/theme-toggle';
 import { LoginShowcase } from './login-showcase/login-showcase';
 
-/** Public DummyJSON test account, shown on the page so visitors can look around. */
-const DEMO_ADMIN: Credentials = { username: 'emilys', password: 'emilyspass' };
+/** Public on purpose, and shown on the page so visitors can look around. */
+const DEMO_ADMIN: Credentials = { username: 'admin', password: 'demo-admin' };
+/** Handles orders and customers, and nothing else. */
+const DEMO_STAFF: Credentials = { username: 'staff', password: 'demo-staff' };
 
 @Component({
   selector: 'app-login',
@@ -46,6 +48,7 @@ export class Login {
   readonly returnUrl = input<string>();
 
   protected readonly demo = DEMO_ADMIN;
+  protected readonly demoStaff = DEMO_STAFF;
   protected readonly form = inject(NonNullableFormBuilder).group({
     username: ['', Validators.required],
     password: ['', Validators.required],
@@ -67,9 +70,9 @@ export class Login {
     this.capsLock.set(event.getModifierState?.('CapsLock') ?? false);
   }
 
-  protected signInAsDemo(): void {
-    this.form.setValue(DEMO_ADMIN);
-    this.signIn(DEMO_ADMIN);
+  protected signInAsDemo(account: Credentials): void {
+    this.form.setValue(account);
+    this.signIn(account);
   }
 
   protected submit(): void {
@@ -95,7 +98,7 @@ export class Login {
         },
         error: (error: unknown) => {
           this.signingIn.set(false);
-          this.error.set(messageKeyFor(error));
+          this.error.set(messageKeyOf(error));
         },
       });
   }
@@ -105,9 +108,4 @@ export class Login {
     const url = this.returnUrl() ?? '';
     return /^\/admin([/?#]|$)/.test(url) ? url : '/admin';
   }
-}
-
-function messageKeyFor(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.generic';
-  return error.status === 400 ? 'login.wrong' : error.messageKey;
 }

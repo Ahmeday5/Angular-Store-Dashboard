@@ -7,68 +7,83 @@
   <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'admin.orders.back' | transloco }}
 </a>
 
-@let state = store.state();
+@let state = order.state();
 @switch (state.status) {
   @case ('loading') {
     <div class="card card-body p-4"><app-skeleton [count]="6" /></div>
   }
   @case ('error') {
     <div class="card">
-      <app-error-state [messageKey]="state.messageKey" (retry)="store.reload()" />
-    </div>
-  }
-  @case ('ready') {
-    @if (order(); as order) {
-      <app-page-header
-        [heading]="order.id"
-        [summary]="'orders.placedAt' | transloco: { date: order.placedAt | day: 'dateTime' }"
-      >
-        <div class="d-flex flex-wrap gap-2">
-          @if (order.status === 'pending') {
-            <button type="button" class="btn btn-outline-danger" (click)="cancel(order)">
-              {{ 'admin.orders.cancel' | transloco }}
-            </button>
-          }
-          @if (nextStep(); as step) {
-            <button type="button" class="btn btn-primary" (click)="setStatus(order, step.status)">
-              {{ step.label | transloco }}
-            </button>
-          }
-        </div>
-      </app-page-header>
-
-      <div class="row g-3">
-        <div class="col-lg-8">
-          <section class="card card-body p-4" aria-labelledby="items-title">
-            <h2 id="items-title" class="h5">{{ 'orders.items' | transloco }}</h2>
-            <app-order-items [order]="order" productPath="/admin/products" />
-          </section>
-        </div>
-        <div class="col-lg-4 vstack gap-3">
-          <section class="card card-body flex-grow-0 p-4" aria-labelledby="status-title">
-            <h2 id="status-title" class="h5 mb-3">{{ 'admin.orders.status' | transloco }}</h2>
-            <p class="fs-5 mb-3"><app-order-status-badge [status]="order.status" /></p>
-            <p class="small text-secondary mb-0">
-              {{
-                (order.sample ? 'admin.orders.sampleBody' : 'admin.orders.notSample') | transloco
-              }}
-              {{ 'admin.orders.saved' | transloco }}
-            </p>
-          </section>
-          <section class="card card-body flex-grow-0 p-4" aria-labelledby="customer-title">
-            <h2 id="customer-title" class="h5 mb-3">{{ 'admin.orders.customer' | transloco }}</h2>
-            <app-customer-details [customer]="order.customer" />
-          </section>
-        </div>
-      </div>
-    } @else {
-      <div class="card">
+      @if (state.notFound) {
         <app-empty-state
           icon="bi-receipt"
           [title]="'orders.notFound' | transloco"
           [message]="'orders.notFoundBody' | transloco"
         />
+      } @else {
+        <app-error-state [messageKey]="state.messageKey" (retry)="order.reload()" />
+      }
+    </div>
+  }
+  @case ('ready') {
+    @let item = state.data;
+    <app-page-header
+      [heading]="item.id"
+      [summary]="'orders.placedAt' | transloco: { date: item.placedAt | day: 'dateTime' }"
+    >
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          class="btn btn-outline-secondary"
+          [routerLink]="['/admin/orders', item.id, 'invoice']"
+          queryParamsHandling="preserve"
+        >
+          <i class="bi bi-receipt me-2" aria-hidden="true"></i>{{ 'invoice.title' | transloco }}
+        </a>
+        @if (item.status === 'pending' && auth.isAdmin()) {
+          <button
+            type="button"
+            class="btn btn-outline-danger"
+            (click)="changer.change([item.id], 'cancelled')"
+          >
+            {{ 'admin.orders.cancel' | transloco }}
+          </button>
+        }
+        @if (nextStep[item.status]; as step) {
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="changer.change([item.id], step.status)"
+          >
+            {{ step.label | transloco }}
+          </button>
+        }
       </div>
-    }
+    </app-page-header>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <section class="card card-body p-4" aria-labelledby="items-title">
+          <h2 id="items-title" class="h5">{{ 'orders.items' | transloco }}</h2>
+          <app-order-items
+            [order]="item"
+            [productPath]="auth.isAdmin() ? '/admin/products' : '/shop/product'"
+          />
+        </section>
+      </div>
+      <div class="col-lg-4 vstack gap-3">
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="status-title">
+          <h2 id="status-title" class="h5 mb-3">{{ 'admin.orders.status' | transloco }}</h2>
+          <p class="fs-5 mb-3"><app-order-status-badge [status]="item.status" /></p>
+          <app-order-timeline [order]="item" />
+          <p class="small text-secondary mt-3 mb-0">
+            {{ (item.sample ? 'admin.orders.sampleBody' : 'admin.orders.notSample') | transloco }}
+          </p>
+        </section>
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="customer-title">
+          <h2 id="customer-title" class="h5 mb-3">{{ 'admin.orders.customer' | transloco }}</h2>
+          <app-customer-details [order]="item" />
+        </section>
+      </div>
+    </div>
   }
 }

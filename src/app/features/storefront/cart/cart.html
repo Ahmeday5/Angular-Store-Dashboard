@@ -6,7 +6,11 @@
   }
 </app-page-header>
 
-@if (cart.count() > 0) {
+@if (cart.status() === 'loading') {
+  <app-skeleton [count]="4" />
+} @else if (cart.status() === 'error') {
+  <app-error-state messageKey="errors.server" (retry)="cart.reload()" />
+} @else if (cart.count() > 0) {
   <div class="row g-4 g-lg-5">
     <div class="col-lg-8">
       <ul class="list-unstyled border-top mb-0">
@@ -38,12 +42,32 @@
           </li>
         }
       </ul>
+      @if (cart.unavailable().length > 0) {
+        <section class="mt-4" aria-labelledby="unavailable-title">
+          <h2 id="unavailable-title" class="h5">{{ 'cart.unavailable' | transloco }}</h2>
+          <ul class="list-unstyled mb-0">
+            @for (product of cart.unavailable(); track product.id) {
+              <li class="d-flex align-items-center justify-content-between gap-3 py-1">
+                <bdi class="text-secondary">{{ product.title }}</bdi>
+                <button
+                  type="button"
+                  class="btn btn-icon text-secondary"
+                  [attr.aria-label]="'product.removeNamed' | transloco: { title: product.title }"
+                  (click)="cart.remove(product.id)"
+                >
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
 
     <div class="col-lg-4">
       <section class="summary card bg-body-tertiary border-0 p-4" aria-labelledby="summary-title">
         <h2 id="summary-title" class="h4 mb-4">{{ 'cart.summary' | transloco }}</h2>
-        <app-cart-totals />
+        <app-cart-totals [quote]="quote" />
         <p class="small text-secondary mb-3">
           {{ 'cart.demo' | transloco }}
         </p>

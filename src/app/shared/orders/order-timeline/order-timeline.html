@@ -1,0 +1,13 @@
+<ol class="list-unstyled mb-0">
+  @for (step of steps(); track step.name) {
+    <li class="step {{ step.name }}" [class.done]="step.at" [style.--order]="$index">
+      <span class="dot"><i class="bi {{ step.icon }}" aria-hidden="true"></i></span>
+      <span>
+        <span class="d-block fw-semibold">{{ 'orders.steps.' + step.name | transloco }}</span>
+        <span class="small text-secondary">{{
+          step.at ? (step.at | day: 'dateTime') : ('orders.steps.waiting' | transloco)
+        }}</span>
+      </span>
+    </li>
+  }
+</ol>

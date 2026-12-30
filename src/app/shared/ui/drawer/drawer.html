@@ -1,0 +1,22 @@
+<dialog
+  #dialog
+  class="bg-body text-body border-0 shadow-lg p-0"
+  [attr.aria-label]="heading()"
+  (close)="closed.emit()"
+>
+  <div class="d-flex flex-column h-100">
+    <div class="d-flex align-items-center justify-content-between gap-3 border-bottom px-4 py-2">
+      <h2 class="h5 mb-0">{{ heading() }}</h2>
+      <button
+        type="button"
+        class="btn btn-icon"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="close()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="flex-grow-1 overflow-auto p-4"><ng-content /></div>
+    <ng-content select="[drawerFooter]" />
+  </div>
+</dialog>

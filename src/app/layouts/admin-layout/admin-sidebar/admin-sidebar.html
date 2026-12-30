@@ -1,13 +1,13 @@
 <app-brand
-  link="/admin/dashboard"
+  link="/admin"
   class="brand"
   [suffix]="'common.admin' | transloco"
   [compact]="compact()"
   (click)="navigated.emit()"
 />
 
-<nav class="sections" [attr.aria-label]="'admin.sections' | transloco">
-  @for (section of sections; track section.label) {
+<nav class="sections" data-tour="sections" [attr.aria-label]="'admin.sections' | transloco">
+  @for (section of sections(); track section.label) {
     <div class="section" role="group" [attr.aria-label]="section.label | transloco">
       <p class="section-title" aria-hidden="true">
         <span class="fading">{{ section.label | transloco }}</span>
@@ -65,8 +65,10 @@
                     (click)="navigated.emit()"
                   >
                     {{ shortcut.label | transloco }}
-                    @if (shortcut.count; as key) {
-                      <span class="tabular ms-auto">{{ counts().get(key) ?? 0 | num }}</span>
+                    @if (shortcut.count && counts().size) {
+                      <span class="tabular ms-auto">{{
+                        counts().get(shortcut.count) ?? 0 | num
+                      }}</span>
                     }
                   </a>
                 </li>
@@ -79,10 +81,12 @@
   }
 </nav>
 
-<app-sales-today class="today" [inert]="compact()" />
+@if (auth.isAdmin()) {
+  <app-sales-today class="today" [inert]="compact()" />
+}
 
 <div class="foot">
-  <a class="side-link" routerLink="/shop">
+  <a class="side-link" data-tour="store" routerLink="/shop">
     <i class="bi bi-shop" aria-hidden="true"></i>
     <span class="fading">{{ 'admin.backToStore' | transloco }}</span>
   </a>

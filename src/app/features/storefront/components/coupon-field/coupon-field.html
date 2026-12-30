@@ -1,0 +1,42 @@
+@if (applied(); as code) {
+  <p class="d-flex align-items-center justify-content-between gap-2 border rounded-3 ps-3 mb-0">
+    <span>
+      <i class="bi bi-ticket-perforated text-success me-2" aria-hidden="true"></i
+      ><bdi class="fw-semibold">{{ code }}</bdi>
+    </span>
+    <button
+      type="button"
+      class="btn btn-icon"
+      [attr.aria-label]="'cart.removeCoupon' | transloco: { code }"
+      (click)="checkout.applyCoupon('')"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </p>
+} @else {
+  <form (submit)="apply($event, field)">
+    <label class="form-label small" for="coupon">{{ 'cart.coupon' | transloco }}</label>
+    <div class="input-group">
+      <input
+        #field
+        id="coupon"
+        class="form-control text-uppercase"
+        placeholder="WELCOME10"
+        autocomplete="off"
+        maxlength="30"
+        dir="ltr"
+        aria-describedby="coupon-help"
+        [class.is-invalid]="checkout.couponProblem()"
+        [attr.aria-invalid]="!!checkout.couponProblem()"
+      />
+      <button type="submit" class="btn btn-outline-primary">{{ 'cart.apply' | transloco }}</button>
+    </div>
+    <div id="coupon-help" class="small mt-1" role="status">
+      @if (checkout.couponProblem(); as problem) {
+        <span class="text-danger">{{ problem | transloco }}</span>
+      } @else {
+        <span class="text-secondary">{{ 'cart.couponHint' | transloco }}</span>
+      }
+    </div>
+  </form>
+}

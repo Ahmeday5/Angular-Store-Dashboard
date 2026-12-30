@@ -43,7 +43,12 @@ const routes: Routes = [
         path: 'checkout',
         title: 'titles.checkout',
         canActivate: [
-          () => inject(CartStore).count() > 0 || inject(Router).createUrlTree(['/shop/cart']),
+          async () => {
+            const cart = inject(CartStore);
+            const router = inject(Router);
+            await cart.loaded();
+            return cart.count() > 0 || router.createUrlTree(['/shop/cart']);
+          },
         ],
         loadComponent: () => import('./checkout/checkout').then((m) => m.Checkout),
       },
@@ -58,11 +63,26 @@ const routes: Routes = [
         loadComponent: () => import('./order-detail/order-detail').then((m) => m.OrderDetail),
       },
       {
+        path: 'compare',
+        title: 'titles.compare',
+        loadComponent: () => import('./compare/compare').then((m) => m.Compare),
+      },
+      {
+        path: 'account',
+        title: 'titles.account',
+        loadComponent: () => import('./account/account').then((m) => m.Account),
+      },
+      {
         path: 'wishlist',
         title: 'titles.wishlist',
         loadComponent: () => import('./wishlist/wishlist').then((m) => m.Wishlist),
       },
     ],
+  },
+  {
+    path: 'orders/:id/invoice',
+    title: 'titles.invoice',
+    loadComponent: () => import('./order-invoice/order-invoice').then((m) => m.OrderInvoice),
   },
 ];
 

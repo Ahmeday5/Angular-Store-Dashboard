@@ -1,0 +1,12 @@
+.track {
+  flex: 1;
+  height: 4px;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--app-chart);
+  transition: width 700ms var(--app-ease);
+}

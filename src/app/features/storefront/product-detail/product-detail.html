@@ -29,7 +29,7 @@
     }
   }
   @case ('ready') {
-    @let item = state.data;
+    @let item = reviewed() ?? state.data;
     <nav [attr.aria-label]="'admin.breadcrumb' | transloco">
       <ol class="breadcrumb small mb-4">
         <li class="breadcrumb-item">
@@ -127,6 +127,25 @@
             ></i
             >{{ (saved ? 'product.saved' : 'product.save') | transloco }}
           </button>
+          @let compared = compare.has(item.id);
+          <button
+            type="button"
+            class="btn btn-icon btn-outline-primary"
+            [class.active]="compared"
+            [attr.aria-pressed]="compared"
+            [attr.aria-label]="'compare.addNamed' | transloco: { title: item.title }"
+            (click)="actions.toggleCompare(item)"
+          >
+            <i class="bi bi-layout-split" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="btn btn-icon btn-outline-primary"
+            [attr.aria-label]="'product.share' | transloco"
+            (click)="share(item.title)"
+          >
+            <i class="bi bi-share" aria-hidden="true"></i>
+          </button>
         </div>
 
         <dl class="row g-0 border-top mb-0">
@@ -150,25 +169,35 @@
       </div>
     </article>
 
-    @if (item.reviews.length > 0) {
-      <section class="mt-6" aria-labelledby="reviews-title">
-        <h2 id="reviews-title" class="mb-4">{{ 'product.reviews' | transloco }}</h2>
-        <div class="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
-          @for (review of item.reviews; track $index) {
-            <div class="col" [appReveal]="$index">
-              <div class="card card-body h-100">
-                <app-rating [value]="review.rating" />
-                <p class="my-3" dir="auto">{{ review.comment }}</p>
-                <p class="small text-secondary mt-auto mb-0">
-                  <bdi>{{ review.reviewerName }}</bdi> · {{ review.date | day }}
-                </p>
-              </div>
+    <section class="mt-6" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="mb-4">{{ 'product.reviews' | transloco }}</h2>
+      <div class="row row-cols-1 row-cols-md-3 g-3 g-lg-4 mb-4">
+        @for (review of item.reviews; track $index) {
+          <div class="col" [appReveal]="$index">
+            <div class="card card-body h-100">
+              <app-rating [value]="review.rating" />
+              <p class="my-3" dir="auto">{{ review.comment }}</p>
+              <p class="small text-secondary mt-auto mb-0">
+                <bdi>{{ review.reviewerName }}</bdi> · {{ review.date | day }}
+                @if (review.verified) {
+                  <span class="d-block text-success">
+                    <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i
+                    >{{ 'product.verified' | transloco }}
+                  </span>
+                }
+              </p>
             </div>
-          }
-        </div>
-      </section>
-    }
+          </div>
+        } @empty {
+          <p class="text-secondary">{{ 'review.first' | transloco }}</p>
+        }
+      </div>
+      @if (!reviewed()) {
+        <app-review-form [productId]="item.id" (posted)="reviewed.set($event)" />
+      }
+    </section>
 
     <app-related-products [category]="item.category" [excludeId]="item.id" />
+    <app-recently-viewed [excludeId]="item.id" />
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { loadable } from '@core/http/loadable';
@@ -19,7 +19,11 @@ const LISTED = 5;
 })
 export class AdminNotifications {
   private readonly catalog = inject(ProductsService);
-  protected readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
+  protected readonly products = loadable(
+    this.catalog.version,
+    () => this.catalog.getAllProducts(),
+    { keepPrevious: true },
+  );
 
   protected readonly alerts = computed(() => {
     const state = this.products.state();

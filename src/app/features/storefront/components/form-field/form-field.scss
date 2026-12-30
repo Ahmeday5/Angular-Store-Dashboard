@@ -1,0 +1,18 @@
+/* Keeps a field focused after a failed submit clear of the sticky header. */
+.form-control {
+  scroll-margin-top: calc(var(--app-header-height) + 3rem);
+}
+
+.invalid-feedback {
+  animation: nudge 360ms var(--app-ease);
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+
+  60% {
+    transform: translateX(4px);
+  }
+}

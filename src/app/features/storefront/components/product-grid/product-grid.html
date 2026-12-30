@@ -9,7 +9,13 @@
         (addToCart)="actions.addToCart(product, 1, $event)"
         (quantityChange)="actions.setQuantity(product, $event)"
         (toggleWishlist)="actions.toggleWishlist(product)"
+        [compared]="compare.has(product.id)"
+        (quickView)="viewing.set(product)"
+        (toggleCompare)="actions.toggleCompare(product)"
       />
     </div>
   }
 </div>
+@if (viewing(); as product) {
+  <app-quick-view [product]="product" (closed)="viewing.set(null)" />
+}

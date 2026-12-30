@@ -1,0 +1,27 @@
+dialog {
+  width: min(26rem, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin-block: 0;
+  margin-inline: auto 0;
+
+  &[open] {
+    animation: drawer-in 380ms var(--app-ease);
+  }
+
+  &::backdrop {
+    background: rgb(5 15 12 / 0.55);
+    backdrop-filter: blur(4px);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--from, 100%));
+  }
+}
+
+:host-context([dir='rtl']) dialog {
+  --from: -100%;
+}

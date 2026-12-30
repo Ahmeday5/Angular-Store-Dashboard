@@ -2,8 +2,10 @@ import { inject, Injectable } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService, ToastTone } from '@core/feedback/toast.service';
 import { CartStore } from '@domain/cart/cart.store';
+import { CompareStore, MAX_COMPARED } from '@domain/catalog/compare.store';
 import { ProductSummary } from '@domain/catalog/product.model';
 import { WishlistStore } from '@domain/wishlist/wishlist.store';
+import { CartDrawerStore } from '@shared/cart/cart-drawer.store';
 import { CartFlight } from '@shared/motion/cart-flight';
 
 /** Cart and wishlist changes with the feedback shoppers see. */
@@ -11,22 +13,26 @@ import { CartFlight } from '@shared/motion/cart-flight';
 export class ShopActions {
   private readonly cart = inject(CartStore);
   private readonly wishlist = inject(WishlistStore);
+  private readonly compare = inject(CompareStore);
+  private readonly drawer = inject(CartDrawerStore);
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly flight = inject(CartFlight);
 
   /**
-   * Returns false when all available stock is already in the cart. Pass the product's photo to
+   * Opens the side cart, once the photo has landed in it. Returns false when all available stock is already in the cart. Pass the product's photo to
    * send it flying to the cart.
    */
   addToCart(product: ProductSummary, quantity = 1, photo?: HTMLImageElement): boolean {
     const added = this.cart.add(product, quantity);
-    if (added > 0 && photo) this.flight.launch(photo);
-
-    if (added === 0) this.tell('cart.full', product, 'info');
-    else if (added < quantity) this.tell('cart.addedSome', product, 'info', added);
-    else this.tell('cart.added', product);
-    return added > 0;
+    if (added === 0) {
+      this.tell('cart.full', product, 'info');
+      return false;
+    }
+    if (added < quantity) this.tell('cart.addedSome', product, 'info', added);
+    const landed = photo ? this.flight.launch(photo) : Promise.resolve();
+    void landed.then(() => this.drawer.open());
+    return true;
   }
 
   /** Zero removes the product. */
@@ -47,6 +53,13 @@ export class ShopActions {
     } else {
       this.wishlist.add(product);
       this.tell('wishlist.added', product);
+    }
+  }
+
+  toggleCompare(product: ProductSummary): void {
+    if (this.compare.has(product.id)) this.compare.remove(product.id);
+    else if (!this.compare.add(product.id)) {
+      this.tell('compare.full', product, 'info', MAX_COMPARED);
     }
   }
 

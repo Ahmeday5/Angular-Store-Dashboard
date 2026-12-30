@@ -1,5 +1,9 @@
 <app-page-header [heading]="'wishlist.title' | transloco" />
-@if (wishlist.count() > 0) {
+@if (wishlist.status() === 'loading') {
+  <app-skeleton [count]="4" />
+} @else if (wishlist.status() === 'error') {
+  <app-error-state messageKey="errors.server" (retry)="wishlist.reload()" />
+} @else if (wishlist.count() > 0) {
   <ul class="list-unstyled border-top mb-0">
     @for (product of wishlist.products(); track product.id) {
       <li class="border-bottom" animate.leave="row-leave" [appReveal]="$index">

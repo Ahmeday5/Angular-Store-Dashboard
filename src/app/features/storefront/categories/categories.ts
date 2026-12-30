@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { map } from 'rxjs';
 import { loadable } from '@core/http/loadable';
@@ -19,7 +19,7 @@ import { CategoryTile } from '../components/category-tile/category-tile';
 export class Categories {
   private readonly catalog = inject(ProductsService);
 
-  protected readonly categories = loadable(signal(null), () =>
+  protected readonly categories = loadable(this.catalog.version, () =>
     this.catalog.getAllProducts().pipe(map(summarizeCategories)),
   );
 }

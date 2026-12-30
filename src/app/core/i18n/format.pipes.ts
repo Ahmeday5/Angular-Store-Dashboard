@@ -1,15 +1,21 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
+import { CurrencyStore, LOCAL_PRICES } from './currency.store';
 import { DateStyle, Formatter } from './formatter';
 
 // These pipes are impure because their output also depends on the current language. Every
 // component is OnPush, so they still run only when a view changes.
 
+/** Takes dollars. In the storefront they are shown in the visitor's currency. */
 @Pipe({ name: 'money', pure: false })
 export class MoneyPipe implements PipeTransform {
   private readonly format = inject(Formatter);
+  private readonly currency = inject(CurrencyStore);
+  private readonly local = inject(LOCAL_PRICES, { optional: true }) ?? false;
 
   transform(amount: number): string {
-    return this.format.money(amount);
+    return this.local && this.currency.currency() !== 'USD'
+      ? this.currency.write(amount)
+      : this.format.money(amount);
   }
 }
 

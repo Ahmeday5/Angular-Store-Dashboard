@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Customer } from '@domain/orders/order.model';
+import { Order } from '@domain/orders/order.model';
 
-/** Contact and delivery details of an order. */
+/** Contact, delivery and payment details of an order. */
 @Component({
   selector: 'app-customer-details',
   imports: [TranslocoPipe],
@@ -11,5 +11,5 @@ import { Customer } from '@domain/orders/order.model';
   templateUrl: './customer-details.html',
 })
 export class CustomerDetails {
-  readonly customer = input.required<Customer>();
+  readonly order = input.required<Order>();
 }

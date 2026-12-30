@@ -1,0 +1,24 @@
+@if (items().length > 0) {
+  <section
+    class="bar bg-body shadow-lg border rounded-4 p-2"
+    animate.leave="leave"
+    [attr.aria-label]="'compare.title' | transloco"
+  >
+    @for (product of items(); track product.id) {
+      <button
+        type="button"
+        class="item product-media rounded-3"
+        [attr.aria-label]="'compare.removeNamed' | transloco: { title: product.title }"
+        (click)="compare.remove(product.id)"
+      >
+        <img appImageFallback [src]="product.thumbnail" alt="" />
+        <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+      </button>
+    }
+    @if (items().length > 1) {
+      <a class="btn btn-primary" [routerLink]="path">{{ 'compare.open' | transloco }}</a>
+    } @else {
+      <span class="small text-secondary px-2">{{ 'compare.addMore' | transloco }}</span>
+    }
+  </section>
+}

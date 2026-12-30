@@ -37,7 +37,7 @@
       }
     </select>
   </div>
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-lg-2">
     <select
       #sortSelect
       class="form-select"
@@ -54,7 +54,40 @@
       }
     </select>
   </div>
+  <div class="col-12 col-lg-auto">
+    <button
+      type="button"
+      class="btn btn-outline-primary w-100"
+      aria-haspopup="dialog"
+      (click)="filtering.set(true)"
+    >
+      <i class="bi bi-sliders me-2" aria-hidden="true"></i>{{ 'products.filters' | transloco }}
+      @if (chips().length > 0) {
+        <span class="badge text-bg-warning ms-1 tabular">{{ chips().length | num }}</span>
+      }
+    </button>
+  </div>
 </div>
+
+@if (chips().length > 0) {
+  <ul
+    class="list-unstyled d-flex flex-wrap gap-2 mb-4"
+    [attr.aria-label]="'products.active' | transloco"
+  >
+    @for (chip of chips(); track chip.label) {
+      <li>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill"
+          [attr.aria-label]="'products.removeFilter' | transloco: { name: chip.label }"
+          (click)="updateFilters(chip.without)"
+        >
+          <bdi>{{ chip.label }}</bdi><i class="bi bi-x-lg ms-2" aria-hidden="true"></i>
+        </button>
+      </li>
+    }
+  </ul>
+}
 
 @let state = results.state();
 @switch (state.status) {
@@ -103,4 +136,14 @@
       </app-empty-state>
     }
   }
+}
+
+@if (filtering()) {
+  <app-filter-drawer
+    [filters]="filters"
+    [total]="state.status === 'ready' ? state.data.total : null"
+    (changed)="updateFilters($event)"
+    (cleared)="clearFilters()"
+    (closed)="filtering.set(false)"
+  />
 }

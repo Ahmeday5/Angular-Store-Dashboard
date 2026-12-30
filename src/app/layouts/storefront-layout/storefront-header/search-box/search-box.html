@@ -1,0 +1,68 @@
+@let found = suggestions();
+<form class="search" role="search" (submit)="submit($event)">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input
+    #field
+    type="search"
+    class="form-control bg-body-tertiary border-0"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    maxlength="100"
+    [attr.aria-expanded]="found !== null"
+    [attr.aria-controls]="name() + '-results'"
+    [attr.aria-activedescendant]="active() >= 0 ? name() + '-' + active() : null"
+    [attr.placeholder]="'nav.search' | transloco"
+    [attr.aria-label]="'nav.search' | transloco"
+    [value]="term()"
+    (input)="type(field.value)"
+    (focus)="type(field.value)"
+    (keydown)="onKeydown($event)"
+  />
+</form>
+@if (found) {
+  <div
+    class="results bg-body border rounded-3 shadow-lg p-2"
+    role="listbox"
+    [id]="name() + '-results'"
+    [attr.aria-label]="'products.suggestions' | transloco"
+  >
+    @for (product of found.products; track product.id) {
+      <button
+        type="button"
+        role="option"
+        tabindex="-1"
+        class="result"
+        [id]="name() + '-' + $index"
+        [attr.aria-selected]="$index === active()"
+        (pointermove)="active.set($index)"
+        (click)="open(product)"
+      >
+        <span class="thumb product-media rounded-2">
+          <img appImageFallback [src]="product.thumbnail" alt="" />
+        </span>
+        <span class="text-truncate">
+          <bdi class="d-block text-truncate fw-semibold">{{ product.title }}</bdi>
+          <span class="small text-secondary">{{ product.category | term: 'category' }}</span>
+        </span>
+        <span class="tabular ms-auto">{{ product.price | money }}</span>
+      </button>
+    } @empty {
+      <p class="text-secondary text-center py-3 mb-0">{{ 'products.empty' | transloco }}</p>
+    }
+    @if (found.total > 0) {
+      <button
+        type="button"
+        role="option"
+        tabindex="-1"
+        class="result justify-content-center fw-semibold"
+        [id]="name() + '-' + found.products.length"
+        [attr.aria-selected]="found.products.length === active()"
+        (pointermove)="active.set(found.products.length)"
+        (click)="showAll()"
+      >
+        {{ 'products.allResults' | transloco: { count: found.total } }}
+      </button>
+    }
+  </div>
+}

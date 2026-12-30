@@ -25,7 +25,7 @@ test('takes on a brand color, and restores it before the first paint', async ({ 
   await page.getByRole('button', { name: 'Appearance and language' }).click();
   await page.getByRole('button', { name: 'Plum' }).click();
   const brand = () =>
-    page.evaluate(() => document.documentElement.style.getPropertyValue('--app-brand'));
+    page.evaluate(() => document.documentElement?.style.getPropertyValue('--app-brand'));
   const plum = await brand();
   expect(plum).toMatch(/^#[0-9a-f]{6}$/);
   await page.reload({ waitUntil: 'commit' });
@@ -35,33 +35,50 @@ test('takes on a brand color, and restores it before the first paint', async ({ 
   await expect.poll(brand).toBe('#0f5c4a');
 });
 
-for (const language of ['en', 'ar'] as const) {
-  test.describe(`small screens in ${language}`, () => {
-    test.use({ language });
+const PAGES = {
+  shop: [
+    '/shop',
+    '/shop/products',
+    '/shop/product/100',
+    '/shop/categories',
+    '/shop/cart',
+    '/shop/compare',
+    '/shop/account',
+  ],
+  admin: [
+    '/admin/dashboard',
+    '/admin/dashboard?from=2026-01-01&to=2026-01-31',
+    '/admin/orders',
+    '/admin/orders/board',
+    '/admin/customers',
+    '/admin/coupons',
+    '/admin/products',
+    '/admin/products/100',
+    '/admin/products/100/edit',
+  ],
+};
 
-    test('nothing overflows', async ({ page }) => {
-      await signIn(page);
-      for (const width of [360, 768]) {
-        await page.setViewportSize({ width, height: 780 });
-        for (const path of [
-          '/shop',
-          '/shop/products',
-          '/shop/product/100',
-          '/shop/categories',
-          '/admin/dashboard',
-          '/admin/orders',
-          '/admin/products/100',
-        ]) {
+for (const language of ['en', 'ar'] as const) {
+  for (const [area, paths] of Object.entries(PAGES)) {
+    test.describe(`small screens, ${area}, ${language}`, () => {
+      test.use({ language });
+
+      test('nothing overflows', async ({ page }) => {
+        if (area === 'admin') await signIn(page);
+        for (const path of paths) {
           await page.goto(path);
           await expect(page.locator('h1')).toBeVisible();
-          const extra = await page.evaluate(
-            () => document.documentElement.scrollWidth - window.innerWidth,
-          );
-          expect(extra, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+          for (const width of [768, 360]) {
+            await page.setViewportSize({ width, height: 780 });
+            const extra = await page.evaluate(
+              () => document.documentElement.scrollWidth - window.innerWidth,
+            );
+            expect(extra, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+          }
         }
-      }
+      });
     });
-  });
+  }
 }
 
 test('works without motion when the visitor prefers that', async ({ page }) => {

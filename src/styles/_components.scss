@@ -95,6 +95,11 @@
   box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--app-brand) 22%, transparent);
 }
 
+// Bootstrap's border is too faint to find an empty box by.
+.form-check-input:not(:checked) {
+  border-color: var(--bs-secondary-color);
+}
+
 .text-primary {
   color: var(--app-brand-ink) !important;
 }
@@ -143,7 +148,8 @@
   border-radius: var(--bs-border-radius);
   background: var(--bs-tertiary-bg);
 
-  button {
+  button,
+  a {
     flex: 1;
     padding: 0.5rem 0.875rem;
     border: 0;
@@ -151,17 +157,23 @@
     background: transparent;
     color: var(--bs-secondary-color);
     font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
     transition:
       background-color var(--app-duration) var(--app-ease),
       color var(--app-duration) var(--app-ease),
       box-shadow var(--app-duration) var(--app-ease);
 
+    @media (max-width: 399.98px) {
+      padding-inline: 0.5rem;
+    }
+
     &:hover {
       color: var(--bs-body-color);
     }
 
-    &[aria-pressed='true'] {
+    &[aria-pressed='true'],
+    &[aria-current='page'] {
       background: var(--bs-body-bg);
       color: var(--app-brand-ink);
       box-shadow: var(--bs-box-shadow-sm);

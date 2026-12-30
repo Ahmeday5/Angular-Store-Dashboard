@@ -1,9 +1,16 @@
-import { computed, Directive, inject, input } from '@angular/core';
+import { computed, Directive, inject, input, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { catchError, debounceTime, filter, map, of, Subject } from 'rxjs';
+import { catchError, debounceTime, filter, map, Observable, of, Subject } from 'rxjs';
 import { loadable } from '@core/http/loadable';
-import { ProductQuery, ProductSort, SortDirection, SortField } from '@domain/catalog/product.model';
+import {
+  ProductFilters,
+  ProductQuery,
+  ProductSort,
+  ProductSummary,
+  SortDirection,
+  SortField,
+} from '@domain/catalog/product.model';
 import { ProductsService } from '@domain/catalog/products.service';
 import { parsePage, parsePageSize } from '@shared/ui/pagination/page-params';
 
@@ -37,6 +44,11 @@ export abstract class ProductListPage {
   protected abstract readonly pageSizes: readonly number[];
   protected readonly pageSize = computed(() => parsePageSize(this.size(), this.pageSizes));
 
+  /** What a page filters by besides the search and category. Empty values are left undefined. */
+  protected readonly extraFilters: Signal<ProductFilters> = signal({});
+  /** Query parameters that `clearFilters` removes. */
+  protected readonly filterParams: readonly string[] = ['q', 'category'];
+
   protected readonly activeSort = computed(() => parseSort(this.sort()));
 
   protected readonly query = computed<ProductQuery>(() => {
@@ -44,16 +56,24 @@ export abstract class ProductListPage {
     return {
       search: this.q()?.trim() || undefined,
       category: this.category() || undefined,
+      ...this.extraFilters(),
       sort: sort ? `${sort.field}-${sort.direction}` : undefined,
       page: parsePage(this.page()),
       pageSize: this.pageSize(),
     };
   });
-  protected readonly hasFilters = computed(() => !!this.query().search || !!this.query().category);
-
-  protected readonly results = loadable(this.query, (query) => this.catalog.getProducts(query), {
-    keepPrevious: true,
+  protected readonly hasFilters = computed(() => {
+    const { search, category } = this.query();
+    return [search, category, ...Object.values(this.extraFilters())].some(
+      (value) => value !== undefined,
+    );
   });
+
+  protected readonly results = loadable(
+    computed(() => ({ query: this.query(), version: this.catalog.version() })),
+    ({ query }) => this.catalog.getProducts(query),
+    { keepPrevious: true },
+  );
 
   /** The list still works without the category filter if this request fails. */
   protected readonly categories = toSignal(
@@ -89,8 +109,16 @@ export abstract class ProductListPage {
     });
   }
 
+  /** All the products the filters let through, not only those on this page. */
+  protected matching(): Observable<ProductSummary[]> {
+    // The API takes a page size of zero as no limit.
+    return this.catalog
+      .getProducts({ ...this.query(), page: 1, pageSize: 0 })
+      .pipe(map(({ products }) => products));
+  }
+
   protected clearFilters(): void {
-    this.updateFilters({ q: null, category: null });
+    this.updateFilters(Object.fromEntries(this.filterParams.map((name) => [name, null])));
   }
 }
 

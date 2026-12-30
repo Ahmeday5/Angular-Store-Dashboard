@@ -1,0 +1,16 @@
+<nav class="segmented" [attr.aria-label]="'admin.orders.view' | transloco">
+  @for (view of views; track view.path) {
+    <a
+      [routerLink]="view.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{
+        paths: 'exact',
+        queryParams: 'ignored',
+        fragment: 'ignored',
+        matrixParams: 'ignored',
+      }"
+      ><i class="bi {{ view.icon }} me-2" aria-hidden="true"></i>{{ view.label | transloco }}</a
+    >
+  }
+</nav>

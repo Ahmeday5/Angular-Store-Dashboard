@@ -1,0 +1,120 @@
+<app-drawer [heading]="'products.filters' | transloco" (closed)="closed.emit()">
+  <fieldset class="mb-4">
+    <legend class="h6">{{ 'products.price' | transloco }}</legend>
+    <div class="row g-2">
+      @for (side of prices(); track side.param) {
+        <div class="col-6">
+          <label class="form-label small" [for]="side.param">{{ side.label | transloco }}</label>
+          <div class="input-group">
+            <span class="input-group-text" aria-hidden="true">{{ symbol() }}</span>
+            <input
+              #price
+              type="number"
+              class="form-control"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              [id]="side.param"
+              [value]="side.value ?? ''"
+              [attr.placeholder]="side.hint"
+              (change)="setPrice(side.param, price)"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="mb-4">
+    <legend class="h6">{{ 'products.rating' | transloco }}</legend>
+    <div class="segmented">
+      <button
+        type="button"
+        [attr.aria-pressed]="!filters().minRating"
+        (click)="changed.emit({ rating: null })"
+      >
+        {{ 'products.anyRating' | transloco }}
+      </button>
+      @for (rating of ratings; track rating) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filters().minRating === rating"
+          [attr.aria-label]="'products.chips.rating' | transloco: { value: rating | num }"
+          (click)="changed.emit({ rating })"
+        >
+          {{ rating | num }}+ <i class="bi bi-star-fill text-warning small" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+  </fieldset>
+
+  <div class="vstack gap-2 mb-4">
+    <label class="form-check form-switch mb-0">
+      <input
+        type="checkbox"
+        role="switch"
+        class="form-check-input"
+        [checked]="filters().inStock"
+        (change)="changed.emit({ inStock: filters().inStock ? null : true })"
+      />
+      {{ 'products.chips.inStock' | transloco }}
+    </label>
+    <label class="form-check form-switch mb-0">
+      <input
+        type="checkbox"
+        role="switch"
+        class="form-check-input"
+        [checked]="filters().onSale"
+        (change)="changed.emit({ onSale: filters().onSale ? null : true })"
+      />
+      {{ 'products.chips.onSale' | transloco }}
+    </label>
+  </div>
+
+  @if (available()?.brands?.length) {
+    <fieldset>
+      <legend class="h6">{{ 'products.brand' | transloco }}</legend>
+      @if (searchableBrands()) {
+        <div class="search mb-2">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            #brandSearch
+            type="search"
+            class="form-control"
+            [attr.placeholder]="'products.searchBrands' | transloco"
+            [attr.aria-label]="'products.searchBrands' | transloco"
+            (input)="brandTerm.set(brandSearch.value)"
+          />
+        </div>
+      }
+      <div class="brands">
+        @for (brand of brands(); track brand.name) {
+          <label class="form-check mb-0 py-1">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="brand.chosen"
+              (change)="toggleBrand(brand.name)"
+            />
+            <bdi>{{ brand.name }}</bdi>
+          </label>
+        } @empty {
+          <p class="small text-secondary mb-0">{{ 'products.noBrands' | transloco }}</p>
+        }
+      </div>
+    </fieldset>
+  }
+
+  <div drawerFooter class="d-flex gap-2 border-top p-4">
+    <button type="button" class="btn btn-outline-secondary" (click)="cleared.emit()">
+      {{ 'common.clearFilters' | transloco }}
+    </button>
+    <button type="button" class="btn btn-primary flex-grow-1" (click)="closed.emit()">
+      @if (total() !== null) {
+        {{ 'products.showCount' | transloco: { count: 'count.products' | plural: total() ?? 0 } }}
+      } @else {
+        {{ 'common.loading' | transloco }}
+      }
+    </button>
+  </div>
+</app-drawer>

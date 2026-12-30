@@ -15,10 +15,12 @@ import {
 } from '@angular/router';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { apiErrorInterceptor } from '@core/http/api-error.interceptor';
+import { writeQueueInterceptor } from '@core/http/write-queue.interceptor';
 import { initialLanguage, LANGUAGES } from '@core/i18n/language';
 import { TranslationLoader } from '@core/i18n/translation-loader';
 import { skipWithinPage } from '@core/motion/route-transitions';
 import { AppTitleStrategy } from '@core/seo/app-title-strategy';
+import { expiredSessionInterceptor } from '@domain/auth/expired-session.interceptor';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -33,7 +35,10 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: skipWithinPage,
       }),
     ),
-    provideHttpClient(withFetch(), withInterceptors([apiErrorInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([expiredSessionInterceptor, apiErrorInterceptor, writeQueueInterceptor]),
+    ),
     provideTransloco({
       config: {
         availableLangs: [...LANGUAGES],

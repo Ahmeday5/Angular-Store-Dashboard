@@ -1,7 +1,12 @@
 <app-page-header [heading]="'orders.title' | transloco" [summary]="'orders.summary' | transloco" />
-@if (store.orders().length > 0) {
+@let state = orders.state();
+@if (state.status === 'loading') {
+  <app-skeleton [count]="4" />
+} @else if (state.status === 'error') {
+  <app-error-state [messageKey]="state.messageKey" (retry)="orders.reload()" />
+} @else if (state.data.length > 0) {
   <ul class="list-unstyled border-top mb-0">
-    @for (order of store.orders(); track order.id) {
+    @for (order of state.data; track order.id) {
       <li class="border-bottom d-flex flex-wrap align-items-center gap-3 py-4" [appReveal]="$index">
         <div class="me-auto">
           <h2 class="h5 mb-1">

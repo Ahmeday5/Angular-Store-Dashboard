@@ -15,6 +15,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
+    // Requests made by the worker cannot be mocked. Its own tests turn it on.
+    serviceWorkers: 'block',
     // Windows always has Edge, so nothing needs downloading there.
     ...(process.platform === 'win32' && { channel: 'msedge' }),
   },

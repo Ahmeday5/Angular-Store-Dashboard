@@ -1,0 +1,74 @@
+@let item = product();
+<dialog
+  #dialog
+  class="bg-body text-body border-0 rounded-4 shadow-lg p-0"
+  aria-labelledby="quick-view-title"
+  (close)="closed.emit()"
+>
+  <div class="p-4">
+    <div class="d-flex justify-content-end mb-2">
+      <button
+        type="button"
+        class="btn btn-icon"
+        [attr.aria-label]="'common.close' | transloco"
+        (click)="dialog.close()"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    @let state = details.state();
+    <div class="row g-4">
+      <div class="col-md-5">
+        <app-product-gallery
+          [images]="state.status === 'ready' ? state.data.images : [item.thumbnail]"
+          [title]="item.title"
+          [morph]="false"
+        />
+      </div>
+      <div class="col-md-7 d-flex flex-column">
+        <h2 id="quick-view-title" class="h3">
+          <bdi>{{ item.title }}</bdi>
+        </h2>
+        <app-rating class="mb-3" [value]="item.rating" />
+        <app-price
+          class="fs-4 mb-3"
+          [amount]="item.price"
+          [discountPercentage]="item.discountPercentage"
+        />
+        @if (state.status === 'ready') {
+          <p dir="auto">{{ state.data.description }}</p>
+        } @else if (state.status === 'loading') {
+          <app-skeleton class="mb-3" [count]="2" />
+        }
+        <p
+          class="fw-semibold"
+          [class.text-success]="item.stock > 0"
+          [class.text-danger]="item.stock === 0"
+        >
+          {{
+            item.stock > 0
+              ? ('product.inStock' | transloco: { stock: item.stock | num })
+              : ('product.outOfStock' | transloco)
+          }}
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-auto">
+          @if (item.stock > 0) {
+            <app-quantity-stepper
+              [(value)]="quantity"
+              [max]="item.stock"
+              [attr.aria-label]="'product.quantityOf' | transloco: { title: item.title }"
+            />
+            <button type="button" class="btn btn-primary flex-grow-1" (click)="add()">
+              <i class="bi bi-bag-plus me-2" aria-hidden="true"></i>{{ 'product.add' | transloco }}
+            </button>
+          }
+          <a
+            class="btn btn-outline-primary flex-grow-1"
+            [routerLink]="['/shop/product', item.id]"
+            >{{ 'product.fullDetails' | transloco }}</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

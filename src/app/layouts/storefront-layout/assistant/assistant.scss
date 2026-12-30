@@ -1,0 +1,126 @@
+:host {
+  --edge: 1rem;
+  position: fixed;
+  bottom: var(--edge);
+  inset-inline-start: var(--edge);
+  // Over the page and its bars, and under menus and messages.
+  z-index: 1025;
+}
+
+@media (max-width: 767.98px) {
+  :host(.raised) {
+    --edge-bottom: 6.5rem;
+    bottom: var(--edge-bottom);
+  }
+}
+
+.opener {
+  min-width: 3rem;
+  min-height: 3rem;
+  padding-inline: 0.875rem;
+}
+
+.panel {
+  position: absolute;
+  bottom: calc(100% + 0.75rem);
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(23rem, calc(100vw - 2 * var(--edge)));
+  height: min(34rem, calc(100dvh - var(--edge-bottom, var(--edge)) - 8.5rem));
+  overflow: hidden;
+  transform-origin: bottom;
+  animation: panel-in 300ms var(--app-ease-spring);
+
+  &.leave {
+    animation: panel-out 160ms ease-in forwards;
+  }
+}
+
+// While it is empty, `dir="auto"` would always place the hint from left to right.
+.form-control:placeholder-shown {
+  direction: inherit;
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.message {
+  max-width: 88%;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  border-end-start-radius: 0.25rem;
+  background: var(--bs-tertiary-bg);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+
+  &.mine {
+    align-self: flex-end;
+    border-radius: 1rem;
+    border-end-end-radius: 0.25rem;
+    background: var(--app-brand);
+    color: #fff;
+  }
+}
+
+.product {
+  width: 88%;
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+}
+
+.thumb {
+  width: 3.25rem;
+}
+
+.typing {
+  display: flex;
+  gap: 0.3rem;
+
+  span:not(.visually-hidden) {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--bs-secondary-color);
+    animation: typing 1s ease-in-out infinite;
+
+    &:nth-of-type(3) {
+      animation-delay: 150ms;
+    }
+
+    &:nth-of-type(4) {
+      animation-delay: 300ms;
+    }
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes typing {
+  50% {
+    opacity: 0.35;
+    transform: translateY(-4px);
+  }
+}

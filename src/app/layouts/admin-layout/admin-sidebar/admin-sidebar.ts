@@ -14,11 +14,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { loadable } from '@core/http/loadable';
 import { NumberPipe } from '@core/i18n/format.pipes';
+import { AuthStore } from '@domain/auth/auth.store';
 import { ProductsService } from '@domain/catalog/products.service';
-import { stockLevel } from '@domain/catalog/stock';
-import { AdminOrdersStore } from '@domain/orders/admin-orders.store';
+import { AdminOrdersService } from '@domain/orders/admin-orders.service';
 import { Brand } from '@shared/ui/brand/brand';
-import { ADMIN_LINKS, ADMIN_SECTIONS, AdminCount } from '../admin-links';
+import { ADMIN_LINKS, AdminCount, sectionsFor } from '../admin-links';
 import { AdminProfile } from '../admin-profile/admin-profile';
 import { SalesToday } from '../sales-today/sales-today';
 import { SidebarStore } from '../sidebar.store';
@@ -52,8 +52,9 @@ import { SidebarStore } from '../sidebar.store';
 })
 export class AdminSidebar {
   private readonly router = inject(Router);
-  private readonly orders = inject(AdminOrdersStore);
+  private readonly orders = inject(AdminOrdersService);
   private readonly catalog = inject(ProductsService);
+  protected readonly auth = inject(AuthStore);
   protected readonly state = inject(SidebarStore);
 
   /** Whether it may open over the page while collapsed. */
@@ -61,27 +62,26 @@ export class AdminSidebar {
   /** A link was followed, so a drawer holding the sidebar can close. */
   readonly navigated = output();
 
-  protected readonly sections = ADMIN_SECTIONS;
+  protected readonly sections = computed(() => sectionsFor(this.auth.isAdmin()));
 
   protected readonly peeking = signal(false);
   protected readonly compact = computed(
     () => this.state.collapsed() && !(this.peeking() && this.canPeek()),
   );
 
-  private readonly products = loadable(signal(null), () => this.catalog.getAllProducts());
+  private readonly summary = loadable(
+    computed(() => [this.orders.version(), this.catalog.version()]),
+    () => this.orders.summary(),
+    { keepPrevious: true },
+  );
 
   protected readonly counts = computed(() => {
-    const counts = new Map<AdminCount, number>();
-    const orders = this.orders.state();
-    if (orders.status === 'ready') {
-      for (const { status } of orders.data) counts.set(status, (counts.get(status) ?? 0) + 1);
-    }
-    const products = this.products.state();
-    if (products.status === 'ready') {
-      const low = products.data.filter(({ stock }) => stockLevel(stock) !== 'healthy');
-      counts.set('lowStock', low.length);
-    }
-    return counts;
+    const state = this.summary.state();
+    if (state.status !== 'ready') return new Map<AdminCount, number>();
+    const { orders, lowStock, outOfStock } = state.data;
+    return new Map(
+      Object.entries({ ...orders, lowStock: lowStock + outOfStock }) as [AdminCount, number][],
+    );
   });
 
   /** The link whose page is open. */

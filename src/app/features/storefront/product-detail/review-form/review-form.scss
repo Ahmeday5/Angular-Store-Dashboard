@@ -1,0 +1,29 @@
+// The stars are in the page from five to one and drawn the other way round, so a chosen or
+// hovered star can light up every lower one after it.
+.stars {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  font-size: 1.75rem;
+
+  label {
+    padding-inline: 0.125rem;
+    color: var(--bs-border-color);
+    cursor: pointer;
+    transition: color var(--app-duration) var(--app-ease);
+  }
+
+  input:checked ~ label,
+  label:hover,
+  label:hover ~ label {
+    color: var(--bs-warning);
+  }
+
+  &:hover input:checked ~ label:not(:hover, label:hover ~ label) {
+    color: var(--bs-border-color);
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid var(--app-focus);
+    border-radius: 0.25rem;
+  }
+}

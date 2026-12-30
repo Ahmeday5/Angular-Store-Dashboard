@@ -1,0 +1,304 @@
+<a
+  class="d-inline-block fw-semibold mb-3"
+  routerLink="/admin/products"
+  queryParamsHandling="preserve"
+>
+  <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ 'admin.products.back' | transloco }}
+</a>
+
+@let state = product.state();
+@switch (state.status) {
+  @case ('loading') {
+    <div class="card card-body p-4"><app-skeleton [count]="6" /></div>
+  }
+  @case ('error') {
+    <div class="card">
+      @if (state.notFound) {
+        <app-empty-state
+          icon="bi-box-seam"
+          [title]="'product.notFound' | transloco"
+          [message]="'admin.product.notFoundBody' | transloco"
+        />
+      } @else {
+        <app-error-state [messageKey]="state.messageKey" (retry)="product.reload()" />
+      }
+    </div>
+  }
+  @case ('ready') {
+    <app-page-header
+      [heading]="(id() ? 'admin.form.editTitle' : 'admin.form.addTitle') | transloco"
+      [summary]="'admin.form.summary' | transloco"
+    />
+    <form class="row g-3" novalidate [formGroup]="form" (ngSubmit)="save()">
+      <div class="col-xl-8 vstack gap-3">
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="basics-title">
+          <h2 id="basics-title" class="h5 mb-3">{{ 'admin.form.basics' | transloco }}</h2>
+          <div class="mb-3">
+            <label class="form-label" for="title">{{ 'admin.form.name' | transloco }}</label>
+            <input
+              id="title"
+              class="form-control"
+              formControlName="title"
+              maxlength="120"
+              dir="auto"
+              [class.is-invalid]="isInvalid('title')"
+              [attr.aria-invalid]="isInvalid('title')"
+              aria-describedby="title-error"
+            />
+            <div id="title-error" class="invalid-feedback">
+              {{ 'admin.form.nameError' | transloco }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="description">{{
+              'admin.form.description' | transloco
+            }}</label>
+            <textarea
+              id="description"
+              class="form-control"
+              formControlName="description"
+              rows="4"
+              maxlength="2000"
+              dir="auto"
+              [class.is-invalid]="isInvalid('description')"
+              [attr.aria-invalid]="isInvalid('description')"
+              aria-describedby="description-error"
+            ></textarea>
+            <div id="description-error" class="invalid-feedback">
+              {{ 'admin.form.descriptionError' | transloco }}
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="category">{{
+                'admin.products.category' | transloco
+              }}</label>
+              <select
+                id="category"
+                class="form-select"
+                formControlName="category"
+                [class.is-invalid]="isInvalid('category')"
+                [attr.aria-invalid]="isInvalid('category')"
+                aria-describedby="category-error"
+              >
+                <option value="" disabled>{{ 'admin.form.chooseCategory' | transloco }}</option>
+                @for (option of categories(); track option.slug) {
+                  <option [value]="option.slug">{{ option.slug | term: 'category' }}</option>
+                }
+              </select>
+              <div id="category-error" class="invalid-feedback">
+                {{ 'admin.form.categoryError' | transloco }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="brand">{{ 'admin.form.brand' | transloco }}</label>
+              <input
+                id="brand"
+                class="form-control"
+                formControlName="brand"
+                maxlength="60"
+                dir="auto"
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="tags">{{ 'admin.form.tags' | transloco }}</label>
+              <input
+                id="tags"
+                class="form-control"
+                formControlName="tags"
+                dir="auto"
+                aria-describedby="tags-help"
+              />
+              <div id="tags-help" class="form-text">{{ 'admin.form.tagsHelp' | transloco }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="price-title">
+          <h2 id="price-title" class="h5 mb-3">{{ 'admin.product.priceAndStock' | transloco }}</h2>
+          <div class="row g-3">
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="price">{{ 'admin.form.price' | transloco }}</label>
+              <input
+                id="price"
+                type="number"
+                class="form-control"
+                formControlName="price"
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                [class.is-invalid]="isInvalid('price')"
+                [attr.aria-invalid]="isInvalid('price')"
+                aria-describedby="price-error"
+              />
+              <div id="price-error" class="invalid-feedback">
+                {{ 'admin.form.priceError' | transloco }}
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="discount">{{
+                'admin.form.discount' | transloco
+              }}</label>
+              <input
+                id="discount"
+                type="number"
+                class="form-control"
+                formControlName="discountPercentage"
+                min="0"
+                max="95"
+                step="0.01"
+                inputmode="decimal"
+                [class.is-invalid]="isInvalid('discountPercentage')"
+                [attr.aria-invalid]="isInvalid('discountPercentage')"
+                aria-describedby="discount-error"
+              />
+              <div id="discount-error" class="invalid-feedback">
+                {{ 'admin.form.discountError' | transloco }}
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="stock">{{ 'admin.products.stock' | transloco }}</label>
+              <input
+                id="stock"
+                type="number"
+                class="form-control"
+                formControlName="stock"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                [class.is-invalid]="isInvalid('stock')"
+                [attr.aria-invalid]="isInvalid('stock')"
+                aria-describedby="stock-error"
+              />
+              <div id="stock-error" class="invalid-feedback">
+                {{ 'admin.form.stockError' | transloco }}
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="sku">{{ 'admin.form.sku' | transloco }}</label>
+              <input id="sku" class="form-control" formControlName="sku" maxlength="40" />
+            </div>
+          </div>
+          @let shown = preview();
+          <p class="d-flex flex-wrap align-items-baseline gap-2 mt-3 mb-0">
+            <span class="text-secondary">{{ 'admin.form.customersSee' | transloco }}</span>
+            <app-price class="fs-5" [amount]="shown.price" [discountPercentage]="shown.discount" />
+          </p>
+        </section>
+
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="delivery-title">
+          <h2 id="delivery-title" class="h5 mb-3">{{ 'admin.form.delivery' | transloco }}</h2>
+          <div class="row g-3">
+            @for (policy of policies; track policy.name) {
+              <div class="col-md-4">
+                <label class="form-label" [for]="policy.name">{{ policy.label | transloco }}</label>
+                <select class="form-select" [id]="policy.name" [formControlName]="policy.name">
+                  @for (option of policy.options; track option) {
+                    <option [value]="option">{{ option | term: 'policy' }}</option>
+                  }
+                </select>
+              </div>
+            }
+            @for (size of sizes; track size.name) {
+              <div class="col-6 col-md-3">
+                <label class="form-label" [for]="size.name">{{ size.label | transloco }}</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  [id]="size.name"
+                  [formControlName]="size.name"
+                />
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="col-xl-4 vstack gap-3">
+        <section class="card card-body flex-grow-0 p-4" aria-labelledby="images-title">
+          <h2 id="images-title" class="h5 mb-1">{{ 'admin.form.images' | transloco }}</h2>
+          <p class="small text-secondary mb-3">
+            {{ 'admin.form.imagesHelp' | transloco: { max: maxImages } }}
+          </p>
+          <ul class="pictures list-unstyled mb-3">
+            @for (image of images(); track image) {
+              <li
+                class="picture product-media ratio ratio-1x1 rounded-3 overflow-hidden"
+                animate.leave="row-leave"
+              >
+                <img
+                  appImageFallback
+                  [src]="image"
+                  [alt]="'admin.form.image' | transloco: { index: $index + 1 }"
+                />
+                <div class="tools">
+                  @if ($first) {
+                    <span class="badge text-bg-dark">{{ 'admin.form.cover' | transloco }}</span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-icon bg-body"
+                      [attr.aria-label]="'admin.form.useAsCover' | transloco: { index: $index + 1 }"
+                      (click)="useAsCover(image)"
+                    >
+                      <i class="bi bi-star" aria-hidden="true"></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-icon bg-body text-danger"
+                    [attr.aria-label]="'admin.form.removeImage' | transloco: { index: $index + 1 }"
+                    (click)="removeImage(image)"
+                  >
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+          @if (images().length < maxImages) {
+            <label class="drop" [class.wrong]="submitted() && images().length === 0">
+              <i class="bi bi-cloud-arrow-up fs-3" aria-hidden="true"></i>
+              <span class="fw-semibold">{{
+                (uploading() ? 'admin.form.uploading' : 'admin.form.addImages') | transloco
+              }}</span>
+              <input
+                #files
+                id="images"
+                type="file"
+                accept="image/*"
+                multiple
+                [disabled]="uploading()"
+                (change)="addImages(files)"
+              />
+            </label>
+          }
+          @if (submitted() && images().length === 0) {
+            <p class="small text-danger mt-2 mb-0" role="alert">
+              {{ 'admin.form.imagesError' | transloco }}
+            </p>
+          }
+        </section>
+
+        <div class="actions d-flex flex-wrap gap-2">
+          <button
+            type="submit"
+            class="btn btn-primary flex-grow-1"
+            [disabled]="saving() || uploading()"
+          >
+            {{ (id() ? 'admin.form.saveChanges' : 'admin.products.add') | transloco }}
+          </button>
+          <a
+            class="btn btn-outline-secondary"
+            [routerLink]="id() ? ['/admin/products', id()] : '/admin/products'"
+            queryParamsHandling="preserve"
+            >{{ 'common.cancel' | transloco }}</a
+          >
+        </div>
+      </div>
+    </form>
+  }
+}

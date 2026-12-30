@@ -1,5 +1,5 @@
-import { mockApi, SHOPPER } from './support/api';
-import { expect, signIn, test } from './support/test';
+import { mockPhotos } from './support/api';
+import { expect, placeOrder, signIn, test } from './support/test';
 
 const SCRIPT = '<img src=x onerror="window.hacked=true"><script>window.hacked=true</script>';
 
@@ -41,50 +41,62 @@ test.describe('attacks', () => {
   test('survives saved data that was tampered with', async ({ page }) => {
     await page.goto('/shop');
     await page.evaluate((script) => {
-      const product = {
-        id: 1,
-        title: script,
-        category: 'beauty',
-        price: 10,
-        discountPercentage: 0,
-        rating: 4,
-        stock: 5,
-        thumbnail: 'javascript:window.hacked=true',
-      };
-      localStorage.setItem(
-        'halden.cart',
-        JSON.stringify([
-          { product, quantity: 2 },
-          { product: { ...product, id: 2, price: -999 }, quantity: 1 },
-          { product, quantity: 1e9 },
-        ]),
-      );
-      localStorage.setItem('halden.wishlist', '{broken');
-      localStorage.setItem('halden.orders', '[{"id":"HLD-FAKE"}]');
+      localStorage.setItem('halden.recent', JSON.stringify([script, -1, 1.5, null, 100]));
+      localStorage.setItem('halden.compare', '{broken');
       localStorage.setItem('halden.brand', 'red;} body{display:none');
       localStorage.setItem('halden.theme', '"><script>');
       localStorage.setItem('halden.language', '../../secret');
     }, SCRIPT);
-    await page.goto('/shop/cart');
-    await expect(page.locator('app-product-line')).toHaveCount(1);
-    await expect(page.locator('app-money-summary')).toContainText('$20.00');
-    await page.goto('/shop/orders');
-    await expect(page.getByText('No orders yet')).toBeVisible();
+    await page.goto('/shop');
+    await expect(page.locator('app-recently-viewed app-product-card')).toHaveCount(1);
+    await page.goto('/shop/compare');
+    await expect(page.getByText('Nothing to compare yet')).toBeVisible();
     expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
   });
 });
 
 test('shows markup from the API, the address and forms as plain text', async ({ page }) => {
-  await mockApi(page, { title: SCRIPT, description: SCRIPT, brand: SCRIPT });
+  await signIn(page, '/admin/products/100/edit');
+  await page.getByLabel('Name', { exact: true }).fill(SCRIPT);
+  await page.getByLabel('Description').fill(SCRIPT);
+  await page.getByLabel('Brand (optional)').fill('<b onclick=x>');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCRIPT);
+
   await page.goto('/shop/product/100');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCRIPT);
+  await page.locator('label[for=star-5]').click();
+  await page.getByLabel('Your name').fill(SCRIPT);
+  await page.getByLabel('Your review').fill(SCRIPT);
+  await page.getByRole('button', { name: 'Post review' }).click();
+  await expect(page.locator('app-product-detail section').first()).toContainText(SCRIPT);
+
+  const markup = encodeURIComponent(SCRIPT);
   await page.goto(
-    `/shop/products?q=${encodeURIComponent(SCRIPT)}&category=${encodeURIComponent(SCRIPT)}`,
+    `/shop/products?q=${markup}&category=${markup}&brand=${markup}&minPrice=${markup}`,
   );
   await expect(page.locator('h1')).toBeVisible();
-  await page.goto('/shop');
-  await expect(page.locator('app-product-card').first()).toContainText('<script>');
   expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
+});
+
+test('one visitor never sees what another one changed', async ({ page, browser, baseURL }) => {
+  const id = await placeOrder(page);
+  const other = await (await browser.newContext({ baseURL })).newPage();
+  await mockPhotos(other);
+  await signIn(other, '/admin/orders');
+  await other.goto(`/admin/orders/${id}`);
+  await expect(other.locator('app-empty-state')).toBeVisible();
+  await other.goto(`/shop/orders/${id}`);
+  await expect(other.locator('app-empty-state')).toBeVisible();
+  await other.context().close();
+});
+
+test('the server refuses admin requests without a session', async ({ request }) => {
+  for (const path of ['orders', 'summary', 'customers', 'coupons']) {
+    expect((await request.get(`/api/admin/${path}`)).status(), path).toBe(401);
+  }
+  const forged = { Cookie: 'halden_session=' + 'a'.repeat(64) };
+  expect((await request.delete('/api/admin/products/1', { headers: forged })).status()).toBe(401);
 });
 
 test('keeps the admin area closed without a valid admin session', async ({ page }) => {
@@ -92,19 +104,9 @@ test('keeps the admin area closed without a valid admin session', async ({ page 
     await page.goto(path);
     await expect(page).toHaveURL(/\/login\?returnUrl=/);
   }
-  for (const session of [
-    '{"name":"Eve","expiresAt":1}',
-    '{"name":"Eve"}',
-    '{"name":"Eve","expiresAt":"9999999999999"}',
-    'true',
-  ]) {
-    await page.evaluate((value) => sessionStorage.setItem('halden.session', value), session);
-    await page.goto('/admin/orders');
-    await expect(page).toHaveURL(/\/login\?returnUrl=/);
-  }
 });
 
-test('refuses wrong passwords and accounts that are not admins', async ({ page }) => {
+test('refuses wrong passwords', async ({ page }) => {
   await page.goto('/login');
   const submit = page.getByRole('button', { name: 'Sign in', exact: true });
   await submit.click();
@@ -115,11 +117,7 @@ test('refuses wrong passwords and accounts that are not admins', async ({ page }
   await submit.click();
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
-  await expect(page.getByText('Wrong username or password.')).toBeVisible();
-  await page.getByLabel('Username').fill(SHOPPER.username);
-  await page.getByLabel('Password', { exact: true }).fill(SHOPPER.password);
-  await submit.click();
-  await expect(page.getByText('does not have access')).toBeVisible();
+  await expect(page.getByText('Those details are not right.')).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
 

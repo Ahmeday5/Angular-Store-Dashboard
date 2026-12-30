@@ -1,0 +1,41 @@
+<section class="card card-body p-4" [attr.aria-label]="'account.signIn' | transloco">
+  <div class="segmented mb-4">
+    <button type="button" [attr.aria-pressed]="!isNew()" (click)="choose(false)">
+      {{ 'account.signIn' | transloco }}
+    </button>
+    <button type="button" [attr.aria-pressed]="isNew()" (click)="choose(true)">
+      {{ 'account.register' | transloco }}
+    </button>
+  </div>
+  <p class="small text-secondary">{{ 'account.why' | transloco }}</p>
+  <form novalidate [formGroup]="form" (ngSubmit)="submit()">
+    @if (isNew()) {
+      <app-form-field
+        name="name"
+        autocomplete="name"
+        [control]="form.controls.name"
+        [submitted]="submitted()"
+      />
+    }
+    <app-form-field
+      name="email"
+      type="email"
+      autocomplete="email"
+      [control]="form.controls.email"
+      [submitted]="submitted()"
+    />
+    <app-form-field
+      name="password"
+      type="password"
+      [autocomplete]="isNew() ? 'new-password' : 'current-password'"
+      [control]="form.controls.password"
+      [submitted]="submitted()"
+    />
+    @if (problem(); as problem) {
+      <p class="text-danger" role="alert">{{ problem | transloco }}</p>
+    }
+    <button type="submit" class="btn btn-primary w-100" [disabled]="sending()">
+      {{ (isNew() ? 'account.create' : 'account.signIn') | transloco }}
+    </button>
+  </form>
+</section>

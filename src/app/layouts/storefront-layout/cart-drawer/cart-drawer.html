@@ -1,0 +1,67 @@
+@if (drawer.isOpen()) {
+  <app-drawer [heading]="'cart.title' | transloco" (closed)="drawer.close()">
+    @if (cart.count() > 0) {
+      @if (shipping(); as shipping) {
+        <app-free-shipping class="mb-4" [missing]="shipping.missing" [goal]="shipping.goal" />
+      }
+      <ul class="list-unstyled mb-0">
+        @for (line of cart.lines(); track line.product.id) {
+          <li class="d-flex gap-3 border-bottom py-3" animate.leave="row-leave">
+            <span class="thumb product-media ratio ratio-1x1 rounded-3 overflow-hidden">
+              <img appImageFallback [src]="line.product.thumbnail" alt="" />
+            </span>
+            <div class="flex-grow-1">
+              <a
+                class="d-block fw-semibold text-reset text-decoration-none mb-2"
+                [routerLink]="['/shop/product', line.product.id]"
+                ><bdi>{{ line.product.title }}</bdi></a
+              >
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <app-quantity-stepper
+                  [value]="line.quantity"
+                  [min]="0"
+                  [max]="line.product.stock"
+                  [attr.aria-label]="
+                    'product.quantityOf' | transloco: { title: line.product.title }
+                  "
+                  (valueChange)="cart.setQuantity(line.product.id, $event)"
+                />
+                <span class="fw-semibold tabular">{{
+                  line.product.price * line.quantity | money
+                }}</span>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        icon="bi-bag"
+        [title]="'cart.empty' | transloco"
+        [message]="'cart.emptyBody' | transloco"
+      />
+    }
+    <div drawerFooter class="border-top p-4">
+      @if (cart.count() > 0) {
+        <p class="d-flex justify-content-between fw-semibold mb-3">
+          <span>{{
+            'cart.subtotalOf' | transloco: { items: 'count.items' | plural: cart.count() }
+          }}</span>
+          <span class="tabular">{{ cart.total() | money }}</span>
+        </p>
+        <div class="d-grid gap-2">
+          <a class="btn btn-primary" routerLink="/shop/checkout">{{
+            'cart.checkout' | transloco
+          }}</a>
+          <a class="btn btn-outline-primary" routerLink="/shop/cart" (click)="drawer.close()">{{
+            'cart.view' | transloco
+          }}</a>
+        </div>
+      } @else {
+        <a class="btn btn-primary w-100" routerLink="/shop/products" (click)="drawer.close()">{{
+          'products.browse' | transloco
+        }}</a>
+      }
+    </div>
+  </app-drawer>
+}

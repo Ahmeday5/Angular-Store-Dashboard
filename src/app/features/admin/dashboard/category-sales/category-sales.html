@@ -1,0 +1,24 @@
+<div class="card-body p-4">
+  <h2 class="h5 mb-1">{{ 'admin.overview.categorySales' | transloco }}</h2>
+  <p class="small text-secondary mb-3">{{ 'admin.overview.bestSellersBody' | transloco }}</p>
+  <ul class="list-unstyled vstack gap-3 mb-0">
+    @for (category of shown(); track category.slug) {
+      <li>
+        <span class="d-flex justify-content-between gap-3">
+          <span class="text-truncate">{{ category.slug | term: 'category' }}</span>
+          <span class="fw-semibold tabular">{{ category.revenue | money }}</span>
+        </span>
+        <span class="d-flex align-items-center gap-3">
+          <span class="track"
+            ><span class="bar" [style.width.%]="(category.revenue / highest()) * 100"></span
+          ></span>
+          <span class="small text-secondary text-nowrap">{{
+            'count.units' | plural: category.units
+          }}</span>
+        </span>
+      </li>
+    } @empty {
+      <li class="text-secondary">{{ 'admin.overview.noSales' | transloco }}</li>
+    }
+  </ul>
+</div>

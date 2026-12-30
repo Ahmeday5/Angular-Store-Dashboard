@@ -1,0 +1,126 @@
+<app-page-header
+  [heading]="'admin.coupons.title' | transloco"
+  [summary]="'admin.coupons.summary' | transloco"
+>
+  <button type="button" class="btn btn-primary" (click)="editing.set('new')">
+    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{{ 'admin.coupons.add' | transloco }}
+  </button>
+</app-page-header>
+
+<div class="card overflow-hidden">
+  @let state = list.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-skeleton class="p-3" />
+    }
+    @case ('error') {
+      <app-error-state [messageKey]="state.messageKey" (retry)="list.reload()" />
+    }
+    @case ('ready') {
+      @if (state.data.length > 0) {
+        <div
+          class="table-responsive"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'admin.coupons.title' | transloco"
+        >
+          <table class="table align-middle text-nowrap mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.coupons.code' | transloco }}</th>
+                <th scope="col">{{ 'admin.coupons.gives' | transloco }}</th>
+                <th scope="col">{{ 'admin.coupons.minTotal' | transloco }}</th>
+                <th scope="col">{{ 'admin.coupons.uses' | transloco }}</th>
+                <th scope="col">{{ 'admin.coupons.expires' | transloco }}</th>
+                <th scope="col">{{ 'admin.orders.status' | transloco }}</th>
+                <th scope="col" class="text-end">{{ 'admin.orders.actions' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (coupon of state.data; track coupon.code) {
+                @let status = stateOf(coupon);
+                <tr>
+                  <td>
+                    <code class="fs-6 fw-semibold">{{ coupon.code }}</code>
+                  </td>
+                  <td>
+                    @switch (coupon.kind) {
+                      @case ('percent') {
+                        {{ 'admin.coupons.off' | transloco: { amount: coupon.value | percentage } }}
+                      }
+                      @case ('fixed') {
+                        {{ 'admin.coupons.off' | transloco: { amount: coupon.value | money } }}
+                      }
+                      @default {
+                        {{ 'admin.coupons.kinds.shipping' | transloco }}
+                      }
+                    }
+                  </td>
+                  <td class="tabular">
+                    {{ coupon.minTotal > 0 ? (coupon.minTotal | money) : '–' }}
+                  </td>
+                  <td class="tabular">
+                    {{ coupon.uses | num }}
+                    @if (coupon.maxUses !== null) {
+                      <span class="text-secondary">{{
+                        'pagination.of' | transloco: { total: coupon.maxUses | num }
+                      }}</span>
+                    }
+                  </td>
+                  <td class="tabular">{{ coupon.expiresAt ? (coupon.expiresAt | day) : '–' }}</td>
+                  <td>
+                    <span class="badge {{ tones[status] }}">{{
+                      'admin.coupons.states.' + status | transloco
+                    }}</span>
+                  </td>
+                  <td class="text-end">
+                    <span class="d-inline-flex align-items-center">
+                      <span class="form-switch me-2">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          class="form-check-input"
+                          [checked]="coupon.active"
+                          [attr.aria-label]="'admin.coupons.use' | transloco: { code: coupon.code }"
+                          (change)="toggle(coupon)"
+                        />
+                      </span>
+                      <button
+                        type="button"
+                        class="btn btn-icon"
+                        [attr.aria-label]="'account.editNamed' | transloco: { label: coupon.code }"
+                        (click)="editing.set(coupon)"
+                      >
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-icon text-danger"
+                        [attr.aria-label]="
+                          'account.deleteNamed' | transloco: { label: coupon.code }
+                        "
+                        (click)="delete(coupon)"
+                      >
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state
+          icon="bi-ticket-perforated"
+          [title]="'admin.coupons.empty' | transloco"
+          [message]="'admin.coupons.emptyBody' | transloco"
+        />
+      }
+    }
+  }
+</div>
+
+@if (editing(); as coupon) {
+  <app-coupon-form [coupon]="coupon === 'new' ? null : coupon" (closed)="editing.set(null)" />
+}

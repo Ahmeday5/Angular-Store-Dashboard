@@ -16,7 +16,7 @@
         class="demo btn btn-primary"
         [class.working]="signingIn()"
         [disabled]="signingIn()"
-        (click)="signInAsDemo()"
+        (click)="signInAsDemo(demo)"
       >
         <span class="demo-icon" aria-hidden="true">
           <i class="bi" [class.bi-lightning-charge-fill]="!done()" [class.bi-check-lg]="done()"></i>
@@ -26,6 +26,14 @@
           <span class="demo-note small" aria-hidden="true">{{ 'login.demoNote' | transloco }}</span>
         </span>
         <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-link d-block mx-auto mt-2"
+        [disabled]="signingIn()"
+        (click)="signInAsDemo(demoStaff)"
+      >
+        {{ 'login.demoStaff' | transloco }}
       </button>
 
       <p class="divider small text-secondary">

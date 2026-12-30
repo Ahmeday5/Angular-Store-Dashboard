@@ -1,0 +1,73 @@
+<div class="toolbar d-flex flex-wrap align-items-center gap-2 mb-3">
+  <ng-content />
+  <app-language-toggle class="ms-auto" />
+  <button type="button" class="btn btn-primary" (click)="print()">
+    <i class="bi bi-printer me-2" aria-hidden="true"></i>{{ 'invoice.print' | transloco }}
+  </button>
+</div>
+
+<!-- Always light: paper is white. -->
+<article class="sheet bg-body text-body shadow-sm rounded-3" data-bs-theme="light">
+  <header class="d-flex flex-wrap justify-content-between gap-4 border-bottom pb-4 mb-4">
+    <div>
+      <p class="h3 mb-1" translate="no">Halden</p>
+      <p class="small text-secondary mb-0">{{ 'invoice.seller' | transloco }}</p>
+    </div>
+    <div class="text-end">
+      <h1 class="h4 mb-1">{{ 'invoice.title' | transloco }}</h1>
+      <p class="tabular mb-0">
+        <bdi>{{ number() }}</bdi>
+      </p>
+      <p class="small text-secondary mb-0">{{ order().placedAt | day }}</p>
+    </div>
+  </header>
+
+  <div class="row g-4 mb-4">
+    <section class="col-6">
+      <h2 class="h6">{{ 'invoice.billTo' | transloco }}</h2>
+      <address class="mb-0">
+        <bdi class="d-block">{{ order().customer.name }}</bdi>
+        <bdi class="d-block">{{ order().customer.address }}</bdi>
+        <bdi class="d-block">{{ order().customer.city }}</bdi>
+        <bdi class="d-block" dir="ltr">{{ order().customer.phone }}</bdi>
+        <bdi class="d-block text-break">{{ order().customer.email }}</bdi>
+      </address>
+    </section>
+    <section class="col-6">
+      <h2 class="h6">{{ 'invoice.payment' | transloco }}</h2>
+      <p class="mb-0">{{ 'orders.paymentMethods.' + order().paymentMethod | transloco }}</p>
+      <p class="mb-0">{{ 'orders.paymentStatuses.' + order().paymentStatus | transloco }}</p>
+      <p class="mb-0">{{ 'orders.heading' | transloco: { id: order().id } }}</p>
+      @if (order().status === 'cancelled') {
+        <p class="fw-semibold text-danger mb-0">{{ 'orders.status.cancelled' | transloco }}</p>
+      }
+    </section>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'invoice.item' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'invoice.quantity' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'invoice.price' | transloco }}</th>
+          <th scope="col" class="text-end">{{ 'invoice.amount' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of order().lines; track line.productId) {
+          <tr>
+            <td>
+              <bdi>{{ line.title }}</bdi>
+            </td>
+            <td class="text-end tabular">{{ line.quantity | num }}</td>
+            <td class="text-end tabular">{{ line.price | money }}</td>
+            <td class="text-end tabular">{{ line.price * line.quantity | money }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-money-summary class="totals d-block ms-auto" [amounts]="order()" />
+  <p class="small text-secondary border-top pt-3 mt-4 mb-0">{{ 'invoice.note' | transloco }}</p>
+</article>

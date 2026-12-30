@@ -65,8 +65,8 @@ export class SalesChart {
     const days = this.days();
     const count = Math.min(DATE_LABELS, days.length);
     return Array.from({ length: count }, (_, i) => {
-      const index = Math.round((i / (count - 1)) * (days.length - 1));
-      return { left: (index / (days.length - 1)) * 100, date: days[index].date };
+      const index = Math.round((i / Math.max(1, count - 1)) * (days.length - 1));
+      return { left: this.leftOf(index), date: days[index].date };
     });
   });
 
@@ -81,7 +81,7 @@ export class SalesChart {
     return {
       day,
       previous,
-      left: (index / (this.days().length - 1)) * 100,
+      left: this.leftOf(index),
       top: 100 - (day.revenue / max) * 100,
       previousTop: 100 - (previous.revenue / max) * 100,
     };
@@ -127,11 +127,17 @@ export class SalesChart {
   }
 
   /** The chart area is 100 by 100, stretched to fit. */
+  private leftOf(index: number): number {
+    return (index / Math.max(1, this.days().length - 1)) * 100;
+  }
+
   private path(values: readonly number[]): string {
     const { max } = this.drawing();
+    // One day alone is a flat line.
+    const points = values.length === 1 ? [values[0], values[0]] : values;
     return smoothPath(
-      values.map((value, i) => ({
-        x: (i / Math.max(1, values.length - 1)) * 100,
+      points.map((value, i) => ({
+        x: (i / (points.length - 1)) * 100,
         y: 100 - (value / max) * 100,
       })),
     );

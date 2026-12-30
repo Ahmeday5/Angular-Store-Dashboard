@@ -1,0 +1,45 @@
+<div class="segmented" role="group" [attr.aria-label]="'admin.overview.period' | transloco">
+  @for (days of periods(); track days) {
+    <button type="button" [attr.aria-pressed]="!custom() && days === period()" (click)="pick(days)">
+      {{ 'count.days' | plural: days }}
+    </button>
+  }
+  <button type="button" [attr.aria-pressed]="custom()" (click)="custom.set(true)">
+    {{ 'admin.overview.custom' | transloco }}
+  </button>
+</div>
+@if (custom()) {
+  <div class="dates mt-2">
+    <label>
+      <span class="small text-secondary">{{ 'products.priceFrom' | transloco }}</span>
+      <input
+        #first
+        type="date"
+        class="form-control"
+        [value]="from()"
+        [max]="today"
+        [class.is-invalid]="!valid()"
+        [attr.aria-invalid]="!valid()"
+        (change)="from.set(first.value); change()"
+      />
+    </label>
+    <label>
+      <span class="small text-secondary">{{ 'products.priceTo' | transloco }}</span>
+      <input
+        #last
+        type="date"
+        class="form-control"
+        [value]="to()"
+        [max]="today"
+        [class.is-invalid]="!valid()"
+        [attr.aria-invalid]="!valid()"
+        (change)="to.set(last.value); change()"
+      />
+    </label>
+  </div>
+}
+<p class="small text-danger mb-0" role="alert">
+  @if (custom() && !valid()) {
+    {{ 'admin.overview.rangeError' | transloco }}
+  }
+</p>
